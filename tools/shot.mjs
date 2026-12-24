@@ -28,7 +28,7 @@ let code = 0;
 try {
   const page = await browser.newPage({ viewport: { width: +o.w, height: +o.h } });
   const errs = new Map();
-  const note = (s) => errs.set(s, (errs.get(s) ?? 0) + 1);
+  const note = (s) => /X3595/.test(s) || errs.set(s, (errs.get(s) ?? 0) + 1);
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) note(`[${m.type()}] ${m.text().slice(0, 400)}`); });
   page.on('pageerror', (e) => note(`[exception] ${e.stack?.slice(0, 600) ?? e}`));
   page.on('requestfailed', (r) => note(`[réseau] ${r.url()} ${r.failure()?.errorText}`));

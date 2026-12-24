@@ -15,7 +15,7 @@ entrées (src/input) → Intent → SIMULATION (src/sim, src/data, src/world) �
 
 | Module | Fichiers |
 |---|---|
-| noyau | `src/sim/sim.ts`, `player.ts`, `combat.ts`, `stats.ts`, `mounts.ts`, `index.ts`, `rng.ts`, `math.ts` |
+| noyau | `src/sim/sim.ts`, `player.ts`, `combat.ts`, `stats.ts`, `mounts.ts`, `places.ts`, `index.ts`, `rng.ts`, `math.ts` |
 | classes | `src/data/classes/*`, `src/data/weapons.ts`, `src/data/statuses.ts`, `src/sim/specials.ts`, `tools/equilibre.ts` |
 | butin | `src/data/items.ts`, `powers.ts`, `loot.ts`, `consumables.ts`, `quests.ts`, `src/sim/inventory.ts`, `loot.ts`, `quests.ts`, `shop.ts`, `progress.ts`, `save.ts` |
 | ia | `src/data/monsters.ts`, `affixes.ts`, `src/sim/ai/*`, `src/sim/spawner.ts`, `src/sim/weather.ts` |

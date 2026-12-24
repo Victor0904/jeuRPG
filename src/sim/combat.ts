@@ -87,6 +87,7 @@ function launch(s: Sim, a: Act, ab: AbilityDef, aim: Aim) {
     s.playAnim(a, ab.anim, lock);
   }
   run(s, a, ab.actions, aim, ctx, h);
+  s.emit({ t: 'lance', id: a.id, ability: ab.id, yaw: aim.yaw, target: aim.targetId ?? 0 });
   if (a === s.player) {
     if (!ab.tags?.includes('leger')) proc(s, 'sort', ab, aim.targetId ? s.actors.get(aim.targetId) as Act : null);
     s.echoes(ab, aim);
