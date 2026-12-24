@@ -1,0 +1,683 @@
+{
+ "araignee": {
+  "file": "araignee.glb",
+  "rig": "propre",
+  "tex": {
+   "foret": "araignee_foret.webp",
+   "ambre": "araignee_ambre.webp",
+   "ombre": "araignee_ombre.webp",
+   "marais": "araignee_marais.webp",
+   "givre": "araignee_givre.webp"
+  },
+  "emissif": {
+   "foret": "araignee_foret_emi.webp",
+   "ambre": "araignee_ambre_emi.webp",
+   "ombre": "araignee_ombre_emi.webp",
+   "marais": "araignee_marais_emi.webp",
+   "givre": "araignee_givre_emi.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "attaque1": "attaque1",
+   "attaque2": "attaque2",
+   "lance_sort": "lance_sort",
+   "rugit": "rugit",
+   "touche": "touche",
+   "mort": "mort",
+   "etourdi": "etourdi",
+   "apparait": "apparait",
+   "sprint": "course",
+   "morsure": "attaque1",
+   "attaque3": "lance_sort",
+   "saut_attaque": "attaque1",
+   "frappe_sol": "attaque2",
+   "lourde": "attaque2",
+   "incante": "lance_sort",
+   "jette": "lance_sort",
+   "souffle": "lance_sort",
+   "cri": "rugit",
+   "invoque": "rugit",
+   "dash": "attaque1"
+  },
+  "height": 1.1,
+  "attach": {
+   "tete": "Tete",
+   "torse": "Corps",
+   "bouche": "Cheli.L",
+   "dos": "Abdomen",
+   "sol": "Racine",
+   "main_d": "P1c.R",
+   "main_g": "P1c.L",
+   "arme_bout": "Cheli.L"
+  },
+  "allures": {
+   "marche": 1.0483870967741935,
+   "course": 4.24865831842576
+  }
+ },
+ "chauve_souris": {
+  "file": "chauve_souris.glb",
+  "rig": "propre",
+  "tex": {
+   "brune": "chauve_souris_brune.webp",
+   "cendre": "chauve_souris_cendre.webp",
+   "sang": "chauve_souris_sang.webp"
+  },
+  "emissif": {
+   "brune": "chauve_souris_brune_emi.webp",
+   "cendre": "chauve_souris_cendre_emi.webp",
+   "sang": "chauve_souris_sang_emi.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "attaque1": "attaque1",
+   "attaque2": "attaque2",
+   "rugit": "rugit",
+   "touche": "touche",
+   "mort": "mort",
+   "etourdi": "etourdi",
+   "apparait": "apparait",
+   "sprint": "course",
+   "morsure": "attaque1",
+   "cri": "rugit",
+   "attaque3": "rugit",
+   "saut_attaque": "attaque2",
+   "lourde": "attaque2",
+   "balayage": "attaque2",
+   "dash": "course",
+   "charge": "course",
+   "lance_sort": "rugit",
+   "incante": "rugit",
+   "invoque": "rugit",
+   "souffle": "rugit",
+   "jette": "rugit"
+  },
+  "height": 1,
+  "attach": {
+   "tete": "Tete",
+   "torse": "Corps",
+   "bouche": "Machoire",
+   "dos": "Corps",
+   "sol": "Racine",
+   "main_d": "Avant.R",
+   "main_g": "Avant.L"
+  },
+  "allures": {
+   "marche": 3,
+   "course": 7.5
+  }
+ },
+ "elementaire": {
+  "file": "elementaire.glb",
+  "rig": "propre",
+  "tex": {
+   "braise": "elementaire_braise.webp",
+   "givre": "elementaire_givre.webp",
+   "marais": "elementaire_marais.webp"
+  },
+  "emissif": {
+   "braise": "elementaire_braise_emi.webp",
+   "givre": "elementaire_givre_emi.webp",
+   "marais": "elementaire_marais_emi.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "attaque1": "attaque1",
+   "attaque2": "attaque2",
+   "frappe_sol": "frappe_sol",
+   "lance_sort": "lance_sort",
+   "incante": "incante",
+   "rugit": "rugit",
+   "touche": "touche",
+   "mort": "mort",
+   "etourdi": "etourdi",
+   "apparait": "apparait",
+   "sprint": "course",
+   "attaque3": "frappe_sol",
+   "lourde": "frappe_sol",
+   "saut_attaque": "frappe_sol",
+   "balayage": "attaque2",
+   "cri": "rugit",
+   "souffle": "lance_sort",
+   "jette": "attaque1",
+   "invoque": "incante",
+   "canalise": "incante",
+   "charge": "course",
+   "dash": "course",
+   "morsure": "attaque2"
+  },
+  "height": 2,
+  "attach": {
+   "tete": "Tete",
+   "torse": "Corps",
+   "bouche": "Machoire",
+   "dos": "Corps",
+   "sol": "Racine",
+   "main_d": "Main.R",
+   "main_g": "Main.L"
+  },
+  "allures": {
+   "marche": 1.6,
+   "course": 4.5
+  }
+ },
+ "guepe": {
+  "file": "guepe.glb",
+  "rig": "propre",
+  "tex": {
+   "doree": "guepe_doree.webp",
+   "fiel": "guepe_fiel.webp",
+   "braise": "guepe_braise.webp"
+  },
+  "emissif": {
+   "doree": "guepe_doree_emi.webp",
+   "fiel": "guepe_fiel_emi.webp",
+   "braise": "guepe_braise_emi.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "attaque1": "attaque1",
+   "attaque2": "attaque2",
+   "charge": "charge",
+   "touche": "touche",
+   "rugit": "rugit",
+   "mort": "mort",
+   "etourdi": "etourdi",
+   "apparait": "apparait",
+   "sprint": "course",
+   "attaque3": "charge",
+   "morsure": "attaque2",
+   "saut_attaque": "charge",
+   "lourde": "attaque1",
+   "queue": "attaque1",
+   "jette": "attaque1",
+   "lance_sort": "attaque1",
+   "dash": "charge",
+   "cri": "rugit",
+   "invoque": "rugit",
+   "incante": "rugit",
+   "souffle": "rugit",
+   "balayage": "attaque2",
+   "frappe_sol": "attaque1"
+  },
+  "height": 0.95,
+  "attach": {
+   "tete": "Tete",
+   "torse": "Corps",
+   "bouche": "Mand.L",
+   "dos": "Corps",
+   "sol": "Racine",
+   "main_d": "P1c.R",
+   "main_g": "P1c.L",
+   "arme_bout": "Dard"
+  },
+  "allures": {
+   "marche": 2.5,
+   "course": 7
+  }
+ },
+ "loup": {
+  "file": "loup.glb",
+  "rig": "propre",
+  "tex": {
+   "gris": "loup_gris.webp",
+   "roux": "loup_roux.webp",
+   "ombre": "loup_ombre.webp",
+   "blanc": "loup_blanc.webp",
+   "spectral": "loup_spectral.webp"
+  },
+  "emissif": {
+   "gris": "loup_gris_emi.webp",
+   "roux": "loup_roux_emi.webp",
+   "ombre": "loup_ombre_emi.webp",
+   "blanc": "loup_blanc_emi.webp",
+   "spectral": "loup_spectral_emi.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "attaque1": "attaque1",
+   "attaque2": "attaque2",
+   "saut_attaque": "saut_attaque",
+   "touche": "touche",
+   "mort": "mort",
+   "rugit": "rugit",
+   "etourdi": "etourdi",
+   "souffle": "souffle",
+   "apparait": "apparait",
+   "sprint": "course",
+   "morsure": "attaque1",
+   "attaque3": "saut_attaque",
+   "lourde": "saut_attaque",
+   "dash": "saut_attaque",
+   "cri": "rugit",
+   "invoque": "rugit",
+   "incante": "rugit",
+   "balayage": "attaque2",
+   "queue": "attaque2",
+   "frappe_sol": "saut_attaque",
+   "charge": "course",
+   "lance_sort": "souffle",
+   "jette": "souffle"
+  },
+  "height": 1.25,
+  "attach": {
+   "tete": "Head",
+   "torse": "Torso2",
+   "bouche": "Machoire",
+   "dos": "Torso",
+   "sol": "Body",
+   "main_d": "FF.R",
+   "main_g": "FF.L"
+  },
+  "allures": {
+   "marche": 1.05,
+   "course": 4.4
+  }
+ },
+ "mimic": {
+  "file": "mimic.glb",
+  "rig": "propre",
+  "tex": {
+   "chene": "mimic_chene.webp",
+   "dore": "mimic_dore.webp",
+   "moisi": "mimic_moisi.webp"
+  },
+  "emissif": {
+   "chene": "mimic_chene_emi.webp",
+   "dore": "mimic_dore_emi.webp",
+   "moisi": "mimic_moisi_emi.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "attaque1": "attaque1",
+   "attaque2": "attaque2",
+   "jette": "jette",
+   "rugit": "rugit",
+   "touche": "touche",
+   "mort": "mort",
+   "etourdi": "etourdi",
+   "apparait": "apparait",
+   "sprint": "course",
+   "morsure": "attaque1",
+   "attaque3": "jette",
+   "queue": "attaque2",
+   "balayage": "attaque2",
+   "souffle": "jette",
+   "lance_sort": "jette",
+   "lourde": "attaque1",
+   "saut_attaque": "attaque1",
+   "frappe_sol": "attaque1",
+   "dash": "course",
+   "charge": "course",
+   "cri": "rugit",
+   "invoque": "rugit",
+   "incante": "rugit"
+  },
+  "height": 1.2,
+  "attach": {
+   "tete": "Couvercle",
+   "torse": "Caisse",
+   "bouche": "L2",
+   "dos": "Couvercle",
+   "sol": "Racine",
+   "main_d": "PAc.R",
+   "main_g": "PAc.L",
+   "arme_bout": "L6"
+  },
+  "allures": {
+   "marche": 0.8749999999999999,
+   "course": 4.8
+  }
+ },
+ "salamandre": {
+  "file": "salamandre.glb",
+  "rig": "propre",
+  "tex": {
+   "braise": "salamandre_braise.webp",
+   "marais": "salamandre_marais.webp",
+   "givre": "salamandre_givre.webp"
+  },
+  "emissif": {
+   "braise": "salamandre_braise_emi.webp",
+   "marais": "salamandre_marais_emi.webp",
+   "givre": "salamandre_givre_emi.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "morsure": "morsure",
+   "queue": "queue",
+   "souffle": "souffle",
+   "rugit": "rugit",
+   "saut_attaque": "saut_attaque",
+   "touche": "touche",
+   "mort": "mort",
+   "etourdi": "etourdi",
+   "apparait": "apparait",
+   "sprint": "course",
+   "attaque1": "morsure",
+   "attaque2": "queue",
+   "attaque3": "saut_attaque",
+   "balayage": "queue",
+   "lourde": "saut_attaque",
+   "frappe_sol": "saut_attaque",
+   "dash": "course",
+   "charge": "course",
+   "cri": "rugit",
+   "invoque": "rugit",
+   "incante": "rugit",
+   "lance_sort": "souffle",
+   "jette": "souffle"
+  },
+  "height": 0.95,
+  "attach": {
+   "tete": "Tete",
+   "torse": "Torse",
+   "bouche": "Machoire",
+   "dos": "Torse",
+   "sol": "Racine",
+   "main_d": "AVc.R",
+   "main_g": "AVc.L"
+  },
+  "allures": {
+   "marche": 0.7809847198641766,
+   "course": 3.4026465028355384
+  }
+ },
+ "scarabee": {
+  "file": "scarabee.glb",
+  "rig": "propre",
+  "tex": {
+   "lapis": "scarabee_lapis.webp",
+   "solaire": "scarabee_solaire.webp",
+   "jade": "scarabee_jade.webp"
+  },
+  "emissif": {
+   "lapis": "scarabee_lapis_emi.webp",
+   "solaire": "scarabee_solaire_emi.webp",
+   "jade": "scarabee_jade_emi.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "attaque1": "attaque1",
+   "attaque2": "attaque2",
+   "charge": "charge",
+   "frappe_sol": "frappe_sol",
+   "touche": "touche",
+   "rugit": "rugit",
+   "mort": "mort",
+   "etourdi": "etourdi",
+   "apparait": "apparait",
+   "sprint": "course",
+   "morsure": "attaque1",
+   "attaque3": "frappe_sol",
+   "saut_attaque": "frappe_sol",
+   "lourde": "attaque2",
+   "balayage": "attaque2",
+   "dash": "charge",
+   "cri": "rugit",
+   "invoque": "rugit",
+   "incante": "rugit",
+   "lance_sort": "rugit",
+   "souffle": "rugit"
+  },
+  "height": 0.65,
+  "attach": {
+   "tete": "Tete",
+   "torse": "Corps",
+   "bouche": "Mand.L",
+   "dos": "Corps",
+   "sol": "Racine",
+   "main_d": "P1c.R",
+   "main_g": "P1c.L",
+   "arme_bout": "Tete"
+  },
+  "allures": {
+   "marche": 0.7526881720430109,
+   "course": 3.263403263403264
+  }
+ },
+ "scorpion": {
+  "file": "scorpion.glb",
+  "rig": "propre",
+  "tex": {
+   "sable": "scorpion_sable.webp",
+   "obsidienne": "scorpion_obsidienne.webp",
+   "jade": "scorpion_jade.webp"
+  },
+  "emissif": {
+   "sable": "scorpion_sable_emi.webp",
+   "obsidienne": "scorpion_obsidienne_emi.webp",
+   "jade": "scorpion_jade_emi.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "attaque1": "attaque1",
+   "queue": "queue",
+   "balayage": "balayage",
+   "frappe_sol": "frappe_sol",
+   "touche": "touche",
+   "rugit": "rugit",
+   "mort": "mort",
+   "etourdi": "etourdi",
+   "apparait": "apparait",
+   "sprint": "course",
+   "attaque2": "queue",
+   "attaque3": "balayage",
+   "attaque4": "frappe_sol",
+   "morsure": "attaque1",
+   "saut_attaque": "frappe_sol",
+   "lourde": "queue",
+   "charge": "course",
+   "dash": "course",
+   "cri": "rugit",
+   "invoque": "rugit",
+   "incante": "rugit",
+   "lance_sort": "queue",
+   "jette": "queue",
+   "souffle": "rugit"
+  },
+  "height": 1.2,
+  "attach": {
+   "tete": "Corps",
+   "torse": "Corps",
+   "bouche": "Cheli.L",
+   "dos": "Q1",
+   "sol": "Racine",
+   "main_d": "Bc.R",
+   "main_g": "Bc.L",
+   "arme_bout": "Dard"
+  },
+  "allures": {
+   "marche": 0.8837825894829874,
+   "course": 3.557692307692307
+  }
+ },
+ "slime": {
+  "file": "slime.glb",
+  "rig": "propre",
+  "tex": {
+   "vert": "slime_vert.webp",
+   "ambre": "slime_ambre.webp",
+   "vase": "slime_vase.webp",
+   "givre": "slime_givre.webp"
+  },
+  "emissif": {
+   "vert": "slime_vert_emi.webp",
+   "ambre": "slime_ambre_emi.webp",
+   "vase": "slime_vase_emi.webp",
+   "givre": "slime_givre_emi.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "attaque1": "attaque1",
+   "attaque2": "attaque2",
+   "saut_attaque": "saut_attaque",
+   "souffle": "souffle",
+   "touche": "touche",
+   "mort": "mort",
+   "etourdi": "etourdi",
+   "rugit": "rugit",
+   "apparait": "apparait",
+   "sprint": "course",
+   "attaque3": "saut_attaque",
+   "morsure": "attaque1",
+   "balayage": "attaque2",
+   "lourde": "saut_attaque",
+   "frappe_sol": "saut_attaque",
+   "dash": "saut_attaque",
+   "charge": "saut_attaque",
+   "cri": "rugit",
+   "invoque": "rugit",
+   "incante": "rugit",
+   "lance_sort": "souffle",
+   "jette": "souffle"
+  },
+  "height": 1,
+  "attach": {
+   "tete": "Haut",
+   "torse": "Milieu",
+   "bouche": "Noyau",
+   "dos": "Haut",
+   "sol": "Racine",
+   "main_d": "Bras3.R",
+   "main_g": "Bras3.L"
+  },
+  "allures": {
+   "marche": 1.1,
+   "course": 4
+  }
+ },
+ "treant": {
+  "file": "treant.glb",
+  "rig": "propre",
+  "tex": {
+   "chene": "treant_chene.webp",
+   "mousse": "treant_mousse.webp",
+   "automne": "treant_automne.webp"
+  },
+  "emissif": {
+   "chene": "treant_chene_emi.webp",
+   "mousse": "treant_mousse_emi.webp",
+   "automne": "treant_automne_emi.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "attaque1": "attaque1",
+   "attaque2": "attaque2",
+   "frappe_sol": "frappe_sol",
+   "incante": "incante",
+   "souffle": "souffle",
+   "jette": "jette",
+   "rugit": "rugit",
+   "touche": "touche",
+   "mort": "mort",
+   "etourdi": "etourdi",
+   "apparait": "apparait",
+   "sprint": "course",
+   "balayage": "attaque1",
+   "attaque3": "frappe_sol",
+   "lourde": "frappe_sol",
+   "saut_attaque": "frappe_sol",
+   "lance_sort": "jette",
+   "invoque": "incante",
+   "canalise": "incante",
+   "cri": "rugit",
+   "charge": "course",
+   "dash": "course",
+   "morsure": "attaque2",
+   "queue": "attaque1"
+  },
+  "height": 2.8,
+  "attach": {
+   "tete": "Tete",
+   "torse": "Torse",
+   "bouche": "Machoire",
+   "dos": "Couronne",
+   "sol": "Racine",
+   "main_d": "Main.R",
+   "main_g": "Main.L"
+  },
+  "allures": {
+   "marche": 0.7741935483870966,
+   "course": 2.48109640831758
+  }
+ },
+ "ver": {
+  "file": "ver.glb",
+  "rig": "propre",
+  "tex": {
+   "sable": "ver_sable.webp",
+   "cendre": "ver_cendre.webp",
+   "vase": "ver_vase.webp"
+  },
+  "emissif": {
+   "sable": "ver_sable_emi.webp",
+   "cendre": "ver_cendre_emi.webp",
+   "vase": "ver_vase_emi.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "attaque1": "attaque1",
+   "balayage": "balayage",
+   "saut_attaque": "saut_attaque",
+   "souffle": "souffle",
+   "rugit": "rugit",
+   "touche": "touche",
+   "mort": "mort",
+   "etourdi": "etourdi",
+   "apparait": "apparait",
+   "sprint": "course",
+   "morsure": "attaque1",
+   "attaque2": "balayage",
+   "attaque3": "saut_attaque",
+   "lourde": "saut_attaque",
+   "frappe_sol": "attaque1",
+   "queue": "balayage",
+   "dash": "course",
+   "charge": "course",
+   "cri": "rugit",
+   "invoque": "rugit",
+   "incante": "rugit",
+   "lance_sort": "souffle",
+   "jette": "souffle"
+  },
+  "height": 2.5,
+  "attach": {
+   "tete": "Tete",
+   "torse": "V4",
+   "bouche": "Tete",
+   "dos": "V4",
+   "sol": "Racine",
+   "main_d": "M2",
+   "main_g": "M1"
+  },
+  "allures": {
+   "marche": 1.8,
+   "course": 4.5
+  }
+ }
+}

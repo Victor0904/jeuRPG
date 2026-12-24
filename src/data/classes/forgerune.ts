@@ -1,0 +1,63 @@
+// Forgerune : la Chaleur monte à chaque coup et rend plus fort. À 100, c'est la surchauffe : plus de dégâts, mais la forge vous ronge.
+import type { ClassDef } from '../../sim/types';
+import { ab, bouclier, branche, cap, capPct, cercle, cone, coup, deg, passif, proj, recharge, soi, soin, special, st, stat, statPct, surSoi, zone } from './outils';
+
+export const forgerune: ClassDef = {
+  id: 'forgerune', name: 'Forgerune', color: '#d9742f', armor: 'mailles',
+  pitch: 'Un marteau, trois runes et une forge à la place du cœur. Montez en température, trempez avant de fondre… ou pas.',
+  weapons: ['marteau2m', 'masse'], offhands: ['bouclier'], startWeapon: 'marteau2m',
+  res: { name: 'Chaleur', max: 100, regen: 0, color: '#e0662a', start: 0, decay: 6 }, hpMul: 1.1, armorMul: 1.1,
+  defaultBar: ['for_frappe', 'for_trempe', 'for_rune', 'for_fonte'],
+  abilities: [
+    ab('for_frappe', 'Coup de forge', 'Le marteau sort blanc du foyer : {0} % de la puissance et 1 Brûlure (12 % par seconde pendant 4 s). Monte la Chaleur de 14. Par tranche de 20 Chaleur, vos dégâts augmentent de 2 %. À 100 : Surchauffe, dégâts +15 % et hâte +10 % pendant 5 s, mais 2 % de votre vie brûle chaque seconde ; la Chaleur retombe ensuite à zéro.', 'attaque3', 0.6, 3.2,
+      [coup(cone(3.2, 110), 0.26, [deg(0.9, 'feu', 3), st('brulure')], 'fracas')], { school: 'feu', cd: 2.5, gain: 14 }),
+    ab('for_trempe', 'Trempe', 'Plonge le fer rouge dans l’eau : un mur de vapeur inflige {0} % de la puissance à 4,2 m à la ronde et ralentit de 40 % pendant 3 s. Vous soigne de {1} % de la puissance. Met fin à la Surchauffe sans dommage.', 'frappe_sol', 0.65, 4.2,
+      [coup(cercle(4.2), 0.26, [deg(1.75, 'givre', 3), st('ralenti')], 'vapeur'), soi([soin(0.35)]), special('trempe')], { school: 'givre', cost: 45, cd: 1.5, target: 'aucune' }),
+    ab('for_rune', 'Rune de colère', 'Grave un signe au sol. Une seconde plus tard, il se met en colère : {0} % de la puissance à 3 m à la ronde et 3 de Rupture. Chaleur +8.', 'frappe_sol', 0.45, 18,
+      [zone('visee', cercle(3), [deg(0.95, 'feu', 3)], { delay: 0.95, vfx: 'rune' })], { school: 'feu', level: 4, cd: 8, charges: 2, gain: 8, target: 'visee' }),
+    ab('for_fonte', 'Plaque de fonte', 'Coule une plaque sur votre poitrine : absorbe 210 % de la puissance et réduit les dégâts subis de 15 % pendant 8 s. Chaleur +12.', 'bloque', 0.35, 0,
+      [soi([bouclier(2.1, 8), surSoi('plaque_fonte')], 'bouclier')], { level: 6, cd: 16, gain: 12, target: 'aucune', move: 1 }),
+    ab('for_lingot', 'Lingot ardent', 'Jette un lingot en fusion : {0} % de la puissance à 2,6 m à la ronde, puis la flaque brûle 4 s, {1} % toutes les 0,5 s. Chaleur +14.', 'jette', 0.5, 18,
+      [proj(17, 0.5, 18, [deg(0.65, 'feu', 3), st('brulure')], { explode: cercle(2.6), arc: true, delay: 0.16, vfx: 'lingot' }), zone('visee', cercle(2.6), [deg(0.1, 'feu')], { delay: 0.8, dur: 4, tick: 0.5, vfx: 'lave' })], { school: 'feu', level: 8, cd: 9, gain: 14, target: 'visee' }),
+    ab('for_enclume', 'L’Enclume', 'Elle tombe du ciel. Personne ne sait qui la lâche : {0} % de la puissance à 3,6 m à la ronde, étourdit 1,2 s et 14 de Rupture.', 'invoque', 0.7, 16,
+      [zone('visee', cercle(3.6), [deg(2.7, 'physique', 14), st('etourdi', { dur: 1.2 })], { delay: 0.6, vfx: 'enclume' })], { level: 10, cost: 25, cd: 13, target: 'visee' }),
+    ab('for_ancrage', 'Rune d’ancrage', 'Plante une rune à vos pieds pour 8 s. Dedans, à 5 m à la ronde, vous et les vôtres subissez 15 % de dégâts en moins et récupérez 12 % de la puissance par seconde ; les ennemis prennent {0} % par seconde et sont ralentis.', 'frappe_sol', 0.5, 5,
+      [zone('soi', cercle(5), [deg(0.2, 'feu'), st('ralenti', { dur: 1.2 })], { dur: 8, tick: 1, allies: [st('ancrage')], vfx: 'rune' })], { school: 'feu', level: 13, cd: 18, gain: 6, target: 'aucune' }),
+    ab('for_souffle', 'Haut-fourneau', 'Ouvre la gueule de la forge pendant 1,8 s : {0} % de la puissance toutes les 0,3 s dans un cône de 6,5 m, 1 Brûlure à chaque souffle. Chaleur +20.', 'souffle', 0.25, 6.5,
+      [coup(cone(6.5, 55), 0, [deg(0.46, 'feu'), st('brulure')], 'souffle_feu')], { school: 'feu', level: 16, cd: 9, gain: 20, channel: { dur: 1.8, tick: 0.3 }, move: 0.5 }),
+    ab('for_alliage', 'Alliage vif', 'Boit toute la Chaleur : dégâts +5 % par tranche de 20 dépensée (5 au plus) pendant 10 s, et bouclier de 30 % de la puissance par tranche. Met fin à la Surchauffe sans dommage.', 'incante', 0.4, 0,
+      [special('alliage', 0.3, undefined, 'aura')], { level: 20, cost: 20, cd: 22, target: 'aucune', move: 1 }),
+  ],
+  ult: ab('for_coeur', 'Cœur de volcan', 'La montagne vous prête le sien : {0} % de la puissance à 6 m à la ronde, 18 de Rupture, 3 Brûlures et 60 Chaleur. Pendant 10 s, dégâts +20 %, plus rien ne vous arrête, la Chaleur ne provoque plus de Surchauffe, et chaque coup d’arme lâche une gerbe de lave : 28 % de la puissance à 3 m autour de la cible.', 'rugit', 0.9, 6,
+    [coup(cercle(6), 0.4, [deg(3.2, 'feu', 18), st('brulure', { stacks: 3 })], 'onde'), soi([surSoi('coeur_volcan')], 'aura')], { school: 'feu', level: 10, cd: 90, gain: 60, target: 'aucune', tags: ['ultime'] }),
+  branches: ['Fournaise', 'Runes', 'Enclume'],
+  talents: [
+    ...branche(0, [
+      ['for_t_braise', 'Braise au ventre', 3, 5, 'Dégâts de feu +{v} %, Brûlure comprise.', [stat('feu', 5)]],
+      ['for_t_soufflet', 'Coup de soufflet', 3, 1, 'Haut-fourneau et Lingot ardent reviennent {v} s plus tôt.', [cap('for_souffle', 'cd', -1), cap('for_lingot', 'cd', -1)]],
+      ['for_t_fusion', 'Point de fusion', 3, 4, 'Au-dessus de 60 Chaleur : critique +{v} %.', [passif('for_fusion', 1)]],
+      ['for_t_cuir', 'Cuir brûlé', 2, 45, 'La Surchauffe vous coûte {v} % de vie en moins.', [passif('for_cuir', 0.45)]],
+      ['for_t_attise', 'Attiser', 3, 9, 'Coup de forge inflige {v} % de dégâts en plus et, sur une cible à 3 Brûlures, monte la Chaleur de 2 de plus par rang.', [capPct('for_frappe', 'degats', 9), passif('for_attise', 2)]],
+      ['for_t_vapeur', 'Vapeur vive', 2, 12, 'Trempe inflige {v} % de dégâts en plus et soigne 2 % de la vie maximale par rang.', [capPct('for_trempe', 'degats', 12), { t: 'declenche', on: 'sort', ability: 'for_trempe', chance: 1, self: true, effects: [soin(0, 2)] }]],
+      ['for_t_rougeblanc', 'Rouge blanc', 1, 1, 'Clé de voûte. La Surchauffe devient un but : elle dure 4 s de plus, et chaque coup d’arme y lâche une gerbe de lave, 28 % de la puissance à 3 m autour de la cible.', [passif('for_rougeblanc', 0.28)], 'for_t_attise'],
+    ]),
+    ...branche(1, [
+      ['for_t_burin', 'Burin fin', 3, 7, 'Rune de colère et Rune d’ancrage infligent {v} % de dégâts en plus.', [capPct('for_rune', 'degats', 7), capPct('for_ancrage', 'degats', 7)]],
+      ['for_t_pierre', 'Pierre plate', 3, 0.5, 'Rune de colère revient {v} s plus tôt, Rune d’ancrage 1,5 s plus tôt par rang.', [cap('for_rune', 'cd', -0.5), cap('for_ancrage', 'cd', -1.5)]],
+      ['for_t_ecriture', 'Écriture rapide', 3, 1.5, 'Chaque Rune de colère qui touche accélère la main : hâte +{v} % pendant 8 s, jusqu’à 3 cumuls.', [passif('for_ecriture', 1)]],
+      ['for_t_jumelle', 'Rune jumelle', 1, 1, 'Rune de colère gagne une charge.', [cap('for_rune', 'charges', 1)], 'for_t_pierre'],
+      ['for_t_marge', 'Notes en marge', 3, 10, 'L’Enclume et Lingot ardent réveillent une petite rune sous chaque cible touchée : {v} % de la puissance.', [passif('for_marge', 0.1)]],
+      ['for_t_paix', 'Cercle de paix', 2, 15, 'Dans la Rune d’ancrage, dégâts +3 % par rang ; quand elle est posée, bouclier de {v} % de la puissance pendant 6 s.', [passif('for_paix', 1), { t: 'declenche', on: 'sort', ability: 'for_ancrage', chance: 1, self: true, effects: [bouclier(0.15, 6)] }]],
+      ['for_t_oeuvre', 'Le Grand Œuvre', 1, 1, 'Clé de voûte. Le dernier coup d’un combo léger grave tout seul une rune sous la cible : une demi-seconde plus tard, 42 % de la puissance à 3 m à la ronde. Elle compte comme une Rune de colère.', [passif('for_oeuvre', 0.42)], 'for_t_ecriture'],
+    ]),
+    ...branche(2, [
+      ['for_t_epaisse', 'Fonte épaisse', 3, 8, 'Armure +{v} %, vie maximale +2 % par rang.', [statPct('armure', 8), statPct('vie', 2)]],
+      ['for_t_levier', 'Bras de levier', 3, 8, 'Rupture infligée +{v} %, dégâts physiques +4 % par rang.', [stat('rupture', 8), stat('physique', 4)]],
+      ['for_t_lourde', 'Plus lourde encore', 3, 1.5, 'L’Enclume revient {v} s plus tôt et inflige 8 % de dégâts en plus par rang.', [cap('for_enclume', 'cd', -1.5), capPct('for_enclume', 'degats', 8)]],
+      ['for_t_rivets', 'Rivets', 2, 25, 'Sous Plaque de fonte, chaque agresseur prend {v} % de la puissance, et vos dégâts augmentent de 4 % par rang.', [passif('for_rivets', 0.25)]],
+      ['for_t_rebond', 'Rebond', 3, 1, 'Le dernier coup d’un combo léger réduit de {v} s la recharge de L’Enclume et de Plaque de fonte.', [passif('for_rebond', 1)], 'for_t_lourde'],
+      ['for_t_coquille', 'Coquille de scories', 2, 1, 'Dépenser de la Chaleur vous couvre : bouclier de {v} % de la puissance par point dépensé pendant 5 s.', [passif('for_coquille', 0.01)]],
+      ['for_t_pilon', 'Marteau-pilon', 1, 1, 'Clé de voûte. Vos attaques lourdes brûlent 15 Chaleur (si vous les avez) pour frapper comme un pilon : 85 % de la puissance en plus, à 3,5 m autour de la cible, et 5 de Rupture.', [passif('for_pilon', 0.85)], 'for_t_levier'],
+    ]),
+  ],
+};

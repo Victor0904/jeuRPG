@@ -1,0 +1,63 @@
+// Prêtre : la Ferveur se gagne en frappant juste et se rend en Verdicts. Boucliers et soins laissent le temps de juger.
+import type { ClassDef } from '../../sim/types';
+import { ab, ajout, bouclier, branche, cap, capPct, cercle, coup, deg, ligne, passif, proj, recharge, rend, soi, soin, special, st, stat, statPct, surSoi, zone } from './outils';
+
+export const pretre: ClassDef = {
+  id: 'pretre', name: 'Prêtre', color: '#e6d9ab', armor: 'tissu', ecole: 'sacre',
+  pitch: 'Une voix douce, un livre lourd. Vos prières soignent, vos silences punissent.',
+  weapons: ['masse', 'baton'], offhands: ['livre'], startWeapon: 'baton',
+  res: { name: 'Mana', max: 100, regen: 5, color: '#3f7fc4', start: 100 }, res2: { name: 'Ferveur', max: 5, color: '#ffd97a' }, hpMul: 0.95, armorMul: 1.1,
+  defaultBar: ['pre_semonce', 'pre_onction', 'pre_verdict', 'pre_voeu'],
+  abilities: [
+    ab('pre_semonce', 'Semonce', 'Une phrase qui brûle : {0} % de la puissance et 1 Ferveur.', 'lance_sort', 0.25, 26,
+      [proj(30, 0.45, 28, [deg(1.65, 'sacre')], { homing: 3, vfx: 'trait' })], { school: 'sacre', cost: 10, gain2: 1, cast: 0.6, target: 'ennemi' }),
+    ab('pre_onction', 'Onction', 'Une goutte d’huile sur le front : soigne {0} % de la puissance et 6 % de la vie maximale, puis 14 % de la puissance par seconde pendant 6 s.', 'incante', 0.45, 0,
+      [soi([soin(1.6, 6), surSoi('grace')], 'soin')], { school: 'sacre', cost: 22, cd: 7, target: 'aucune' }),
+    ab('pre_verdict', 'Verdict de l’aube', 'Un pilier de jour tombe sur la cible et dépense toute la Ferveur : {0} % de la puissance par Ferveur à 2,8 m à la ronde. Vous soigne de 1 % de la vie maximale par Ferveur.', 'lance_sort', 0.6, 26,
+      [special('verdict', 1, [deg(0.9, 'sacre')], 'colonne')], { school: 'sacre', level: 4, cost: 8, cost2: 1, target: 'ennemi' }),
+    ab('pre_voeu', 'Vœu d’albâtre', 'Une coquille pâle absorbe 220 % de la puissance pendant 8 s. Vos dégâts augmentent de 8 % pendant 8 s.', 'incante', 0.35, 0,
+      [soi([bouclier(2.2, 8), surSoi('voeu')], 'bouclier')], { school: 'sacre', level: 6, cost: 15, cd: 14, target: 'aucune', move: 1 }),
+    ab('pre_psaume', 'Psaume de cendre', 'Récite à l’envers : la cible perd 26 % de la puissance par seconde pendant 10 s et vous récupérez 5 % de la puissance par seconde. Donne 1 Ferveur.', 'incante', 0.4, 26,
+      [zone('cible', cercle(0.8), [st('psaume')], { vfx: 'ame' }), soi([surSoi('psaume_soin')])], { school: 'ombre', level: 8, cost: 12, gain2: 1, target: 'ennemi' }),
+    ab('pre_dalle', 'Dalle bénie', 'Le sol se met à luire pendant 8 s : {0} % de la puissance par seconde aux ennemis à 5 m, {1} % par seconde de soin pour vous et les vôtres.', 'frappe_sol', 0.5, 5,
+      [zone('soi', cercle(5), [deg(0.38, 'sacre')], { dur: 8, tick: 1, allies: [soin(0.12)], vfx: 'glyphe' })], { school: 'sacre', level: 10, cost: 18, cd: 13, target: 'aucune' }),
+    ab('pre_cloitre', 'Silence du cloître', 'Un doigt sur les lèvres : interrompt la cible, {0} % de la puissance, Réduite au silence 3 s, 7 de Rupture et 1 Ferveur.', 'lance_sort', 0.45, 22,
+      [zone('cible', cercle(0.8), [{ t: 'interrompt' }, deg(1.5, 'sacre', 7), st('silence')], { delay: 0.1, vfx: 'silence' })], { school: 'sacre', level: 13, cost: 10, cd: 13, gain2: 1, target: 'ennemi' }),
+    ab('pre_hampe', 'Hampe de lumière', 'Tend le bras et traverse tout sur 20 m : {0} % de la puissance et 1 Ferveur. Vous soigne de {1} % de la puissance.', 'art', 0.65, 20,
+      [coup(ligne(20, 1.8), 0.24, [deg(1.85, 'sacre', 3)], 'rayon'), soi([soin(0.5)])], { school: 'sacre', level: 16, cost: 16, cd: 9, gain2: 1 }),
+    ab('pre_miroir', 'Miroir des fautes', 'Pendant 8 s, chaque coup reçu renvoie 60 % de la puissance à son auteur ; vos dégâts augmentent de 10 % et 2 Ferveurs s’allument.', 'incante', 0.35, 0,
+      [soi([surSoi('miroir')], 'aura')], { school: 'sacre', level: 20, cd: 28, gain2: 2, target: 'aucune', move: 1 }),
+  ],
+  ult: ab('pre_zenith', 'Zénith', 'Midi, partout, pour vous seul : {0} % de la puissance à 7 m à la ronde, 15 de Rupture, soigne 35 % de la vie maximale. Pendant 10 s : dégâts +25 %, dégâts subis −25 %, 1 Ferveur par seconde.', 'invoque', 0.9, 7,
+    [coup(cercle(7), 0.4, [deg(2.6, 'sacre', 15)], 'colonne'), soi([soin(0, 35), surSoi('zenith')], 'soin')], { school: 'sacre', level: 10, cd: 90, target: 'aucune', tags: ['ultime'] }),
+  branches: ['Lumière', 'Égide', 'Pénombre'],
+  talents: [
+    ...branche(0, [
+      ['pre_t_voix', 'Voix claire', 3, 3, 'Dégâts sacrés +{v} %.', [stat('sacre', 3)]],
+      ['pre_t_souffle', 'Souffle posé', 3, 7, 'L’incantation de Semonce est {v} % plus courte.', [capPct('pre_semonce', 'cast', -7)]],
+      ['pre_t_aube', 'Aube longue', 3, 11, 'Verdict de l’aube laisse une clarté pendant 4 s : {v} % de la puissance par seconde à 3 m à la ronde.', [passif('pre_aube', 0.11)]],
+      ['pre_t_paume', 'Paume tiède', 2, 1, 'Onction donne aussi {v} Ferveur et revient 1 s plus tôt par rang.', [cap('pre_onction', 'cd', -1), { t: 'declenche', on: 'sort', ability: 'pre_onction', chance: 1, self: true, effects: [rend(1, 2)] }]],
+      ['pre_t_refraction', 'Réfraction', 3, 12, 'Hampe de lumière inflige {v} % de dégâts en plus et revient 1 s plus tôt par rang.', [capPct('pre_hampe', 'degats', 12), cap('pre_hampe', 'cd', -1)]],
+      ['pre_t_matin', 'Chaleur du matin', 2, 4, 'Critique +{v} %. Un coup critique soigne 8 % de la puissance par rang (une fois par seconde).', [stat('critique', 4), { t: 'declenche', on: 'critique', chance: 1, icd: 1, self: true, effects: [soin(0.08)] }]],
+      ['pre_t_midi', 'Plein midi', 1, 1, 'Clé de voûte. Un Verdict à 5 Ferveurs ouvre le Plein midi : dans les 8 s, vos deux prochaines Semonces sont instantanées et gratuites.', [passif('pre_midi', 1)], 'pre_t_souffle'],
+    ]),
+    ...branche(1, [
+      ['pre_t_albatre', 'Albâtre poli', 3, 1.5, 'Vœu d’albâtre revient {v} s plus tôt ; vie maximale +2 % par rang.', [cap('pre_voeu', 'cd', -1.5), statPct('vie', 2)]],
+      ['pre_t_parvis', 'Parvis', 3, 12, 'Dalle bénie inflige {v} % de dégâts en plus et gagne 0,5 m de rayon par rang.', [capPct('pre_dalle', 'degats', 12), cap('pre_dalle', 'rayon', 0.5)]],
+      ['pre_t_epines', 'Épines de lumière', 3, 15, 'Tant qu’un bouclier vous protège, chaque agresseur prend {v} % de la puissance.', [passif('pre_epines', 0.15)]],
+      ['pre_t_interieur', 'Rempart intérieur', 2, 10, 'Chaque Ferveur dépensée devient un bouclier de {v} % de la puissance pendant 6 s.', [passif('pre_interieur', 0.1)]],
+      ['pre_t_foi', 'Le poids de la foi', 3, 4, 'Tant qu’un bouclier vous protège, dégâts +{v} %.', [passif('pre_foi', 1)], 'pre_t_albatre'],
+      ['pre_t_refuge', 'Dernier refuge', 2, 100, 'Sous 35 % de vie, une coquille vous couvre aussitôt : {v} % de la puissance pendant 6 s (toutes les 30 s).', [{ t: 'declenche', on: 'vieBasse', chance: 1, icd: 30, self: true, effects: [bouclier(1, 6)] }]],
+      ['pre_t_cathedrale', 'Cathédrale', 1, 1, 'Clé de voûte. Quand Vœu d’albâtre se brise ou s’achève, il éclate : 230 % de la puissance à 6 m à la ronde, et une Dalle bénie se pose sous vos pieds pendant 5 s (38 % par seconde).', [passif('pre_cathedrale', 2.3)], 'pre_t_foi'],
+    ]),
+    ...branche(2, [
+      ['pre_t_encre', 'Encre noire', 3, 8, 'Dégâts d’ombre +{v} %, Psaume de cendre compris.', [stat('ombre', 8)]],
+      ['pre_t_incipit', 'Incipit', 3, 45, 'Psaume de cendre frappe dès la première syllabe : {v} % de la puissance.', [ajout('pre_psaume', deg(0.45, 'ombre'))]],
+      ['pre_t_aveux', 'Aveux forcés', 3, 7, 'Vos sorts sacrés infligent {v} % de dégâts d’ombre en plus aux victimes du Psaume.', [passif('pre_aveux', 0.07)]],
+      ['pre_t_nourrice', 'Ombre nourricière', 2, 2, 'Vol de vie +{v} %, soins reçus +5 % par rang.', [stat('volDeVie', 2), stat('soinsRecus', 5)]],
+      ['pre_t_litanie', 'Litanie', 3, 8, 'Chaque Ferveur dépensée sur une victime du Psaume lui inflige {v} % de la puissance en ombre.', [passif('pre_litanie', 0.08)], 'pre_t_aveux'],
+      ['pre_t_profond', 'Cloître profond', 2, 2.5, 'Silence du cloître revient {v} s plus tôt et terrifie la cible 1 s par rang.', [cap('pre_cloitre', 'cd', -2.5), passif('pre_profond', 1)]],
+      ['pre_t_eclipse', 'Éclipse', 1, 1, 'Clé de voûte. Un Verdict sur une victime du Psaume devient une Éclipse : 45 % de dégâts d’ombre en plus, le Psaume repart à neuf et gagne tous ceux que le pilier touche.', [passif('pre_eclipse', 0.45)], 'pre_t_litanie'],
+    ]),
+  ],
+};

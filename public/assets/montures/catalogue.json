@@ -1,0 +1,410 @@
+{
+ "cheval_bai": {
+  "file": "cheval.glb",
+  "teinte": "bai",
+  "tex": {
+   "bai": "cheval_bai.webp"
+  },
+  "emissif": {
+   "bai": "cheval_bai_emi.webp"
+  },
+  "rig": "propre",
+  "clips": {
+   "repos": "repos",
+   "repos2": "repos2",
+   "broute": "broute",
+   "marche": "marche",
+   "course": "course",
+   "trot": "trot",
+   "saut_obstacle": "saut_obstacle",
+   "saut": "saut",
+   "cabre": "cabre",
+   "ruade": "ruade",
+   "touche": "touche",
+   "mort": "mort",
+   "sprint": "course",
+   "cheval": "repos",
+   "galop": "course",
+   "pas": "marche",
+   "rugit": "cabre",
+   "cri": "cabre",
+   "saut_attaque": "saut_obstacle",
+   "apparait": "cabre"
+  },
+  "height": 2.2,
+  "attach": {
+   "tete": "Head",
+   "torse": "Torso2",
+   "bouche": "Head",
+   "dos": "selle",
+   "sol": "Body",
+   "main_d": "FF.R",
+   "main_g": "FF.L"
+  },
+  "allures": {
+   "marche": 1.35,
+   "trot": 4,
+   "course": 11.5
+  },
+  "selle": "selle"
+ },
+ "cheval_blanc": {
+  "file": "cheval.glb",
+  "teinte": "blanc",
+  "tex": {
+   "blanc": "cheval_blanc.webp"
+  },
+  "emissif": {
+   "blanc": "cheval_blanc_emi.webp"
+  },
+  "rig": "propre",
+  "clips": {
+   "repos": "repos",
+   "repos2": "repos2",
+   "broute": "broute",
+   "marche": "marche",
+   "course": "course",
+   "trot": "trot",
+   "saut_obstacle": "saut_obstacle",
+   "saut": "saut",
+   "cabre": "cabre",
+   "ruade": "ruade",
+   "touche": "touche",
+   "mort": "mort",
+   "sprint": "course",
+   "cheval": "repos",
+   "galop": "course",
+   "pas": "marche",
+   "rugit": "cabre",
+   "cri": "cabre",
+   "saut_attaque": "saut_obstacle",
+   "apparait": "cabre"
+  },
+  "height": 2.2,
+  "attach": {
+   "tete": "Head",
+   "torse": "Torso2",
+   "bouche": "Head",
+   "dos": "selle",
+   "sol": "Body",
+   "main_d": "FF.R",
+   "main_g": "FF.L"
+  },
+  "allures": {
+   "marche": 1.35,
+   "trot": 4,
+   "course": 11.5
+  },
+  "selle": "selle"
+ },
+ "cheval_noir": {
+  "file": "cheval.glb",
+  "teinte": "noir",
+  "tex": {
+   "noir": "cheval_noir.webp"
+  },
+  "emissif": {
+   "noir": "cheval_noir_emi.webp"
+  },
+  "rig": "propre",
+  "clips": {
+   "repos": "repos",
+   "repos2": "repos2",
+   "broute": "broute",
+   "marche": "marche",
+   "course": "course",
+   "trot": "trot",
+   "saut_obstacle": "saut_obstacle",
+   "saut": "saut",
+   "cabre": "cabre",
+   "ruade": "ruade",
+   "touche": "touche",
+   "mort": "mort",
+   "sprint": "course",
+   "cheval": "repos",
+   "galop": "course",
+   "pas": "marche",
+   "rugit": "cabre",
+   "cri": "cabre",
+   "saut_attaque": "saut_obstacle",
+   "apparait": "cabre"
+  },
+  "height": 2.2,
+  "attach": {
+   "tete": "Head",
+   "torse": "Torso2",
+   "bouche": "Head",
+   "dos": "selle",
+   "sol": "Body",
+   "main_d": "FF.R",
+   "main_g": "FF.L"
+  },
+  "allures": {
+   "marche": 1.35,
+   "trot": 4,
+   "course": 11.5
+  },
+  "selle": "selle"
+ },
+ "cheval_spectral": {
+  "file": "cheval.glb",
+  "teinte": "spectral",
+  "tex": {
+   "spectral": "cheval_spectral.webp"
+  },
+  "emissif": {
+   "spectral": "cheval_spectral_emi.webp"
+  },
+  "rig": "propre",
+  "clips": {
+   "repos": "repos",
+   "repos2": "repos2",
+   "broute": "broute",
+   "marche": "marche",
+   "course": "course",
+   "trot": "trot",
+   "saut_obstacle": "saut_obstacle",
+   "saut": "saut",
+   "cabre": "cabre",
+   "ruade": "ruade",
+   "touche": "touche",
+   "mort": "mort",
+   "sprint": "course",
+   "cheval": "repos",
+   "galop": "course",
+   "pas": "marche",
+   "rugit": "cabre",
+   "cri": "cabre",
+   "saut_attaque": "saut_obstacle",
+   "apparait": "cabre"
+  },
+  "height": 2.2,
+  "attach": {
+   "tete": "Head",
+   "torse": "Torso2",
+   "bouche": "Head",
+   "dos": "selle",
+   "sol": "Body",
+   "main_d": "FF.R",
+   "main_g": "FF.L"
+  },
+  "allures": {
+   "marche": 1.35,
+   "trot": 4,
+   "course": 11.5
+  },
+  "selle": "selle"
+ },
+ "dragon_bronze": {
+  "file": "dragon.glb",
+  "teinte": "bronze",
+  "tex": {
+   "bronze": "dragon_bronze.webp"
+  },
+  "emissif": {
+   "bronze": "dragon_bronze_emi.webp"
+  },
+  "rig": "propre",
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "rugissement": "rugissement",
+   "vol": "vol",
+   "plane": "plane",
+   "pique": "pique",
+   "virage_g": "virage_g",
+   "virage_d": "virage_d",
+   "freinage": "freinage",
+   "decollage": "decollage",
+   "atterrissage": "atterrissage",
+   "sprint": "course",
+   "dragon_sol": "repos",
+   "dragon_vol": "vol",
+   "rugit": "rugissement",
+   "cri": "rugissement",
+   "apparait": "atterrissage",
+   "surplace": "freinage"
+  },
+  "height": 3.55,
+  "attach": {
+   "tete": "Tete",
+   "torse": "Thorax",
+   "bouche": "Machoire",
+   "dos": "selle",
+   "sol": "Racine",
+   "main_d": "Main.R",
+   "main_g": "Main.L",
+   "aile_d": "D13.R",
+   "aile_g": "D13.L",
+   "queue": "Queue9"
+  },
+  "allures": {
+   "marche": 1.4,
+   "course": 6.8,
+   "vol": 42,
+   "plane": 42,
+   "pique": 62
+  },
+  "selle": "selle"
+ },
+ "dragon_givre": {
+  "file": "dragon.glb",
+  "teinte": "givre",
+  "tex": {
+   "givre": "dragon_givre.webp"
+  },
+  "emissif": {
+   "givre": "dragon_givre_emi.webp"
+  },
+  "rig": "propre",
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "rugissement": "rugissement",
+   "vol": "vol",
+   "plane": "plane",
+   "pique": "pique",
+   "virage_g": "virage_g",
+   "virage_d": "virage_d",
+   "freinage": "freinage",
+   "decollage": "decollage",
+   "atterrissage": "atterrissage",
+   "sprint": "course",
+   "dragon_sol": "repos",
+   "dragon_vol": "vol",
+   "rugit": "rugissement",
+   "cri": "rugissement",
+   "apparait": "atterrissage",
+   "surplace": "freinage"
+  },
+  "height": 3.55,
+  "attach": {
+   "tete": "Tete",
+   "torse": "Thorax",
+   "bouche": "Machoire",
+   "dos": "selle",
+   "sol": "Racine",
+   "main_d": "Main.R",
+   "main_g": "Main.L",
+   "aile_d": "D13.R",
+   "aile_g": "D13.L",
+   "queue": "Queue9"
+  },
+  "allures": {
+   "marche": 1.4,
+   "course": 6.8,
+   "vol": 42,
+   "plane": 42,
+   "pique": 62
+  },
+  "selle": "selle"
+ },
+ "dragon_noir": {
+  "file": "dragon.glb",
+  "teinte": "noir",
+  "tex": {
+   "noir": "dragon_noir.webp"
+  },
+  "emissif": {
+   "noir": "dragon_noir_emi.webp"
+  },
+  "rig": "propre",
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "rugissement": "rugissement",
+   "vol": "vol",
+   "plane": "plane",
+   "pique": "pique",
+   "virage_g": "virage_g",
+   "virage_d": "virage_d",
+   "freinage": "freinage",
+   "decollage": "decollage",
+   "atterrissage": "atterrissage",
+   "sprint": "course",
+   "dragon_sol": "repos",
+   "dragon_vol": "vol",
+   "rugit": "rugissement",
+   "cri": "rugissement",
+   "apparait": "atterrissage",
+   "surplace": "freinage"
+  },
+  "height": 3.55,
+  "attach": {
+   "tete": "Tete",
+   "torse": "Thorax",
+   "bouche": "Machoire",
+   "dos": "selle",
+   "sol": "Racine",
+   "main_d": "Main.R",
+   "main_g": "Main.L",
+   "aile_d": "D13.R",
+   "aile_g": "D13.L",
+   "queue": "Queue9"
+  },
+  "allures": {
+   "marche": 1.4,
+   "course": 6.8,
+   "vol": 42,
+   "plane": 42,
+   "pique": 62
+  },
+  "selle": "selle"
+ },
+ "dragon_vert": {
+  "file": "dragon.glb",
+  "teinte": "vert",
+  "tex": {
+   "vert": "dragon_vert.webp"
+  },
+  "emissif": {
+   "vert": "dragon_vert_emi.webp"
+  },
+  "rig": "propre",
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "rugissement": "rugissement",
+   "vol": "vol",
+   "plane": "plane",
+   "pique": "pique",
+   "virage_g": "virage_g",
+   "virage_d": "virage_d",
+   "freinage": "freinage",
+   "decollage": "decollage",
+   "atterrissage": "atterrissage",
+   "sprint": "course",
+   "dragon_sol": "repos",
+   "dragon_vol": "vol",
+   "rugit": "rugissement",
+   "cri": "rugissement",
+   "apparait": "atterrissage",
+   "surplace": "freinage"
+  },
+  "height": 3.55,
+  "attach": {
+   "tete": "Tete",
+   "torse": "Thorax",
+   "bouche": "Machoire",
+   "dos": "selle",
+   "sol": "Racine",
+   "main_d": "Main.R",
+   "main_g": "Main.L",
+   "aile_d": "D13.R",
+   "aile_g": "D13.L",
+   "queue": "Queue9"
+  },
+  "allures": {
+   "marche": 1.4,
+   "course": 6.8,
+   "vol": 42,
+   "plane": 42,
+   "pique": 62
+  },
+  "selle": "selle"
+ }
+}

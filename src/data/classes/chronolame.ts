@@ -1,0 +1,63 @@
+// Chronolame : chaque coup existe deux fois, maintenant et tout à l'heure. On prépare l'avenir, puis on le fait tomber d'un bloc.
+import type { ClassDef } from '../../sim/types';
+import { ab, ajout, bouclier, branche, cap, capPct, cercle, cone, coup, deg, elan, ligne, passif, recharge, soi, soin, special, st, stat, statPct, surSoi, zone } from './outils';
+
+export const chronolame: ClassDef = {
+  id: 'chronolame', name: 'Chronolame', color: '#4fae96', armor: 'cuir',
+  pitch: 'Vous avez déjà frappé. L’ennemi l’apprendra dans une seconde.',
+  weapons: ['lance', 'epee', 'epee2m'], offhands: [], startWeapon: 'lance',
+  res: { name: 'Instants', max: 100, regen: 3, color: '#5cc4a8', start: 50 }, hpMul: 1, armorMul: 1,
+  defaultBar: ['chr_entaille', 'chr_pas', 'chr_sablier', 'chr_rappel'],
+  abilities: [
+    ab('chr_entaille', 'Entaille différée', 'Une coupure de {0} % de la puissance. 1,2 s plus tard, la plaie se souvient : 75 % de la puissance encore, où que soit la cible.', 'attaque3', 0.5, 3.6,
+      [coup(cone(3.6, 110), 0.18, [deg(0.75, 'temps'), st('plaie_differee')], 'taille_temps')], { school: 'temps', cost: 20 }),
+    ab('chr_pas', 'Pas de côté', 'Sort du temps sur 8 m et tranche au passage : {0} % de la puissance, intouchable 0,2 s. Rend 10 Instants.', 'dash', 0.3, 8,
+      [elan(8, 30, { iframes: 0.2, hit: [deg(0.95, 'temps')], hitRadius: 1.6, vfx: 'pas_temps' })], { school: 'temps', level: 2, cd: 9, charges: 2, gain: 10 }),
+    ab('chr_sablier', 'Sablier brisé', 'Casse une heure par terre : pendant 5 s, les ennemis à 4,5 m sont ralentis de 50 %, subissent 6 % de dégâts en plus et perdent {0} % de la puissance par seconde.', 'jette', 0.45, 20,
+      [zone('visee', cercle(4.5), [deg(0.3, 'temps'), st('sablier')], { delay: 0.25, dur: 5, tick: 1, vfx: 'sablier' })], { school: 'temps', level: 4, cost: 14, cd: 13, target: 'visee' }),
+    ab('chr_rappel', 'Rappel', 'Revient où vous étiez 3 s plus tôt et reprend 60 % de la vie perdue depuis, plus {0} % de la puissance. Retire 2 maux.', 'dash', 0.25, 0,
+      [special('rappel', 60, [soin(0.6)], 'pas_temps'), soi([{ t: 'purge', kind: 'debuff', n: 2 }])], { school: 'temps', level: 6, cd: 20, target: 'aucune', move: 1 }),
+    ab('chr_salve', 'Secondes volées', 'Vole cinq secondes et les rend sous forme d’acier : {0} % de la puissance, cinq fois en 1 s, et 1 Célérité à chaque coup porté (hâte +2,5 % pendant 6 s, 8 cumuls au plus).', 'attaque4', 0.15, 3.6,
+      [coup(cone(3.6, 90), 0, [deg(0.52, 'temps'), surSoi('celerite')], 'taille_temps')], { school: 'temps', level: 8, cost: 24, cd: 6, channel: { dur: 1, tick: 0.2 }, move: 0.6 }),
+    ab('chr_stase', 'Stase', 'Fige la cible 2,5 s : {0} % de la puissance et 7 de Rupture. Les coups reçus entre-temps s’accumulent, et 25 % de leur total retombe à la fin. Un boss n’est pas figé, mais il paie la note.', 'lance_sort', 0.45, 18,
+      [zone('cible', cercle(0.8), [deg(1.6, 'temps', 7)], { vfx: 'stase' }), special('stase', 25)], { school: 'temps', level: 10, cost: 15, cd: 16, target: 'ennemi' }),
+    ab('chr_image', 'Image rémanente', 'Laisse une image de vous qui a une demi-seconde de retard. Pendant 8 s, elle répète vos sorts à 25 % de leur force.', 'incante', 0.35, 0,
+      [soi([surSoi('remanence')], 'image')], { school: 'temps', level: 13, cost: 10, cd: 18, target: 'aucune', move: 1 }),
+    ab('chr_aiguille', 'Aiguille des heures', 'Une seule grande coupure qui balaie 11 m : {0} % de la puissance et 7 de Rupture ; 30 % de plus si la cible est ralentie, figée ou sous Plaie différée.', 'lourde', 0.75, 11,
+      [coup(ligne(11, 2.2), 0.34, [deg(2.2, 'temps', 7)], 'aiguille')], { school: 'temps', level: 16, cost: 26, cd: 10 }),
+    ab('chr_avance', 'Temps d’avance', 'Prend une longueur sur la minute qui vient : hâte +20 % pendant 8 s, 30 Instants, et vos autres sorts reviennent 4 s plus tôt.', 'incante', 0.35, 0,
+      [soi([surSoi('temps_avance')], 'aura'), special('avance', 4)], { school: 'temps', level: 20, cd: 32, gain: 30, target: 'aucune', move: 1 }),
+  ],
+  ult: ab('chr_minuit', 'Minuit', 'Les douze coups. Le temps s’arrête à 12 m à la ronde pendant 2,6 s, et vous seul marchez : douze entailles de {0} % de la puissance, réparties entre les ennemis, tombent toutes quand l’horloge repart. 18 de Rupture.', 'art', 1, 12,
+    [special('minuit', 12, [deg(0.76, 'temps')], 'minuit')], { school: 'temps', level: 10, cd: 90, target: 'aucune', tags: ['ultime'] }),
+  branches: ['Écho', 'Paradoxe', 'Célérité'],
+  talents: [
+    ...branche(0, [
+      ['chr_t_trace', 'Double trace', 3, 5, 'Dégâts de temps +{v} %.', [stat('temps', 5)]],
+      ['chr_t_encoche', 'Encoche nette', 3, 1, 'Aiguille des heures revient {v} s plus tôt et inflige 7 % de dégâts en plus par rang.', [cap('chr_aiguille', 'cd', -1), capPct('chr_aiguille', 'degats', 7)]],
+      ['chr_t_retard', 'Retard calculé', 3, 10, 'La seconde coupure d’Entaille différée inflige {v} % de la puissance en plus.', [passif('chr_retard', 0.1)]],
+      ['chr_t_image', 'Longue exposition', 2, 6, 'Image rémanente répète vos sorts {v} % plus fort et revient 2 s plus tôt par rang.', [passif('chr_exposition', 0.06), cap('chr_image', 'cd', -2)]],
+      ['chr_t_cadran', 'Tour de cadran', 3, 10, 'Le dernier coup d’un combo léger se répète une demi-seconde plus tard : {v} % de la puissance.', [passif('chr_cadran', 0.1)]],
+      ['chr_t_retour', 'Bruit de retour', 2, 1, 'Chaque dégât différé qui tombe rend {v} Instants et soigne 0,5 % de la vie maximale par rang.', [passif('chr_retour', 1)]],
+      ['chr_t_troisfois', 'Trois fois', 1, 1, 'Clé de voûte. La plaie d’Entaille différée se rouvre une troisième fois, 2,2 s après le coup, et les retours sur la première cible touchée éclaboussent à 2,5 m (25 % des dégâts).', [passif('chr_troisfois', 1)], 'chr_t_retard'],
+    ]),
+    ...branche(1, [
+      ['chr_t_avanthier', 'Cuir d’avant-hier', 3, 3, 'Vie maximale +{v} %, dégâts subis −1,5 % par rang.', [statPct('vie', 3), stat('reduction', 1.5)]],
+      ['chr_t_sable', 'Sable fin', 3, 1.5, 'Sablier brisé revient {v} s plus tôt et inflige 15 % de dégâts en plus par rang.', [cap('chr_sablier', 'cd', -1.5), capPct('chr_sablier', 'degats', 15)]],
+      ['chr_t_dette', 'Dette du temps', 3, 8, '{v} % des dégâts reçus vous sont rendus en vie 3 s plus tard.', [passif('chr_dette', 0.08)]],
+      ['chr_t_interets', 'Intérêts', 2, 10, 'Stase restitue {v} % de plus de ce que la cible a encaissé et revient 2 s plus tôt par rang.', [passif('chr_interets', 10), cap('chr_stase', 'cd', -2)]],
+      ['chr_t_croisee', 'À la croisée', 3, 5, 'Les ennemis ralentis, figés ou sous Plaie différée subissent {v} % de dégâts de plus de votre part.', [passif('chr_croisee', 1)], 'chr_t_sable'],
+      ['chr_t_seconde', 'Seconde chance', 2, 12, 'Sous 35 % de vie, le temps hésite : soigne {v} % de la vie maximale et ralentit les ennemis à 6 m (toutes les 40 s).', [{ t: 'declenche', on: 'vieBasse', chance: 1, icd: 40, self: true, effects: [soin(0, 12)] }, { t: 'declenche', on: 'vieBasse', chance: 1, icd: 40, actions: [zone('soi', cercle(6), [st('ralenti')], { vfx: 'sablier' })] }]],
+      ['chr_t_creancier', 'Le créancier', 1, 1, 'Clé de voûte. Sablier brisé, Stase et Rappel ouvrent un Paradoxe pendant 7 s : dégâts +12 %, et tout ce que vous infligez pendant ce temps est rejoué à la fin à hauteur de 6 %, sur la dernière cible touchée.', [passif('chr_creancier', 6)], 'chr_t_croisee'],
+    ]),
+    ...branche(2, [
+      ['chr_t_legere', 'Main légère', 3, 3, 'Hâte +{v} %.', [stat('hate', 3)]],
+      ['chr_t_grappille', 'Secondes grappillées', 3, 7, 'Secondes volées inflige {v} % de dégâts en plus et coûte 2 Instants de moins par rang.', [capPct('chr_salve', 'degats', 7), cap('chr_salve', 'cost', -2)]],
+      ['chr_t_allure', 'L’allure', 3, 1, 'Pas de côté revient {v} s plus tôt et inflige 10 % de dégâts en plus par rang.', [cap('chr_pas', 'cd', -1), capPct('chr_pas', 'degats', 10)]],
+      ['chr_t_foulee', 'Foulée volée', 2, 2, 'Pas de côté et l’esquive parfaite donnent {v} Célérités.', [{ t: 'declenche', on: 'sort', ability: 'chr_pas', chance: 1, self: true, effects: [surSoi('celerite', { stacks: 2 })] }, { t: 'declenche', on: 'esquiveParfaite', chance: 1, self: true, effects: [surSoi('celerite', { stacks: 2 })] }]],
+      ['chr_t_essouffle', 'À bout de souffle', 3, 0.3, 'Vos coups critiques réduisent de {v} s la recharge de Secondes volées et de Pas de côté (toutes les 0,3 s au plus). Critique +1 % par rang.', [{ t: 'declenche', on: 'critique', chance: 1, icd: 0.3, self: true, effects: [recharge('chr_salve', 0.3), recharge('chr_pas', 0.3)] }, stat('critique', 1)]],
+      ['chr_t_tournis', 'Tournis', 2, 1, 'Chaque Célérité donne aussi {v} % de critique.', [passif('chr_tournis', 1)]],
+      ['chr_t_pointe', 'Vitesse de pointe', 1, 1, 'Clé de voûte. À 8 Célérités, la suivante déborde : Secondes volées redevient aussitôt disponible et gratuite, une fois toutes les 5 s, et frappe 30 % plus fort.', [passif('chr_pointe', 0.3)], 'chr_t_foulee'],
+    ]),
+  ],
+};

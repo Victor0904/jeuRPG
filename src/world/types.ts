@@ -34,6 +34,14 @@ export interface WorldData extends Space {
   /** arbres, rochers… générés par tuile de 128 m, déterministes ; colliders déduits des mêmes données */
   scatter(tx: number, tz: number): Placement[];
   collidersNear(x: number, z: number, r: number): Collider[];
+  // Compléments (facultatifs) du module monde, toujours présents avec loadWorld() :
+  /** relief nu, sans ponts ni pontons : ce que la vue du terrain affiche. Bilinéaire sur `heights`. heightAt = max(terrainAt, tabliers) */
+  terrainAt?(x: number, z: number): number;
+  /** surface de l'eau (ou de la lave, dans le biome volcan : moins de 1,1 m de fond), nw × nw, même cadrage que heights. Prolongée de quelques mètres SOUS les berges (la rive est l'intersection avec le relief) ; -1e4 = pas d'eau */
+  water?: Float32Array; nw?: number;
+  /** cours d'eau et coulées de lave, d'amont en aval : [x, z, altitude de la surface, largeur] */
+  rivers?: { name: string; pts: [number, number, number, number][] }[];
+  lava?: { name: string; pts: [number, number, number, number][] }[];
 }
 
 // ───────────── Donjons
@@ -50,4 +58,17 @@ export interface DungeonData extends Space {
   spawns: DungeonSpawn[]; hazards: Hazard[]; chests: { id: string; x: number; z: number; yaw: number; big: boolean }[];
   doors: { id: string; x: number; z: number; yaw: number; w: number; opensOn: 'pack' | 'levier' | 'boss'; pack?: number }[];
   entry: { x: number; z: number; yaw: number }; boss: { id: string; x: number; z: number; yaw: number; arena: number };
+  // Champs ajoutés par le module donjons (toujours remplis par buildDungeon, src/world/dungeons/index.ts)
+  /** leviers d'énigme : à tirer dans l'ordre croissant (indice : nombre de flammes à côté) ; pull() renvoie le résultat et gère la remise à zéro */
+  levers?: { id: string; x: number; z: number; yaw: number; door: string; order: number }[];
+  /** autels de repos : soin complet et point de réapparition */
+  altars?: { id: string; x: number; z: number; yaw: number }[];
+  /** objets destructibles (tonneaux, urnes…) : 1 coup, butin mineur ; breakProp(i) les retire des collisions */
+  breakables?: { i: number; asset: string; x: number; y: number; z: number; yaw: number; s: number; r: number }[];
+  broken?: Set<number>; breakProp?(i: number): void;
+  /** état des portes, pris en compte par collide, sight et ray (fermées au départ) */
+  openDoors?: Set<string>; openDoor?(id: string, open?: boolean): void;
+  pull?(leverId: string): 'ok' | 'faux' | 'ouvert' | 'deja'; pulled?: Set<string>;
+  /** portail de sortie, actif quand le boss est mort */
+  exit?: { x: number; z: number; yaw: number };
 }

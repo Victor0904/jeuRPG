@@ -1,0 +1,63 @@
+// Démoniste : on pose la Lèpre, on récolte des éclats d'âme avec les Traits, on les dépense en Comètes ou en serviteurs.
+import type { ClassDef } from '../../sim/types';
+import { ab, ajout, branche, cap, capPct, cercle, cone, coup, deg, passif, proj, rend, soi, soin, special, st, stat, surSoi, zone } from './outils';
+
+export const demoniste: ClassDef = {
+  id: 'demoniste', name: 'Démoniste', color: '#8a5bb0', armor: 'tissu', ecole: 'ombre',
+  pitch: 'Tout se prête, rien ne se donne. Semez la Lèpre, récoltez les âmes, payez vos serviteurs avec celles des autres.',
+  weapons: ['baton', 'baguette'], offhands: ['livre'], startWeapon: 'baton',
+  res: { name: 'Mana', max: 100, regen: 5, color: '#3f7fc4', start: 100 }, res2: { name: 'Éclats d’âme', max: 5, color: '#a273cf' }, hpMul: 0.95, armorMul: 1,
+  defaultBar: ['dem_lepre', 'dem_trait', 'dem_pacte', 'dem_soif'],
+  abilities: [
+    ab('dem_lepre', 'Lèpre d’ombre', 'Souffle sur la cible une moisissure noire : {0} % de la puissance, puis 17 % par seconde pendant 12 s.', 'lance_sort', 0.45, 26,
+      [proj(26, 0.4, 26, [deg(0.4, 'ombre'), st('lepre')], { homing: 6, delay: 0.14, vfx: 'ame' })], { school: 'ombre', cost: 10, target: 'ennemi' }),
+    ab('dem_trait', 'Trait de fiel', 'Crache un trait d’ombre épaisse : {0} % de la puissance. Sur une cible atteinte de Lèpre, arrache 1 éclat d’âme.', 'lance_sort', 0.25, 28,
+      [proj(28, 0.45, 28, [deg(1.5, 'ombre')], { homing: 3, vfx: 'trait' })], { school: 'ombre', cost: 10, cast: 0.8, target: 'ennemi' }),
+    ab('dem_pacte', 'Pacte mineur', 'Signe pour 45 s avec un diablotin : il crache du feu toutes les 1,5 s (24 % de votre puissance) et s’interpose volontiers. Un seul à la fois.', 'invoque', 0.6, 0,
+      [special('familier', 45, undefined, 'portail')], { school: 'feu', level: 4, cost: 15, cost2: 1, cd: 6, target: 'aucune' }),
+    ab('dem_soif', 'Soif des tombes', 'Boit la vie de la cible pendant 2,1 s : {0} % de la puissance toutes les 0,3 s, et vous rend à chaque gorgée {1} % de la puissance en vie.', 'canalise', 0.2, 18,
+      [zone('cible', cercle(0.8), [deg(0.42, 'sang')], { vfx: 'siphon' }), soi([soin(0.1)])], { school: 'sang', level: 6, cost: 20, cd: 9, channel: { dur: 2.1, tick: 0.3 }, move: 0.5, target: 'ennemi' }),
+    ab('dem_masque', 'Masque d’effroi', 'Montre un visage que l’on n’oublie pas : {0} % de la puissance, 6 de Rupture et Terrifié 2,5 s dans un cône de 8 m.', 'cri', 0.55, 8,
+      [coup(cone(8, 80), 0.2, [deg(0.9, 'ombre', 6), st('peur')], 'cri')], { school: 'ombre', level: 13, cost: 15, cd: 18 }),
+    ab('dem_contagion', 'Contagion', 'Fait éclater la Lèpre de la cible : {0} % de la puissance à 6 m autour d’elle, et tous les ennemis touchés l’attrapent à neuf.', 'lance_sort', 0.5, 26,
+      [zone('cible', cercle(6), [deg(1.3, 'ombre'), st('lepre')], { delay: 0.2, vfx: 'nova' })], { school: 'ombre', level: 10, cost: 18, cd: 9, target: 'ennemi' }),
+    ab('dem_comete', 'Comète d’âmes', 'Tasse trois âmes en une boule hurlante et la jette : {0} % de la puissance à 3 m à la ronde et 7 de Rupture.', 'incante', 0.35, 28,
+      [proj(20, 0.8, 30, [deg(3.6, 'feu', 7)], { homing: 2, explode: cercle(3), spread: 26, vfx: 'comete' })], { school: 'feu', level: 8, cost: 12, cost2: 3, cast: 0.9, target: 'ennemi' }),
+    ab('dem_cercle', 'Cercle des suppliciés', 'Trace un cercle à vos pieds pour 8 s : {0} % de la puissance par seconde aux ennemis à 5 m. Tant que vous restez dedans, dégâts +12 %.', 'frappe_sol', 0.5, 5,
+      [zone('soi', cercle(5), [deg(0.25, 'ombre')], { dur: 8, tick: 1, allies: [st('cercle_noir')], vfx: 'glyphe' })], { school: 'ombre', level: 16, cost: 18, cd: 18, target: 'aucune' }),
+    ab('dem_dime', 'Dîme de sang', 'S’ouvre la paume : perd 12 % de votre vie actuelle, gagne 3 éclats d’âme et 25 Mana, et vos dégâts augmentent de 10 % pendant 6 s.', 'boit', 0.4, 0,
+      [special('dime', 12, undefined, 'sang'), soi([surSoi('dime')])], { school: 'sang', level: 20, cd: 24, gain: 25, gain2: 3, target: 'aucune' }),
+  ],
+  ult: ab('dem_porte', 'La Porte d’en bas', 'Entrouvre une porte qui ne devrait pas exister : {0} % de la puissance à 6 m autour du seuil et 15 de Rupture, puis un Colosse d’abîme combat à vos côtés 15 s (55 % de votre puissance par coup, toutes les 1,6 s).', 'invoque', 1, 24,
+    [zone('visee', cercle(6), [deg(3.4, 'ombre', 15)], { delay: 0.8, vfx: 'portail' }), special('colosse', 15)], { school: 'ombre', level: 10, cd: 90, target: 'visee', tags: ['ultime'] }),
+  branches: ['Affliction', 'Pacte', 'Cataclysme'],
+  talents: [
+    ...branche(0, [
+      ['dem_t_moisi', 'Moisissure tenace', 3, 6, 'Dégâts d’ombre +{v} %, Lèpre comprise.', [stat('ombre', 6)]],
+      ['dem_t_haleine', 'Mauvaise haleine', 3, 1.5, 'Contagion revient {v} s plus tôt et inflige 10 % de dégâts en plus par rang.', [cap('dem_contagion', 'cd', -1.5), capPct('dem_contagion', 'degats', 10)]],
+      ['dem_t_agonie', 'Agonie lente', 3, 2.5, 'Chaque Trait de fiel empile une Agonie : {v} % de la puissance par seconde pendant 8 s, jusqu’à 5 cumuls.', [passif('dem_agonie', 1)]],
+      ['dem_t_langueur', 'Langueur', 2, 6, 'La Lèpre alourdit les bras : ses victimes infligent {v} % de dégâts en moins et marchent 10 % moins vite par rang.', [passif('dem_langueur', 1)]],
+      ['dem_t_glaneur', 'Glaneur d’âmes', 3, 12, 'Trait de fiel a {v} % de chances d’arracher un second éclat. Une victime de la Lèpre qui meurt rend 1 éclat et soigne 2 % de la vie maximale par rang.', [{ t: 'declenche', on: 'touche', ability: 'dem_trait', chance: 0.12, self: true, effects: [rend(1, 2)] }, passif('dem_glaneur', 2)], 'dem_t_agonie'],
+      ['dem_t_gorgee', 'Longues gorgées', 2, 15, 'Soif des tombes inflige et soigne {v} % de plus, et revient 1 s plus tôt par rang.', [capPct('dem_soif', 'degats', 15), cap('dem_soif', 'cd', -1)]],
+      ['dem_t_grandmal', 'Le grand mal', 1, 1, 'Clé de voûte. Trait de fiel fait battre la Lèpre d’un coup : 60 % de la puissance en plus, et la maladie saute sur un ennemi sain à 8 m.', [passif('dem_grandmal', 0.6)], 'dem_t_moisi'],
+    ]),
+    ...branche(1, [
+      ['dem_t_gages', 'Bons gages', 3, 15, 'Vos serviteurs infligent {v} % de dégâts en plus.', [passif('fam_degats', 0.15)]],
+      ['dem_t_clauses', 'Petits caractères', 3, 12, 'Vos serviteurs frappent {v} % plus vite et durent 10 s de plus par rang.', [passif('fam_hate', 12), passif('fam_duree', 10)]],
+      ['dem_t_festin', 'Festin partagé', 3, 0.3, 'Chaque coup de vos serviteurs vous rend {v} Mana et 0,3 % de la vie maximale par rang.', [passif('dem_festin', 0.3)]],
+      ['dem_t_deuxieme', 'Deuxième signature', 1, 1, 'Pacte mineur amène deux diablotins.', [passif('fam_nombre', 1)], 'dem_t_gages'],
+      ['dem_t_fouet', 'Coup de fouet', 3, 10, 'Comète d’âmes et Masque d’effroi excitent vos serviteurs : hâte +{v} % pendant 6 s ; vous gagnez 1,5 % de dégâts par rang pendant ce temps.', [passif('dem_fouet', 1)]],
+      ['dem_t_chair', 'Chair de rechange', 2, 12, 'Tant qu’un serviteur est là, {v} % des dégâts reçus lui sont transmis.', [passif('dem_chair', 0.12)]],
+      ['dem_t_seigneur', 'Seigneur du pacte', 1, 1, 'Clé de voûte. Vos serviteurs ne partent plus d’eux-mêmes, et chacun répète vos Traits de fiel et vos Comètes d’âmes à 10 % de leur force.', [passif('dem_seigneur', 0.1)], 'dem_t_deuxieme'],
+    ]),
+    ...branche(2, [
+      ['dem_t_impie', 'Feu impie', 3, 6, 'Comète d’âmes inflige {v} % de dégâts en plus.', [capPct('dem_comete', 'degats', 6)]],
+      ['dem_t_mainsure', 'Main sûre', 3, 6, 'L’incantation de Trait de fiel et de Comète d’âmes est {v} % plus courte.', [capPct('dem_trait', 'cast', -6), capPct('dem_comete', 'cast', -6)]],
+      ['dem_t_sillage', 'Sillage', 3, 10, 'Comète d’âmes laisse un brasier pendant 4 s : {v} % de la puissance par seconde à 3 m à la ronde.', [passif('dem_sillage', 0.1)]],
+      ['dem_t_dime', 'Dîme légère', 2, 3, 'Dîme de sang revient {v} s plus tôt et coûte 4 % de vie en moins par rang.', [cap('dem_dime', 'cd', -3), passif('dem_dimelegere', 4)]],
+      ['dem_t_fracture', 'Fracture', 3, 3, 'Les ennemis touchés par une Comète d’âmes subissent {v} % de dégâts en plus pendant 6 s.', [passif('dem_fracture', 1)]],
+      ['dem_t_grandcercle', 'Grand cercle', 2, 1, 'Cercle des suppliciés gagne {v} m de rayon, inflige 20 % de dégâts en plus et revient 2 s plus tôt par rang.', [cap('dem_cercle', 'rayon', 1), capPct('dem_cercle', 'degats', 20), cap('dem_cercle', 'cd', -2)]],
+      ['dem_t_nuee', 'Nuée hurlante', 1, 1, 'Clé de voûte. Comète d’âmes se brise en trois : chaque morceau inflige 38 % de ses dégâts et choisit sa trajectoire. Une même cible peut les prendre tous.', [cap('dem_comete', 'nombre', 2), capPct('dem_comete', 'degats', -62)], 'dem_t_impie'],
+    ]),
+  ],
+};

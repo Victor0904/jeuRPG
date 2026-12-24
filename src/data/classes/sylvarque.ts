@@ -1,0 +1,63 @@
+// Sylvarque : un archer, un loup de brume, et la forêt qui prend parti. Marquer la proie, garder ses distances, lâcher la meute.
+import type { ClassDef } from '../../sim/types';
+import { ab, ajout, bouclier, branche, cap, capPct, cercle, coup, deg, elan, ligne, passif, proj, recharge, soi, soin, special, st, stat, statPct, surSoi, zone } from './outils';
+
+export const sylvarque: ClassDef = {
+  id: 'sylvarque', name: 'Sylvarque', color: '#86ad4c', armor: 'mailles',
+  pitch: 'La forêt a des yeux, des crocs et des épines. Vous lui prêtez un arc.',
+  weapons: ['arc', 'lance'], offhands: [], startWeapon: 'arc',
+  res: { name: 'Concentration', max: 100, regen: 5, color: '#a3b85a', start: 100 }, hpMul: 1, armorMul: 1,
+  defaultBar: ['syl_trait', 'syl_loup', 'syl_ronces', 'syl_volee'],
+  abilities: [
+    ab('syl_trait', 'Trait du faucon', 'Une flèche qui ne cherche pas, qui trouve : {0} % de la puissance. Désigne la Proie pendant 8 s : votre loup la poursuit et lui inflige 25 % de dégâts en plus.', 'arc_tire', 0.55, 34,
+      [proj(52, 0.35, 36, [deg(1.45), st('proie')], { homing: 3, delay: 0.18, vfx: 'fleche' })], { cost: 20, target: 'ennemi' }),
+    ab('syl_loup', 'Appel du loup', 'Siffle le loup de brume. Il reste jusqu’à ce qu’il tombe et mord toutes les 1,2 s pour 23 % de votre puissance. Le rappeler le soigne et le ramène à vos pieds.', 'cri', 0.5, 0,
+      [special('familier', 3600, undefined, 'invocation')], { school: 'nature', level: 2, cost: 10, cd: 10, target: 'aucune' }),
+    ab('syl_ronces', 'Lit de ronces', 'Une graine, un craquement : des ronces couvrent 3,5 m pendant 6 s, {0} % de la puissance toutes les 0,5 s et ralentissement de 40 %. Les ennemis pris à l’éclosion sont Enracinés 1,5 s.', 'jette', 0.45, 24,
+      [zone('visee', cercle(3.5), [deg(0.19, 'nature'), st('ronces')], { delay: 0.3, dur: 6, tick: 0.5, vfx: 'ronces' }), zone('visee', cercle(3.5), [st('enracinement', { dur: 1.5 })], { delay: 0.35 })], { school: 'nature', level: 4, cost: 18, cd: 11, target: 'visee' }),
+    ab('syl_volee', 'Volée sifflante', 'Sept flèches d’un seul doigt, en éventail : {0} % de la puissance chacune. À bout portant, elles se plantent toutes au même endroit.', 'arc_tire', 0.6, 20,
+      [proj(44, 0.35, 20, [deg(0.5)], { count: 7, spread: 50, delay: 0.2, vfx: 'fleche' })], { level: 6, cost: 26, cd: 7 }),
+    ab('syl_bond', 'Bond du cabri', 'Saute 8 m en arrière, intouchable 0,3 s, et sème des ronces là où vous étiez : 1,5 s d’enracinement à 3 m à la ronde. Critique +20 % pendant 4 s.', 'dash', 0.3, 8,
+      [zone('soi', cercle(3), [deg(0.4, 'nature'), st('enracinement', { dur: 1.5 })], { delay: 0.15, vfx: 'ronces' }), elan(8, 20, { back: true, iframes: 0.3 }), soi([surSoi('cabri')])], { school: 'nature', level: 8, cd: 11 }),
+    ab('syl_racine', 'Flèche-racine', 'Bande l’arc jusqu’au bruit de bois vert, puis transperce tout sur 40 m : {0} % de la puissance, 10 de Rupture, ralentit de 40 % pendant 3 s.', 'arc_bande', 0.35, 40,
+      [proj(60, 0.5, 40, [deg(2.6, 'nature', 10), st('ralenti')], { pierce: 99, vfx: 'fleche_lourde' })], { school: 'nature', level: 10, cost: 24, cd: 8, cast: 0.95 }),
+    ab('syl_meute', 'Ordre de meute', 'Montre la proie du doigt : votre loup bondit dessus, {0} % de la puissance et 2 Saignements. Vous et lui gagnez hâte +15 % pendant 7 s.', 'cri', 0.4, 28,
+      [zone('cible', cercle(1), [deg(1.35, 'nature', 4), st('saignement', { stacks: 2 }), st('proie')], { delay: 0.3, vfx: 'crocs' }), soi([surSoi('hurlement')], 'cri'), special('hurlement')], { school: 'nature', level: 13, cost: 12, cd: 13, target: 'ennemi' }),
+    ab('syl_seve', 'Sève vive', 'Mâche une écorce amère : soigne {0} % de la puissance et 8 % de la vie maximale, puis 28 % de la puissance par seconde pendant 6 s. Retire 2 maux et soigne le loup d’autant.', 'boit', 0.5, 0,
+      [soi([soin(1.2, 8), surSoi('seve'), { t: 'purge', kind: 'debuff', n: 2 }], 'soin'), special('seve')], { school: 'nature', level: 16, cost: 15, cd: 22, target: 'aucune' }),
+    ab('syl_oeil', 'L’œil du dessus', 'Voit la scène d’en haut pendant 8 s : critique +20 %, dégâts critiques +20 %, et chaque critique rend 5 Concentration.', 'incante', 0.35, 0,
+      [soi([surSoi('oeil_dessus')], 'aura')], { level: 20, cd: 30, target: 'aucune', move: 1 }),
+  ],
+  ult: ab('syl_chasse', 'La Chasse blanche', 'Un cor sonne, très loin. Pendant 9 s, trois loups de brume courent avec vous et les flèches pleuvent sur l’endroit visé : {0} % de la puissance toutes les 0,5 s à 5,5 m à la ronde.', 'cri', 0.8, 30,
+    [special('meute', 9), zone('visee', cercle(5.5), [deg(0.4)], { delay: 0.5, dur: 9, tick: 0.5, vfx: 'pluie_fleches' })], { school: 'nature', level: 10, cd: 90, target: 'visee', tags: ['ultime'] }),
+  branches: ['Tir d’aigle', 'Meute', 'Ronces'],
+  talents: [
+    ...branche(0, [
+      ['syl_t_oeilclair', 'Œil clair', 3, 2, 'Chances de coup critique +{v} %.', [stat('critique', 2)]],
+      ['syl_t_corde', 'Corde neuve', 3, 4, 'Trait du faucon et Volée sifflante infligent {v} % de dégâts en plus.', [capPct('syl_trait', 'degats', 4), capPct('syl_volee', 'degats', 4)]],
+      ['syl_t_lointain', 'Le lointain', 3, 3, 'Vos coups infligent {v} % de dégâts en plus aux cibles à plus de 10 m.', [passif('syl_lointain', 1)]],
+      ['syl_t_souffle', 'Souffle retenu', 2, 12, 'Flèche-racine se bande {v} % plus vite et inflige 8 % de dégâts en plus par rang.', [capPct('syl_racine', 'cast', -12), capPct('syl_racine', 'degats', 8)]],
+      ['syl_t_ricochet', 'Ricochet', 3, 25, 'Trait du faucon rebondit sur un second ennemi à 9 m : {v} % de la puissance. S’il est seul, la flèche revient le frapper à moitié force.', [passif('syl_ricochet', 0.25)]],
+      ['syl_t_percant', 'Regard perçant', 2, 4, 'L’œil du dessus revient {v} s plus tôt ; dégâts critiques +5 % par rang.', [cap('syl_oeil', 'cd', -4), stat('degatsCrit', 5)]],
+      ['syl_t_plume', 'Plume et plomb', 1, 1, 'Clé de voûte. Un Trait du faucon critique alourdit la corde : la prochaine Flèche-racine part aussitôt, gratuitement, même en recharge (une fois toutes les 7 s).', [passif('syl_plume', 1)], 'syl_t_souffle'],
+    ]),
+    ...branche(1, [
+      ['syl_t_soudee', 'Meute soudée', 3, 8, 'Vos loups infligent {v} % de dégâts en plus.', [passif('fam_degats', 0.08)]],
+      ['syl_t_peau', 'Sous la même peau', 3, 3, 'Vie maximale +{v} %. Chaque morsure de vos loups vous soigne de 0,25 % de votre vie maximale par rang.', [statPct('vie', 3), passif('syl_peau', 0.25)]],
+      ['syl_t_crocs', 'Crocs longs', 3, 5, 'Les morsures ont {v} % de chances d’ouvrir un Saignement.', [passif('syl_crocs', 0.05)]],
+      ['syl_t_flair', 'Flair', 2, 3, 'La Proie subit {v} % de dégâts en plus.', [passif('syl_flair', 1)]],
+      ['syl_t_ordre', 'Ordre bref', 3, 1.5, 'Ordre de meute revient {v} s plus tôt et inflige 10 % de dégâts en plus par rang.', [cap('syl_meute', 'cd', -1.5), capPct('syl_meute', 'degats', 10)]],
+      ['syl_t_louve', 'La louve grise', 1, 1, 'Appel du loup amène aussi sa compagne : deux loups, chacun à 60 % de sa force.', [passif('fam_nombre', 1)], 'syl_t_soudee'],
+      ['syl_t_coeur', 'Cœur de meute', 1, 1, 'Clé de voûte. Vous chassez au même rythme : chacun de vos coups critiques fait mordre un loup aussitôt (une fois par seconde au plus), et chaque morsure vous rend 1 Concentration.', [passif('syl_coeur', 1)]],
+    ]),
+    ...branche(2, [
+      ['syl_t_amere', 'Sève amère', 3, 6, 'Dégâts de nature +{v} %.', [stat('nature', 6)]],
+      ['syl_t_epines', 'Épines longues', 3, 10, 'Lit de ronces inflige {v} % de dégâts en plus et revient 1 s plus tôt par rang.', [capPct('syl_ronces', 'degats', 10), cap('syl_ronces', 'cd', -1)]],
+      ['syl_t_barbes', 'Pointes enduites', 3, 14, 'Vos coups d’arme ont {v} % de chances de laisser une Épine : 5 % de la puissance par seconde pendant 6 s, jusqu’à 6 cumuls.', [passif('syl_barbes', 0.14)]],
+      ['syl_t_profondes', 'Racines profondes', 2, 3, 'Une cible dans les ronces subit {v} % de dégâts en plus.', [passif('syl_profondes', 1)]],
+      ['syl_t_semis', 'Semis', 3, 9, 'Flèche-racine et Bond du cabri sèment des ronces pendant 4 s : {v} % de la puissance toutes les 0,5 s à 2,5 m à la ronde.', [passif('syl_semis', 0.09)], 'syl_t_epines'],
+      ['syl_t_ecorce', 'Écorce vive', 2, 4, 'Sève vive revient {v} s plus tôt et vous couvre d’un bouclier de 60 % de la puissance par rang pendant 6 s.', [cap('syl_seve', 'cd', -4), { t: 'declenche', on: 'sort', ability: 'syl_seve', chance: 1, self: true, effects: [bouclier(0.6, 6)] }]],
+      ['syl_t_foret', 'La forêt en marche', 1, 1, 'Clé de voûte. Lit de ronces pousse aussi sous vos pieds et vous suit pendant 6 s : 22 % de la puissance toutes les 0,5 s à 4 m à la ronde. Chaque ennemi pris dans vos ronces vous rend 1 Concentration par battement.', [passif('syl_foret', 0.22)], 'syl_t_semis'],
+    ]),
+  ],
+};

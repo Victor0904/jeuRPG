@@ -1,0 +1,63 @@
+// Guerrier : la Rage monte en frappant et se dépense en grands coups. On empile les Saignements, puis on les fait payer.
+import type { ClassDef } from '../../sim/types';
+import { ab, ajout, bouclier, branche, cap, capPct, cercle, cone, coup, deg, elan, execute, passif, recharge, soi, soin, special, st, stat, statPct, surSoi, zone } from './outils';
+
+export const guerrier: ClassDef = {
+  id: 'guerrier', name: 'Guerrier', color: '#b5462f', armor: 'plaques',
+  pitch: 'Au contact, toujours. Chaque coup nourrit la Rage, chaque plaie ouverte appelle la suivante.',
+  weapons: ['epee', 'masse', 'hache2m', 'epee2m'], offhands: ['bouclier'], startWeapon: 'epee', startOffhand: 'bouclier',
+  res: { name: 'Rage', max: 100, regen: 0, color: '#c4402a', start: 0, decay: 3 }, hpMul: 1.15, armorMul: 1,
+  defaultBar: ['gue_balafre', 'gue_belier', 'gue_ost', 'gue_ronde'],
+  abilities: [
+    ab('gue_balafre', 'Balafre', 'Une entaille large et profonde : {0} % de la puissance et 1 Saignement (9 % par seconde pendant 6 s, 5 cumuls au plus).', 'attaque3', 0.55, 3.3,
+      [coup(cone(3.3, 120), 0.2, [deg(1.2), st('saignement')], 'taille_large')], { cost: 20 }),
+    ab('gue_belier', 'Ruée du bélier', 'Fonce de 12 m, épaule en avant : {0} % de la puissance à tout ce qui se trouve sur le passage, étourdit 1 s et rend 20 Rage.', 'dash', 0.5, 12,
+      [elan(12, 28, { hit: [deg(1, 'physique', 4), st('etourdi', { dur: 1 })], hitRadius: 1.7, vfx: 'ruee' })], { level: 2, cd: 12, gain: 20 }),
+    ab('gue_ost', 'Cri de l’ost', 'Un cri qui réveille la moelle : dégâts +12 % et vitesse +10 % pendant 10 s, 25 Rage aussitôt. Les ennemis à 9 m sont Affaiblis (dégâts −15 %) pendant 6 s.', 'cri', 0.5, 9,
+      [soi([surSoi('cri_ost')], 'cri'), zone('soi', cercle(9), [st('affaibli')], { vfx: 'cri' })], { level: 4, cd: 24, gain: 25, target: 'aucune' }),
+    ab('gue_ronde', 'Ronde de fer', 'Un tour complet, lame tendue : {0} % de la puissance à 3,9 m à la ronde, plus 10 % de la puissance par Saignement sur chaque cible.', 'balayage', 0.65, 3.9,
+      [coup(cercle(3.9), 0.24, [deg(1.35)], 'tourbillon')], { level: 6, cost: 28, cd: 4, target: 'aucune' }),
+    ab('gue_muraille', 'Muraille vivante', 'Se campe derrière son bras : absorbe jusqu’à 200 % de la puissance et réduit les dégâts subis de 30 % pendant 6 s.', 'bloque', 0.35, 0,
+      [soi([bouclier(2, 6), surSoi('muraille')], 'bouclier')], { level: 8, cd: 20, target: 'aucune', move: 1 }),
+    ab('gue_brise', 'Brise-garde', 'Un coup de pommeau et de genou au défaut de la cuirasse : {0} % de la puissance, 12 de Rupture et Armure fendue (dégâts subis +8 %) pendant 8 s.', 'lourde', 0.7, 3.2,
+      [coup(cone(3.2, 70), 0.3, [deg(2.1, 'physique', 12), st('armure_fendue')], 'fracas')], { level: 10, cost: 15, cd: 9 }),
+    ab('gue_curee', 'Curée', 'Achève les bêtes blessées : {0} % de la puissance, et 190 % de plus sous 35 % de vie. Si la cible meurt, rend 28 Rage.', 'attaque4', 0.7, 3.3,
+      [coup(cone(3.3, 80), 0.28, [deg(1.75), execute(35, 1.9)], 'taille_large')], { level: 13, cost: 28, cd: 6 }),
+    ab('gue_chute', 'Chute du rocher', 'Bondit de 10 m et retombe de tout son poids : {0} % de la puissance à 3,8 m à la ronde, étourdit 1,2 s et 8 de Rupture.', 'saut_attaque', 0.9, 12,
+      [elan(10, 19, { iframes: 0.25 }), coup(cercle(3.8), 0.56, [deg(2, 'physique', 8), st('etourdi', { dur: 1.2 })], 'onde')], { level: 16, cost: 15, cd: 15 }),
+    ab('gue_refus', 'Refus de tomber', 'Serre les dents : soigne {0} % de la puissance et 12 % de la vie maximale, plus 0,2 % de la vie maximale par point de Rage, toute dépensée. Retire 2 maux.', 'cri', 0.5, 0,
+      [soi([soin(1.2, 12), { t: 'purge', kind: 'debuff', n: 2 }], 'soin'), special('refus', 0.2)], { level: 20, cd: 40, target: 'aucune' }),
+  ],
+  ult: ab('gue_maree', 'Marée rouge', 'Le champ de bataille se teinte : une onde inflige {0} % de la puissance à 5,5 m à la ronde (15 de Rupture, 3 Saignements), puis pendant 10 s dégâts +25 %, hâte +20 %, vol de vie +8 %, et plus rien ne vous arrête.', 'rugit', 0.8, 5.5,
+    [coup(cercle(5.5), 0.35, [deg(3.2, 'physique', 15), st('saignement', { stacks: 3 })], 'onde'), soi([surSoi('maree_rouge')], 'cri')], { level: 10, cd: 90, target: 'aucune', tags: ['ultime'] }),
+  branches: ['Fureur', 'Rempart', 'Brise-ligne'],
+  talents: [
+    ...branche(0, [
+      ['gue_t_sangchaud', 'Sang chaud', 3, 3, 'Chances de coup critique +{v} %.', [stat('critique', 3)]],
+      ['gue_t_gourmande', 'Lame gourmande', 3, 2, 'Balafre coûte {v} Rage de moins et inflige 6 % de dégâts en plus par rang.', [cap('gue_balafre', 'cost', -2), capPct('gue_balafre', 'degats', 6)]],
+      ['gue_t_plaies', 'Plaies ouvertes', 3, 25, 'Un coup critique a {v} % de chances d’ajouter un Saignement.', [{ t: 'declenche', on: 'critique', chance: 0.25, effects: [st('saignement')] }]],
+      ['gue_t_ivresse', 'Ivresse du fer', 2, 50, 'Une attaque critique a {v} % de chances d’enivrer : hâte +3 % pendant 6 s, jusqu’à 5 cumuls.', [{ t: 'declenche', on: 'critique', chance: 0.5, self: true, effects: [surSoi('ivresse')] }], 'gue_t_sangchaud'],
+      ['gue_t_moisson', 'Moisson rouge', 3, 8, 'Ronde de fer et Curée infligent {v} % de dégâts en plus. Chaque Saignement touché par Ronde de fer rend 1 Rage par rang (8 au plus).', [capPct('gue_ronde', 'degats', 8), capPct('gue_curee', 'degats', 8), passif('gue_moisson', 1)]],
+      ['gue_t_quartier', 'Pas de quartier', 2, 3, 'Tuer un ennemi réduit la recharge de Curée et de Ruée du bélier de {v} s et soigne 3 % de la vie maximale par rang.', [{ t: 'declenche', on: 'tue', chance: 1, self: true, effects: [recharge('gue_curee', 3), recharge('gue_belier', 3), soin(0, 3)] }]],
+      ['gue_t_bain', 'Bain de sang', 1, 1, 'Clé de voûte. Balafre ne coûte plus de Rage mais 2 % de votre vie maximale, et prend 1,8 s de recharge ; elle inflige 30 % de dégâts en plus, pose 1 Saignement supplémentaire, et votre vol de vie augmente de 6 %. Toute la Rage va aux autres sorts.', [cap('gue_balafre', 'cost', -100), cap('gue_balafre', 'cd', 1.8), capPct('gue_balafre', 'degats', 30), ajout('gue_balafre', st('saignement')), stat('volDeVie', 6), passif('gue_bain', 2)]],
+    ]),
+    ...branche(1, [
+      ['gue_t_ecu', 'Écu sonnant', 3, 8, 'Armure +{v} %, et 1 % de dégâts en plus par rang.', [statPct('armure', 8), stat('degats', 1)]],
+      ['gue_t_riposte', 'Riposte du mur', 3, 2, 'Parer ou encaisser un coup prépare une riposte : dégâts +{v} % pendant 5 s.', [passif('gue_riposte', 1)]],
+      ['gue_t_pointes', 'Mur de pointes', 3, 18, 'Muraille vivante revient 2 s plus tôt par rang et, tant qu’elle tient, renvoie {v} % de la puissance à chaque agresseur.', [cap('gue_muraille', 'cd', -2), passif('gue_pointes', 0.18)]],
+      ['gue_t_pommeau', 'Coup de pommeau', 2, 15, 'Brise-garde inflige {v} % de dégâts en plus et rend un bouclier de 30 % de la puissance par rang pendant 6 s.', [capPct('gue_brise', 'degats', 15), { t: 'declenche', on: 'sort', ability: 'gue_brise', chance: 1, self: true, effects: [bouclier(0.3, 6)] }]],
+      ['gue_t_ecorce', 'Écorce de fer', 3, 12, 'Le dernier coup d’un combo léger protège : bouclier de {v} % de la puissance pendant 5 s.', [passif('gue_ecorce', 0.12)]],
+      ['gue_t_defi', 'Défi hurlé', 1, 1, 'Les ennemis touchés par Cri de l’ost deviennent aussi Vulnérables (dégâts subis +10 % pendant 6 s), et le cri revient 6 s plus tôt.', [ajout('gue_ost', st('vulnerable')), cap('gue_ost', 'cd', -6)]],
+      ['gue_t_citadelle', 'Citadelle', 1, 1, 'Clé de voûte. Tant qu’un bouclier vous protège, vos dégâts augmentent de 6 % et vos coups légers font éclater une onde de fer : 11 % de la puissance à 3 m à la ronde.', [passif('gue_citadelle', 0.11)], 'gue_t_ecorce'],
+    ]),
+    ...branche(2, [
+      ['gue_t_allonge', 'Longue enjambée', 3, 1.5, 'Ruée du bélier et Chute du rocher reviennent {v} s plus tôt.', [cap('gue_belier', 'cd', -1.5), cap('gue_chute', 'cd', -1.5)]],
+      ['gue_t_os', 'Briseur d’os', 3, 8, 'Rupture infligée +{v} %, et 1 % de dégâts en plus par rang.', [stat('rupture', 8), stat('degats', 1)]],
+      ['gue_t_onde', 'Onde de choc', 3, 30, 'Ruée du bélier et Chute du rocher soulèvent le sol : {v} % de la puissance à 4,5 m à la ronde.', [{ t: 'declenche', on: 'sort', ability: 'gue_belier', chance: 1, actions: [coup(cercle(4.5), 0.35, [deg(0.3)], 'onde')] }, { t: 'declenche', on: 'sort', ability: 'gue_chute', chance: 1, actions: [coup(cercle(4.5), 0.7, [deg(0.3)], 'onde')] }]],
+      ['gue_t_breche', 'Brèche ouverte', 2, 3, 'Brise-garde réduit de {v} s la recharge de Ruée du bélier et de Chute du rocher.', [{ t: 'declenche', on: 'sort', ability: 'gue_brise', chance: 1, self: true, effects: [recharge('gue_belier', 3), recharge('gue_chute', 3)] }]],
+      ['gue_t_charroi', 'Force du charroi', 3, 4, 'Après une ruée, un bond, une roulade ou un dash : dégâts +{v} % pendant 4 s.', [passif('gue_charroi', 1)]],
+      ['gue_t_sillon', 'Sillon', 2, 14, 'Ronde de fer laisse le sol éventré pendant 4 s : {v} % de la puissance par seconde à 4 m à la ronde.', [{ t: 'declenche', on: 'sort', ability: 'gue_ronde', chance: 1, actions: [zone('soi', cercle(4), [deg(0.14)], { dur: 4, tick: 1, vfx: 'fissure' })] }]],
+      ['gue_t_avalanche', 'Avalanche', 1, 1, 'Clé de voûte. Ruée du bélier gagne une seconde charge, inflige 30 % de dégâts en plus et fend l’armure (dégâts subis +8 % pendant 8 s) ; Chute du rocher ne coûte plus rien.', [cap('gue_belier', 'charges', 1), capPct('gue_belier', 'degats', 30), ajout('gue_belier', st('armure_fendue')), cap('gue_chute', 'cost', -100)]],
+    ]),
+  ],
+};

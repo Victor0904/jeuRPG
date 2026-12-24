@@ -1,0 +1,158 @@
+{
+ "biche": {
+  "file": "biche.glb",
+  "rig": "propre",
+  "tex": {
+   "roux": "biche_roux.webp",
+   "brun": "biche_brun.webp",
+   "neige": "biche_neige.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "broute": "broute",
+   "alerte": "alerte",
+   "touche": "touche",
+   "mort": "mort",
+   "saut": "saut",
+   "attaque1": "attaque1",
+   "attaque2": "attaque2",
+   "sprint": "course"
+  },
+  "height": 1.52,
+  "attach": {
+   "tete": "Head",
+   "torse": "Torso2",
+   "sol": "Body",
+   "dos": "Torso"
+  },
+  "allures": {
+   "marche": 1.05,
+   "course": 4.9
+  }
+ },
+ "cerf": {
+  "file": "cerf.glb",
+  "rig": "propre",
+  "tex": {
+   "roux": "cerf_roux.webp",
+   "brun": "cerf_brun.webp",
+   "neige": "cerf_neige.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "broute": "broute",
+   "alerte": "alerte",
+   "touche": "touche",
+   "mort": "mort",
+   "saut": "saut",
+   "attaque1": "attaque1",
+   "attaque2": "attaque2",
+   "sprint": "course"
+  },
+  "height": 1.85,
+  "attach": {
+   "tete": "Head",
+   "torse": "Torso2",
+   "sol": "Body",
+   "dos": "Torso"
+  },
+  "allures": {
+   "marche": 1.25,
+   "course": 5.8
+  }
+ },
+ "lapin": {
+  "file": "lapin.glb",
+  "rig": "propre",
+  "tex": {
+   "garenne": "lapin_garenne.webp",
+   "gris": "lapin_gris.webp",
+   "neige": "lapin_neige.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "course": "course",
+   "broute": "broute",
+   "alerte": "alerte",
+   "mort": "mort",
+   "sprint": "course",
+   "touche": "alerte",
+   "saut": "course",
+   "cri": "alerte"
+  },
+  "height": 0.36,
+  "attach": {
+   "tete": "Tete",
+   "torse": "Torse",
+   "sol": "Racine",
+   "dos": "Torse"
+  },
+  "allures": {
+   "marche": 0.7,
+   "course": 5
+  }
+ },
+ "oiseau": {
+  "file": "oiseau.glb",
+  "rig": "propre",
+  "tex": {
+   "rougegorge": "oiseau_rougegorge.webp",
+   "mesange": "oiseau_mesange.webp",
+   "corbeau": "oiseau_corbeau.webp",
+   "moineau": "oiseau_moineau.webp"
+  },
+  "clips": {
+   "repos": "repos",
+   "marche": "marche",
+   "vol": "vol",
+   "plane": "plane",
+   "envol": "envol",
+   "course": "vol",
+   "sprint": "vol",
+   "chute": "plane",
+   "saut": "envol"
+  },
+  "height": 0.18,
+  "attach": {
+   "tete": "Tete",
+   "torse": "Corps",
+   "sol": "Racine",
+   "dos": "Corps"
+  },
+  "allures": {
+   "marche": 0.35,
+   "course": 7
+  }
+ },
+ "papillon": {
+  "file": "papillon.glb",
+  "rig": "propre",
+  "tex": {
+   "monarque": "papillon_monarque.webp",
+   "azur": "papillon_azur.webp",
+   "citron": "papillon_citron.webp",
+   "paon": "papillon_paon.webp"
+  },
+  "clips": {
+   "vol": "vol",
+   "repos": "repos",
+   "marche": "vol",
+   "course": "vol",
+   "sprint": "vol"
+  },
+  "height": 0.03,
+  "attach": {
+   "torse": "Corps",
+   "sol": "Racine"
+  },
+  "allures": {
+   "marche": 0.8,
+   "course": 2.2
+  }
+ }
+}

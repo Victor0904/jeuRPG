@@ -1,0 +1,2797 @@
+{
+ "attributions": [
+  "« Balefire » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Celestial » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Chronicle » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Decoherence » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Descent » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Echoes Of Home » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Goliath » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Hour Of The Witch » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Hunted » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Into The Wilds » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Invocation » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Juggernaut » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Memories Of Stone » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Path Through The Mountains » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Permafrost » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Reawakening » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Ride The Wind » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Shadows and Dust » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Song Of The Forge » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Wayfarer » by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au",
+  "« Angevin » Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/",
+  "« Ascending the Vale » Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/",
+  "« Clash Defiant » Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/",
+  "« Corruption » Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/",
+  "« Curse of the Scarab » Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/",
+  "« Five Armies » Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/",
+  "« Lord of the Land » Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/",
+  "« Midnight Tale » Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/",
+  "« Myst on the Moor » Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/",
+  "« Mystery Bazaar » Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/",
+  "« Night Vigil » Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/",
+  "« Return of the Mummy » Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/",
+  "« Village Consort » Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0, http://creativecommons.org/licenses/by/4.0/",
+  "« Oculus Audio Pack 01 » by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0. Sons découpés, mélangés et traités."
+ ],
+ "packs": [
+  {
+   "titre": "Oculus Audio Pack 01",
+   "auteur": "Oculus VR, LLC",
+   "licence": "CC BY 4.0",
+   "source": "https://github.com/facebookincubator/Meta-open-sound"
+  },
+  {
+   "titre": "VSCO 2: Community Edition",
+   "auteur": "Sam Gossner, Versilian Studios",
+   "licence": "CC0 1.0",
+   "source": "https://github.com/sgossner/VSCO-2-CE"
+  },
+  {
+   "titre": "Impact Sounds",
+   "auteur": "Kenney (kenney.nl)",
+   "licence": "CC0 1.0",
+   "source": "https://github.com/Robj1925/free-sfx-library"
+  },
+  {
+   "titre": "Interface Sounds",
+   "auteur": "Kenney (kenney.nl)",
+   "licence": "CC0 1.0",
+   "source": "https://github.com/Robj1925/free-sfx-library"
+  },
+  {
+   "titre": "RPG Audio",
+   "auteur": "Kenney (kenney.nl)",
+   "licence": "CC0 1.0",
+   "source": "https://github.com/Robj1925/free-sfx-library"
+  },
+  {
+   "titre": "Casino Audio",
+   "auteur": "Kenney (kenney.nl)",
+   "licence": "CC0 1.0",
+   "source": "https://github.com/Robj1925/free-sfx-library"
+  },
+  {
+   "titre": "Micro Packs (Kitchen Knives, Organic Wooshes)",
+   "auteur": "Ben Burnes",
+   "licence": "CC0 1.0",
+   "source": "https://github.com/Robj1925/free-sfx-library"
+  },
+  {
+   "titre": "Red Eclipse, ambiances",
+   "auteur": "garsipal",
+   "licence": "CC0 1.0",
+   "source": "https://github.com/Robj1925/free-sfx-library"
+  },
+  {
+   "titre": "beast_or_animal",
+   "auteur": "collection lavender.pet",
+   "licence": "CC0 1.0",
+   "source": "https://github.com/Robj1925/free-sfx-library"
+  },
+  {
+   "titre": "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…)",
+   "auteur": "rubberduck, collection lavender.pet",
+   "licence": "CC0 1.0",
+   "source": "https://github.com/Robj1925/free-sfx-library"
+  }
+ ],
+ "musiques": {
+  "musique/hautebrise.ogg": {
+   "titre": "Echoes Of Home",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2025/05/EchoesOfHome.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/valdore.ogg": {
+   "titre": "Reawakening",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2023/05/Reawakening.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/valdore_2.ogg": {
+   "titre": "Into The Wilds",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2024/11/IntoTheWilds.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/ambrelune.ogg": {
+   "titre": "Memories Of Stone",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2026/02/MemoriesOfStone.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/ambrelune_2.ogg": {
+   "titre": "Ascending the Vale",
+   "auteur": "Kevin MacLeod",
+   "licence": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Ascending%20the%20Vale.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/fangebrume.ogg": {
+   "titre": "Shadows and Dust",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2023/11/ShadowsAndDust.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/fangebrume_2.ogg": {
+   "titre": "Myst on the Moor",
+   "auteur": "Kevin MacLeod",
+   "licence": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Myst%20on%20the%20Moor.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/cendrecarlate.ogg": {
+   "titre": "Chronicle",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2018/04/chronicle.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/cendrecarlate_2.ogg": {
+   "titre": "Mystery Bazaar",
+   "auteur": "Kevin MacLeod",
+   "licence": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Mystery%20Bazaar.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/givrefer.ogg": {
+   "titre": "Path Through The Mountains",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2022/10/PathThroughTheMountains.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/givrefer_2.ogg": {
+   "titre": "Night Vigil",
+   "auteur": "Kevin MacLeod",
+   "licence": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Night%20Vigil.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/obsidienne.ogg": {
+   "titre": "Balefire",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2023/06/Balefire.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/nuit.ogg": {
+   "titre": "Permafrost",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2022/08/Permafrost.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/village.ogg": {
+   "titre": "Village Consort",
+   "auteur": "Kevin MacLeod",
+   "licence": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Village%20Consort.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/village_nuit.ogg": {
+   "titre": "Midnight Tale",
+   "auteur": "Kevin MacLeod",
+   "licence": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Midnight%20Tale.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/capitale.ogg": {
+   "titre": "Lord of the Land",
+   "auteur": "Kevin MacLeod",
+   "licence": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Lord%20of%20the%20Land.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/vol.ogg": {
+   "titre": "Ride The Wind",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2025/01/RideTheWind.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/d_mine.ogg": {
+   "titre": "Descent",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2018/04/descent.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/d_crypte.ogg": {
+   "titre": "Angevin",
+   "auteur": "Kevin MacLeod",
+   "licence": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Angevin.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/d_eaux.ogg": {
+   "titre": "Decoherence",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2022/03/sb_decoherence.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/d_racines.ogg": {
+   "titre": "Invocation",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/wp-content/audio/sb_invocation.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/d_tombeau.ogg": {
+   "titre": "Return of the Mummy",
+   "auteur": "Kevin MacLeod",
+   "licence": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Return%20of%20the%20Mummy.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/d_forge.ogg": {
+   "titre": "Song Of The Forge",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2025/11/SongOfTheForge.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/d_trone.ogg": {
+   "titre": "Hour Of The Witch",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2022/10/HourOfTheWitch.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/d_faille.ogg": {
+   "titre": "Celestial",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2021/06/sb_celestial.mp3",
+   "modification": "extrait, fondus, niveau"
+  },
+  "musique/titre.ogg": {
+   "titre": "Wayfarer",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2021/09/sb_wayfarer.mp3",
+   "modification": "extrait, fondus, niveau ; boucle calée"
+  },
+  "musique/combat_1.ogg": {
+   "titre": "Clash Defiant",
+   "auteur": "Kevin MacLeod",
+   "licence": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Clash%20Defiant.mp3",
+   "modification": "extrait, fondus, niveau ; boucle calée"
+  },
+  "musique/combat_2.ogg": {
+   "titre": "Corruption",
+   "auteur": "Kevin MacLeod",
+   "licence": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Corruption.mp3",
+   "modification": "extrait, fondus, niveau ; boucle calée"
+  },
+  "musique/combat_3.ogg": {
+   "titre": "Five Armies",
+   "auteur": "Kevin MacLeod",
+   "licence": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Five%20Armies.mp3",
+   "modification": "extrait, fondus, niveau ; boucle calée"
+  },
+  "musique/combat_4.ogg": {
+   "titre": "Curse of the Scarab",
+   "auteur": "Kevin MacLeod",
+   "licence": "CC BY 4.0",
+   "source": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Curse%20of%20the%20Scarab.mp3",
+   "modification": "extrait, fondus, niveau ; boucle calée"
+  },
+  "musique/boss_1.ogg": {
+   "titre": "Juggernaut",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2022/07/Juggernaut.mp3",
+   "modification": "extrait, fondus, niveau ; boucle calée"
+  },
+  "musique/boss_2.ogg": {
+   "titre": "Goliath",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2021/08/sb_goliath.mp3",
+   "modification": "extrait, fondus, niveau ; boucle calée"
+  },
+  "musique/boss_3.ogg": {
+   "titre": "Hunted",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/wp-content/audio/sb_hunted.mp3",
+   "modification": "extrait, fondus, niveau ; boucle calée"
+  },
+  "musique/boss_4.ogg": {
+   "titre": "Balefire",
+   "auteur": "Scott Buckley",
+   "licence": "CC BY 4.0",
+   "source": "https://www.scottbuckley.com.au/library/wp-content/uploads/2023/06/Balefire.mp3",
+   "modification": "extrait, fondus, niveau ; boucle calée"
+  }
+ },
+ "sons": {
+  "pas_herbe": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeGrassRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeGrassRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeGrassRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeGrassRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeGrassRun_OS_05.ogg"
+  ],
+  "saut_fin_herbe": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeGrassLand_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeGrassLand_OS_02.ogg"
+  ],
+  "pas_terre": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_05.ogg"
+  ],
+  "saut_fin_terre": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtLand_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtLand_OS_02.ogg"
+  ],
+  "pas_pierre": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_05.ogg"
+  ],
+  "saut_fin_pierre": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteLand_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteLand_OS_02.ogg"
+  ],
+  "pas_bois": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeWoodRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeWoodRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeWoodRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeWoodRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeWoodRun_OS_05.ogg"
+  ],
+  "saut_fin_bois": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeWoodLand_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeWoodLand_OS_02.ogg"
+  ],
+  "pas_neige": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_05.ogg"
+  ],
+  "saut_fin_neige": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowLand_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowLand_OS_02.ogg"
+  ],
+  "pas_metal": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeMetalRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeMetalRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeMetalRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeMetalRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeMetalRun_OS_05.ogg"
+  ],
+  "saut_fin_metal": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeMetalLand_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeMetalLand_OS_02.ogg"
+  ],
+  "pas_sable": [
+   "Impact Sounds : footstep_snow_000.ogg",
+   "Impact Sounds : footstep_snow_001.ogg",
+   "Impact Sounds : footstep_snow_002.ogg",
+   "Impact Sounds : footstep_snow_003.ogg",
+   "Impact Sounds : footstep_snow_004.ogg"
+  ],
+  "saut_fin_sable": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtLand_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtLand_OS_02.ogg"
+  ],
+  "pas_eau": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_footstep_wet_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_footstep_wet_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_footstep_wet_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_14.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_15.ogg"
+  ],
+  "saut_fin_eau": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_12.ogg"
+  ],
+  "nage": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_07.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_11.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_13.ogg"
+  ],
+  "pas_boue": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : mud_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : mud_06.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : mud_09.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : mud_13.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : mud_18.ogg"
+  ],
+  "saut_fin_boue": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtLand_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : mud_11.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : mud_21.ogg"
+  ],
+  "chute_dure": [
+   "Oculus Audio Pack 01 : FGHTImpt_PunchHardest_OS_01.ogg",
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_01.ogg",
+   "VSCO 2: Community Edition : bdrum_muted_ff_1.wav"
+  ],
+  "armure_tissu": [
+   "RPG Audio : cloth1.ogg",
+   "RPG Audio : cloth2.ogg",
+   "RPG Audio : cloth3.ogg",
+   "RPG Audio : cloth4.ogg"
+  ],
+  "armure_cuir": [
+   "RPG Audio : beltHandle1.ogg",
+   "RPG Audio : clothBelt.ogg",
+   "RPG Audio : clothBelt2.ogg",
+   "RPG Audio : handleSmallLeather.ogg",
+   "RPG Audio : handleSmallLeather2.ogg"
+  ],
+  "armure_mailles": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : chain_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : chain_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_coins_01.ogg"
+  ],
+  "armure_plaques": [
+   "Impact Sounds : impactPlate_light_000.ogg",
+   "Impact Sounds : impactPlate_light_001.ogg",
+   "Impact Sounds : impactPlate_light_002.ogg",
+   "Impact Sounds : impactPlate_light_003.ogg",
+   "Oculus Audio Pack 01 : CLOTHMvmt_MovementWithGear_OS_01.ogg",
+   "Oculus Audio Pack 01 : CLOTHMvmt_MovementWithGear_OS_02.ogg",
+   "Oculus Audio Pack 01 : CLOTHMvmt_MovementWithGear_OS_03.ogg",
+   "Oculus Audio Pack 01 : CLOTHMvmt_MovementWithGear_OS_04.ogg"
+  ],
+  "coup_leger": [
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Swish 1.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Swish 2.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Swish 4.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Swish 5.wav"
+  ],
+  "coup_moyen": [
+   "Oculus Audio Pack 01 : SWSH_Swoosh_OS_01.ogg",
+   "Oculus Audio Pack 01 : SWSH_Swoosh_OS_02.ogg",
+   "Oculus Audio Pack 01 : SWSH_Swoosh_OS_03.ogg",
+   "Oculus Audio Pack 01 : SWSH_Swoosh_OS_04.ogg",
+   "Oculus Audio Pack 01 : WEAPSwrd_SwordScrape_OS_01.ogg"
+  ],
+  "coup_lourd": [
+   "Oculus Audio Pack 01 : WHSH_WhooshMedium_OS_01.ogg",
+   "Oculus Audio Pack 01 : WHSH_WhooshMedium_OS_02.ogg",
+   "Oculus Audio Pack 01 : WHSH_WhooshMedium_OS_03.ogg"
+  ],
+  "coup_estoc": [
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Classic Swish 1.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Classic Swish 2.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Classic Swish 3.wav"
+  ],
+  "tourbillon": [
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Twirl Smol 6.wav"
+  ],
+  "arc_tir": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_hit_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_hit_03.ogg",
+   "RPG Audio : knifeSlice.ogg"
+  ],
+  "arc_lourd": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_hit_05.ogg",
+   "VSCO 2: Community Edition : bdrum_muted_mf_1.wav"
+  ],
+  "fleche_siffle": [
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Whistle 1.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Whistle 4.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Whistle 5.wav"
+  ],
+  "touche_tranchant": [
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_01.ogg",
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_02.ogg",
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_03.ogg",
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : blade_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : blade_02.ogg",
+   "RPG Audio : chop.ogg",
+   "RPG Audio : knifeSlice.ogg",
+   "RPG Audio : knifeSlice2.ogg"
+  ],
+  "touche_contondant": [
+   "Impact Sounds : impactPunch_heavy_000.ogg",
+   "Impact Sounds : impactPunch_heavy_001.ogg",
+   "Impact Sounds : impactPunch_heavy_002.ogg",
+   "Impact Sounds : impactPunch_heavy_003.ogg",
+   "Oculus Audio Pack 01 : FGHTImpt_PunchHarder_OS_01.ogg",
+   "Oculus Audio Pack 01 : FGHTImpt_PunchHarder_OS_02.ogg",
+   "Oculus Audio Pack 01 : FGHTImpt_PunchHarder_OS_03.ogg",
+   "Oculus Audio Pack 01 : FGHTImpt_PunchHarder_OS_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : stomp_01.ogg"
+  ],
+  "touche_percant": [
+   "Impact Sounds : impactPunch_medium_000.ogg",
+   "Impact Sounds : impactPunch_medium_001.ogg",
+   "Impact Sounds : impactPunch_medium_002.ogg",
+   "Impact Sounds : impactPunch_medium_003.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : blade_03.ogg",
+   "RPG Audio : drawKnife1.ogg"
+  ],
+  "touche_fleche": [
+   "Impact Sounds : impactWood_light_000.ogg",
+   "Impact Sounds : impactWood_light_001.ogg",
+   "Impact Sounds : impactWood_light_002.ogg",
+   "Impact Sounds : impactWood_light_003.ogg",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Thunk 1.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Thunk 2.wav"
+  ],
+  "mat_chair": [
+   "Impact Sounds : impactSoft_heavy_000.ogg",
+   "Impact Sounds : impactSoft_heavy_001.ogg",
+   "Impact Sounds : impactSoft_heavy_002.ogg",
+   "Impact Sounds : impactSoft_heavy_003.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_10.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_11.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_12.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_13.ogg"
+  ],
+  "mat_os": [
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_01.ogg",
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_02.ogg",
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_04.ogg"
+  ],
+  "mat_pierre": [
+   "Impact Sounds : impactMining_000.ogg",
+   "Impact Sounds : impactMining_001.ogg",
+   "Impact Sounds : impactMining_002.ogg",
+   "Impact Sounds : impactMining_003.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_stones_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_stones_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_stones_03.ogg"
+  ],
+  "mat_metal": [
+   "Impact Sounds : impactMetal_medium_000.ogg",
+   "Impact Sounds : impactMetal_medium_001.ogg",
+   "Impact Sounds : impactMetal_medium_002.ogg",
+   "Impact Sounds : impactMetal_medium_003.ogg",
+   "Oculus Audio Pack 01 : METLImpt_MetalHitSurface_OS_01.ogg",
+   "Oculus Audio Pack 01 : METLImpt_MetalHitSurface_OS_02.ogg",
+   "Oculus Audio Pack 01 : METLImpt_MetalHitSurface_OS_03.ogg",
+   "Oculus Audio Pack 01 : METLImpt_MetalHitSurface_OS_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_metal_hit_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_metal_hit_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_metal_hit_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_metal_hit_04.ogg"
+  ],
+  "mat_bois": [
+   "Impact Sounds : impactWood_heavy_000.ogg",
+   "Impact Sounds : impactWood_heavy_001.ogg",
+   "Impact Sounds : impactWood_heavy_002.ogg",
+   "Impact Sounds : impactWood_heavy_003.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_wood_hit_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_wood_hit_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_wood_hit_03.ogg"
+  ],
+  "mat_gelee": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_07.ogg"
+  ],
+  "mat_carapace": [
+   "Impact Sounds : impactPlank_medium_000.ogg",
+   "Impact Sounds : impactPlank_medium_001.ogg",
+   "Impact Sounds : impactPlank_medium_002.ogg",
+   "Impact Sounds : impactPlank_medium_003.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_06.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_07.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_04.ogg"
+  ],
+  "mat_ether": [
+   "Impact Sounds : impactGlass_light_000.ogg",
+   "Impact Sounds : impactGlass_light_001.ogg",
+   "Impact Sounds : impactGlass_light_002.ogg",
+   "Impact Sounds : impactGlass_light_003.ogg"
+  ],
+  "critique": [
+   "Impact Sounds : impactMetal_heavy_000.ogg",
+   "Impact Sounds : impactMetal_heavy_001.ogg",
+   "Impact Sounds : impactMetal_heavy_002.ogg",
+   "Oculus Audio Pack 01 : WEAPSwrd_SwordClash_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : blade_02.ogg"
+  ],
+  "coup_massif": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slam_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slam_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slam_03.ogg",
+   "VSCO 2: Community Edition : EthnicLargeMallet_hit_ff_1.wav",
+   "VSCO 2: Community Edition : EthnicLargeMallet_hit_ff_2.wav"
+  ],
+  "impact_sol": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_breaking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_breaking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_breaking_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_06.ogg",
+   "VSCO 2: Community Edition : bdrum_fff_1.wav",
+   "VSCO 2: Community Edition : bdrum_fff_2.wav"
+  ],
+  "sang": [
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_01.ogg",
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_02.ogg",
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_03.ogg"
+  ],
+  "roulade": [
+   "Oculus Audio Pack 01 : CLOTHMvmt_ClothingMovement_OS_01.ogg",
+   "Oculus Audio Pack 01 : CLOTHMvmt_ClothingMovement_OS_02.ogg",
+   "Oculus Audio Pack 01 : CLOTHMvmt_ClothingMovement_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtLand_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtLand_OS_02.ogg"
+  ],
+  "dash": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_air_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_air_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_air_03.ogg"
+  ],
+  "saut": [
+   "RPG Audio : cloth1.ogg",
+   "RPG Audio : cloth2.ogg",
+   "RPG Audio : cloth3.ogg"
+  ],
+  "parade": [
+   "Impact Sounds : impactMetal_heavy_000.ogg",
+   "Impact Sounds : impactMetal_heavy_001.ogg",
+   "Impact Sounds : impactMetal_heavy_002.ogg",
+   "Oculus Audio Pack 01 : WEAPSwrd_SwordClash_OS_01.ogg",
+   "Oculus Audio Pack 01 : WEAPSwrd_SwordScrape_OS_01.ogg",
+   "Oculus Audio Pack 01 : WEAPSwrd_SwordScrape_OS_02.ogg"
+  ],
+  "esquive": [
+   "synthèse originale"
+  ],
+  "blocage": [
+   "Impact Sounds : impactPlate_heavy_000.ogg",
+   "Impact Sounds : impactPlate_heavy_001.ogg",
+   "Impact Sounds : impactPlate_heavy_002.ogg",
+   "Impact Sounds : impactPlate_heavy_003.ogg",
+   "Impact Sounds : impactWood_heavy_000.ogg",
+   "Impact Sounds : impactWood_heavy_001.ogg",
+   "Impact Sounds : impactWood_heavy_002.ogg",
+   "Impact Sounds : impactWood_heavy_003.ogg",
+   "Oculus Audio Pack 01 : METLImpt_MetalHitSurface_OS_01.ogg",
+   "Oculus Audio Pack 01 : METLImpt_MetalHitSurface_OS_02.ogg",
+   "Oculus Audio Pack 01 : METLImpt_MetalHitSurface_OS_03.ogg",
+   "Oculus Audio Pack 01 : METLImpt_MetalHitSurface_OS_04.ogg"
+  ],
+  "bouclier_pose": [
+   "Impact Sounds : impactBell_heavy_001.ogg"
+  ],
+  "bouclier_brise": [
+   "Impact Sounds : impactGlass_heavy_002.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_02.ogg"
+  ],
+  "rupture": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_breaking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : metal_slam_01.ogg",
+   "VSCO 2: Community Edition : gong_hit_mf_2.wav"
+  ],
+  "garde_rompue_joueur": [
+   "Oculus Audio Pack 01 : METLImpt_BucketDrop_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : metal_slam_01.ogg",
+   "VSCO 2: Community Edition : bdrum_muted_fff_1.wav"
+  ],
+  "peu_de_vie": [
+   "VSCO 2: Community Edition : bdrum_muted_mp_1.wav",
+   "VSCO 2: Community Edition : bdrum_muted_pp_1.wav"
+  ],
+  "esquive_parfaite": [
+   "synthèse originale"
+  ],
+  "foudre_proche": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_thunder_01.ogg"
+  ],
+  "tonnerre_loin": [
+   "synthèse originale"
+  ],
+  "butin_inhabituel": [
+   "RPG Audio : dropLeather.ogg",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D6_mf.wav"
+  ],
+  "butin_rare": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_misc_06.ogg",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F6_mf.wav",
+   "VSCO 2: Community Edition : glock_medium_G5.wav"
+  ],
+  "butin_epique": [
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D6_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_G5_mf.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : Timpani1_Hit_v3_rr1_Sum.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_B4_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_C4_v2.wav",
+   "VSCO 2: Community Edition : glock_medium_C6.wav",
+   "VSCO 2: Community Edition : glock_medium_G5.wav"
+  ],
+  "butin_legendaire": [
+   "VSCO 2: Community Edition : BKCtbss_SusVib_A#0_v3_rr1.wav",
+   "VSCO 2: Community Edition : BKCtbss_SusVib_C1_v3_rr1.wav",
+   "VSCO 2: Community Edition : BKCtbss_SusVib_D1_v3_rr1.wav",
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D6_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F6_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_G3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_G5_mf.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_A2_v3_1.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : Sum_SHTrumpet_sus_A#3_v3_rr1.wav",
+   "VSCO 2: Community Edition : Sum_SHTrumpet_sus_D4_v3_rr1.wav",
+   "VSCO 2: Community Edition : TB_hit_C4_v4_rr1.wav",
+   "VSCO 2: Community Edition : Timpani1_Hit_v3_rr1_Sum.wav",
+   "VSCO 2: Community Edition : Tuba3_sus_A#0_v3_rr1_Mid.wav",
+   "VSCO 2: Community Edition : Tuba3_sus_D#1_v3_rr1_Mid.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_A3_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_C4_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_F#3_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_G4_v2.wav",
+   "VSCO 2: Community Edition : cymbal-crash1_ff_rr1.wav",
+   "VSCO 2: Community Edition : glock_medium_C5.wav",
+   "VSCO 2: Community Edition : glock_medium_C6.wav",
+   "VSCO 2: Community Edition : glock_medium_G5.wav",
+   "VSCO 2: Community Edition : glock_medium_G6.wav",
+   "VSCO 2: Community Edition : gong_hit_mf.wav",
+   "VSCO 2: Community Edition : susp_hit_softmall_roll2_cresc.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_C#3_v2_1.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_C3_v2_1.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_D#3_v2_1.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_F3_v2_1.wav"
+  ],
+  "butin_relique": [
+   "VSCO 2: Community Edition : BKCtbss_SusVib_A#0_v3_rr1.wav",
+   "VSCO 2: Community Edition : BKCtbss_SusVib_D1_v3_rr1.wav",
+   "VSCO 2: Community Edition : BKCtbss_SusVib_G0_v3_rr1.wav",
+   "VSCO 2: Community Edition : KSHarp_A2_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D2_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D6_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F2_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F6_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_G3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_G5_mf.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_A2_v3_1.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : Sum_SHTrumpet_sus_A#3_v3_rr1.wav",
+   "VSCO 2: Community Edition : Sum_SHTrumpet_sus_D4_v3_rr1.wav",
+   "VSCO 2: Community Edition : Sum_SHTrumpet_sus_F4_v3_rr1.wav",
+   "VSCO 2: Community Edition : TB_hit_C4_v4_rr1.wav",
+   "VSCO 2: Community Edition : Timpani1_Hit_v3_rr1_Sum.wav",
+   "VSCO 2: Community Edition : Tuba3_sus_A#0_v3_rr1_Mid.wav",
+   "VSCO 2: Community Edition : Tuba3_sus_D#1_v3_rr1_Mid.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_A3_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_B4_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_C4_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_D3_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_F#3_v2.wav",
+   "VSCO 2: Community Edition : cymbal-crash1_ff_rr1.wav",
+   "VSCO 2: Community Edition : glock_medium_C5.wav",
+   "VSCO 2: Community Edition : glock_medium_C6.wav",
+   "VSCO 2: Community Edition : glock_medium_G5.wav",
+   "VSCO 2: Community Edition : glock_medium_G6.wav",
+   "VSCO 2: Community Edition : gong_hit_f.wav",
+   "VSCO 2: Community Edition : susp_hit_softmall_roll2_cresc.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_C#3_v2_1.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_C3_v2_1.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_F2_v2_1.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_F3_v2_1.wav"
+  ],
+  "ramasse_rare": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_misc_04.ogg",
+   "VSCO 2: Community Edition : glock_medium_G4.wav",
+   "VSCO 2: Community Edition : glock_medium_G5.wav"
+  ],
+  "ramasse_legendaire": [
+   "Impact Sounds : impactBell_heavy_000.ogg",
+   "VSCO 2: Community Edition : KSHarp_A6_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F6_mf.wav",
+   "VSCO 2: Community Edition : glock_medium_C6.wav"
+  ],
+  "niveau": [
+   "VSCO 2: Community Edition : BKCtbss_SusVib_D1_v3_rr1.wav",
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D6_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F6_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_G3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_G5_mf.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : Sum_SHTrumpet_sus_D4_v3_rr1.wav",
+   "VSCO 2: Community Edition : Sum_SHTrumpet_sus_F4_v3_rr1.wav",
+   "VSCO 2: Community Edition : Timpani1_Hit_v3_rr1_Sum.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_B4_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_C4_v2.wav",
+   "VSCO 2: Community Edition : cymbal-crash1_ff_rr1.wav",
+   "VSCO 2: Community Edition : glock_medium_C5.wav",
+   "VSCO 2: Community Edition : glock_medium_C6.wav",
+   "VSCO 2: Community Edition : glock_medium_G5.wav",
+   "VSCO 2: Community Edition : glock_medium_G6.wav",
+   "VSCO 2: Community Edition : susp_hit_softmall_roll2_cresc.wav"
+  ],
+  "sort_debloque": [
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav",
+   "VSCO 2: Community Edition : LDFlute_susvib_E4_v1_1.wav",
+   "VSCO 2: Community Edition : glock_medium_C6.wav"
+  ],
+  "decouverte": [
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F4_mf.wav",
+   "VSCO 2: Community Edition : LDFlute_susvib_A4_v1_1.wav",
+   "VSCO 2: Community Edition : LDFlute_susvib_C4_v1_1.wav",
+   "VSCO 2: Community Edition : LDFlute_susvib_C5_v1_1.wav",
+   "VSCO 2: Community Edition : LDFlute_susvib_E4_v1_1.wav",
+   "VSCO 2: Community Edition : ViolaEns_susvib_A3_v2_1.wav",
+   "VSCO 2: Community Edition : ViolaEns_susvib_D3_v2_1.wav",
+   "VSCO 2: Community Edition : ViolaEns_susvib_F3_v2_1.wav",
+   "VSCO 2: Community Edition : susvib_B1_v3_1.wav",
+   "VSCO 2: Community Edition : susvib_D2_v3_1.wav"
+  ],
+  "zone_entre": [
+   "VSCO 2: Community Edition : KSHarp_B3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_A2_v3_1.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : Timpani1_Hit_v3_rr1_Sum.wav",
+   "VSCO 2: Community Edition : ViolaEns_susvib_B2_v2_1.wav",
+   "VSCO 2: Community Edition : susp_hit_softmall_roll2_cresc.wav",
+   "VSCO 2: Community Edition : susvib_C1_v3_1.wav",
+   "VSCO 2: Community Edition : susvib_D2_v3_1.wav"
+  ],
+  "quete_acceptee": [
+   "RPG Audio : bookFlip1.ogg",
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_A2_v3_1.wav",
+   "VSCO 2: Community Edition : ViolaEns_susvib_A3_v2_1.wav",
+   "VSCO 2: Community Edition : ViolaEns_susvib_D3_v2_1.wav"
+  ],
+  "quete_progres": [
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : glock_medium_C5.wav",
+   "VSCO 2: Community Edition : glock_medium_G4.wav"
+  ],
+  "quete_prete": [
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : glock_medium_C5.wav",
+   "VSCO 2: Community Edition : glock_medium_G5.wav"
+  ],
+  "quete_rendue": [
+   "VSCO 2: Community Edition : BKCtbss_SusVib_A1_v3_rr1.wav",
+   "VSCO 2: Community Edition : BKCtbss_SusVib_D1_v3_rr1.wav",
+   "VSCO 2: Community Edition : BKCtbss_SusVib_F#1_v3_rr1.wav",
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D6_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_G5_mf.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : Timpani1_Hit_v3_rr1_Sum.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_A3_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_C4_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_F#3_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_G4_v2.wav",
+   "VSCO 2: Community Edition : cymbal-crash1_mf_rr1.wav",
+   "VSCO 2: Community Edition : glock_medium_C5.wav",
+   "VSCO 2: Community Edition : glock_medium_C6.wav",
+   "VSCO 2: Community Edition : glock_medium_G5.wav"
+  ],
+  "haut_fait": [
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : Sum_SHTrumpet_sus_A4_v3_rr1.wav",
+   "VSCO 2: Community Edition : Sum_SHTrumpet_sus_D4_v3_rr1.wav",
+   "VSCO 2: Community Edition : Timpani1_Hit_v3_rr1_Sum.wav",
+   "VSCO 2: Community Edition : glock_medium_G5.wav"
+  ],
+  "boss_debut": [
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : Timpani1_Hit_v3_rr1_Sum.wav",
+   "VSCO 2: Community Edition : Tuba3_sus_D#1_v3_rr1_Mid.wav",
+   "VSCO 2: Community Edition : VlnEns_Trem_D3_v2.wav",
+   "VSCO 2: Community Edition : cymbal-crash1_ff_rr1.wav",
+   "VSCO 2: Community Edition : gong_hit_ff.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_C3_v2_1.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_D2_v2_1.wav"
+  ],
+  "boss_fin": [
+   "VSCO 2: Community Edition : BKCtbss_SusVib_A#0_v3_rr1.wav",
+   "VSCO 2: Community Edition : BKCtbss_SusVib_C1_v3_rr1.wav",
+   "VSCO 2: Community Edition : BKCtbss_SusVib_D1_v3_rr1.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_A2_v3_1.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : Sum_SHTrumpet_sus_A4_v3_rr1.wav",
+   "VSCO 2: Community Edition : Sum_SHTrumpet_sus_C5_v3_rr1.wav",
+   "VSCO 2: Community Edition : Sum_SHTrumpet_sus_D4_v3_rr1.wav",
+   "VSCO 2: Community Edition : TB_hit_C4_v4_rr1.wav",
+   "VSCO 2: Community Edition : Timpani1_Hit_v3_rr1_Sum.wav",
+   "VSCO 2: Community Edition : Tuba3_sus_A#0_v3_rr1_Mid.wav",
+   "VSCO 2: Community Edition : Tuba3_sus_D#1_v3_rr1_Mid.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_A3_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_C4_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_F#3_v2.wav",
+   "VSCO 2: Community Edition : VlnEns_susVib_G4_v2.wav",
+   "VSCO 2: Community Edition : cymbal-crash1_ff_rr1.wav",
+   "VSCO 2: Community Edition : susp_hit_softmall_roll2_cresc.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_C#3_v2_1.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_C3_v2_1.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_D#3_v2_1.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_F3_v2_1.wav"
+  ],
+  "mort_heros": [
+   "VSCO 2: Community Edition : BKCtbss_SusVib_D1_v3_rr1.wav",
+   "VSCO 2: Community Edition : BKCtbss_SusVib_G0_v3_rr1.wav",
+   "VSCO 2: Community Edition : TB_hit_C4_v4_rr1.wav",
+   "VSCO 2: Community Edition : ViolaEns_susvib_B2_v2_1.wav",
+   "VSCO 2: Community Edition : ViolaEns_susvib_G2_v2_1.wav",
+   "VSCO 2: Community Edition : susvib_B1_v3_1.wav",
+   "VSCO 2: Community Edition : susvib_D2_v3_1.wav"
+  ],
+  "reapparait": [
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D6_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav"
+  ],
+  "elite": [
+   "VSCO 2: Community Edition : Timpani1_Hit_v3_rr1_Sum.wav",
+   "VSCO 2: Community Edition : spic_C1_v2_RR1.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_D2_v2_1.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_F2_v2_1.wav"
+  ],
+  "rare_apparait": [
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D6_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_G5_mf.wav",
+   "VSCO 2: Community Edition : TB_hit_C4_v4_rr1.wav",
+   "VSCO 2: Community Edition : VlnEns_Trem_C4_v2.wav"
+  ],
+  "ultra_apparait": [
+   "VSCO 2: Community Edition : Timpani1_Hit_v3_rr1_Sum.wav",
+   "VSCO 2: Community Edition : Tuba3_sus_D#1_v3_rr1_Mid.wav",
+   "VSCO 2: Community Edition : gong_hit_mf.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_C3_v2_1.wav",
+   "VSCO 2: Community Edition : tenortbn_sus_D2_v2_1.wav"
+  ],
+  "annonce_info": [
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : glock_medium_C5.wav"
+  ],
+  "annonce_danger": [
+   "VSCO 2: Community Edition : BKCtbss_SusVib_D1_v3_rr1.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : Timpani1_Hit_v3_rr1_Sum.wav"
+  ],
+  "annonce_succes": [
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : glock_medium_C5.wav"
+  ],
+  "ui_talent": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_stone_02.ogg",
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav"
+  ],
+  "ui_talent_cle": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_stone_01.ogg",
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_A2_v3_1.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : glock_medium_C6.wav"
+  ],
+  "ui_talents_reset": [
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B3_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F4_mf.wav"
+  ],
+  "ui_forge_reussie": [
+   "VSCO 2: Community Edition : Anvil_Hit1_v3_Sum.wav",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F6_mf.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav"
+  ],
+  "ui_transmo": [
+   "RPG Audio : cloth2.ogg",
+   "VSCO 2: Community Edition : glock_medium_C6.wav",
+   "VSCO 2: Community Edition : glock_medium_G5.wav"
+  ],
+  "ui_voyage": [
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav"
+  ],
+  "ui_entree": [
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav",
+   "VSCO 2: Community Edition : MOHorn_sus_C3_v3_1.wav",
+   "VSCO 2: Community Edition : Timpani1_Hit_v3_rr1_Sum.wav",
+   "VSCO 2: Community Edition : cymbal-crash1_mp_rr1.wav"
+  ],
+  "coffre_riche": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_coins_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : lock_open_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wooded_box_open.ogg",
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D6_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_E5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_F6_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_G5_mf.wav"
+  ],
+  "autel": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_stone_01.ogg",
+   "VSCO 2: Community Edition : TB_hit_C4_v4_rr1.wav"
+  ],
+  "tir_physique": [
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Swish 1.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Swish 2.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Swish 3.wav"
+  ],
+  "impact_physique": [
+   "Impact Sounds : impactPunch_heavy_000.ogg",
+   "Impact Sounds : impactPunch_heavy_001.ogg",
+   "Impact Sounds : impactPunch_heavy_002.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_stones_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_stones_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_stones_03.ogg"
+  ],
+  "tir_feu": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_06.ogg"
+  ],
+  "impact_feu": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bang_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bang_07.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bang_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_05.ogg"
+  ],
+  "tir_givre": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_falling_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_falling_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_falling_03.ogg"
+  ],
+  "impact_givre": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_falling_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_falling_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_falling_03.ogg"
+  ],
+  "tir_arcane": [
+   "synthèse originale"
+  ],
+  "impact_arcane": [
+   "synthèse originale"
+  ],
+  "tir_ombre": [
+   "Oculus Audio Pack 01 : VOXWhsp_WhispersCreepy_OS_01.ogg"
+  ],
+  "impact_ombre": [
+   "Oculus Audio Pack 01 : VOXWhsp_WhispersCreepy_OS_01.ogg"
+  ],
+  "tir_sacre": [
+   "VSCO 2: Community Edition : glock_medium_C5.wav",
+   "VSCO 2: Community Edition : glock_medium_G4.wav",
+   "VSCO 2: Community Edition : glock_medium_G5.wav"
+  ],
+  "impact_sacre": [
+   "VSCO 2: Community Edition : TB_hit_C4_v4_rr1.wav",
+   "VSCO 2: Community Edition : TB_hit_G4_v4_rr1.wav"
+  ],
+  "tir_nature": [
+   "Oculus Audio Pack 01 : VEGELeaf_MovementThroughBushes_OS_01.ogg",
+   "Oculus Audio Pack 01 : VEGELeaf_MovementThroughBushes_OS_02.ogg",
+   "Oculus Audio Pack 01 : VEGELeaf_MovementThroughBushes_OS_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_03.ogg"
+  ],
+  "impact_nature": [
+   "Impact Sounds : impactWood_medium_000.ogg",
+   "Impact Sounds : impactWood_medium_001.ogg",
+   "Impact Sounds : impactWood_medium_002.ogg",
+   "Oculus Audio Pack 01 : VEGELeaf_MovementThroughBushes_OS_01.ogg",
+   "Oculus Audio Pack 01 : VEGELeaf_MovementThroughBushes_OS_02.ogg",
+   "Oculus Audio Pack 01 : VEGELeaf_MovementThroughBushes_OS_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_breaking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_breaking_02.ogg"
+  ],
+  "tir_sang": [
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_01.ogg",
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_02.ogg",
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_03.ogg"
+  ],
+  "impact_sang": [
+   "Impact Sounds : impactSoft_heavy_000.ogg",
+   "Impact Sounds : impactSoft_heavy_001.ogg",
+   "Impact Sounds : impactSoft_heavy_002.ogg",
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_02.ogg",
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_03.ogg",
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_05.ogg"
+  ],
+  "tir_foudre": [
+   "synthèse originale"
+  ],
+  "impact_foudre": [
+   "synthèse originale"
+  ],
+  "tir_temps": [
+   "Interface Sounds : tick_001.ogg",
+   "Interface Sounds : tick_002.ogg",
+   "Interface Sounds : tick_004.ogg"
+  ],
+  "impact_temps": [
+   "Interface Sounds : tick_001.ogg",
+   "Interface Sounds : tick_002.ogg",
+   "Interface Sounds : tick_004.ogg",
+   "VSCO 2: Community Edition : TB_hit_C4_v4_rr1.wav",
+   "VSCO 2: Community Edition : TB_hit_G4_v4_rr1.wav"
+  ],
+  "incante_physique": [
+   "synthèse originale"
+  ],
+  "incante_feu": [
+   "synthèse originale"
+  ],
+  "incante_givre": [
+   "synthèse originale"
+  ],
+  "incante_arcane": [
+   "synthèse originale"
+  ],
+  "incante_ombre": [
+   "Oculus Audio Pack 01 : VOXWhsp_WhispersCreepy_OS_01.ogg"
+  ],
+  "incante_sacre": [
+   "synthèse originale"
+  ],
+  "incante_nature": [
+   "Oculus Audio Pack 01 : VEGELeaf_MovementThroughBushes_OS_03.ogg"
+  ],
+  "incante_sang": [
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_04.ogg"
+  ],
+  "incante_foudre": [
+   "synthèse originale"
+  ],
+  "incante_temps": [
+   "Interface Sounds : tick_001.ogg",
+   "Interface Sounds : tick_002.ogg"
+  ],
+  "vfx_eclat": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_falling_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_falling_02.ogg"
+  ],
+  "vfx_nova": [
+   "synthèse originale"
+  ],
+  "vfx_ether": [
+   "synthèse originale"
+  ],
+  "vfx_puits": [
+   "Oculus Audio Pack 01 : VOXWhsp_WhispersCreepy_OS_01.ogg"
+  ],
+  "vfx_pluie_feu": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_06.ogg"
+  ],
+  "vfx_rayon": [
+   "synthèse originale"
+  ],
+  "vfx_aura": [
+   "synthèse originale"
+  ],
+  "vfx_meteore": [
+   "synthèse originale"
+  ],
+  "vfx_explosion": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bang_10.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : cannon_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : explosion.ogg",
+   "VSCO 2: Community Edition : bdrum_fff_1.wav"
+  ],
+  "vfx_cratere": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_breaking_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : explosion.ogg",
+   "VSCO 2: Community Edition : gong_hit_fff.wav"
+  ],
+  "vfx_colonne": [
+   "VSCO 2: Community Edition : TB_hit_C4_v4_rr1.wav"
+  ],
+  "vfx_portail": [
+   "synthèse originale"
+  ],
+  "vfx_siphon": [
+   "Oculus Audio Pack 01 : VOXWhsp_WhispersCreepy_OS_01.ogg"
+  ],
+  "vfx_comete": [
+   "synthèse originale"
+  ],
+  "vfx_glyphe": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_stone_01.ogg"
+  ],
+  "vfx_rune": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_stone_03.ogg"
+  ],
+  "vfx_ame": [
+   "Oculus Audio Pack 01 : VOXWhsp_WhispersCreepy_OS_01.ogg"
+  ],
+  "vfx_silence": [
+   "synthèse originale"
+  ],
+  "vfx_fiole": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_06.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_14.ogg"
+  ],
+  "vfx_flaque": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_05.ogg"
+  ],
+  "vfx_suie": [
+   "synthèse originale"
+  ],
+  "vfx_vapeur": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_air_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_air_02.ogg"
+  ],
+  "vfx_lave": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : burble_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : burble_02.ogg"
+  ],
+  "vfx_lingot": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : metal_falling_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : metal_falling_02.ogg",
+   "VSCO 2: Community Edition : Anvil_Hit1_v3_Sum.wav"
+  ],
+  "vfx_enclume": [
+   "Oculus Audio Pack 01 : METLImpt_HammerAnvil_OS_01.ogg",
+   "VSCO 2: Community Edition : Anvil_Hit1_v3_Sum.wav"
+  ],
+  "vfx_souffle_feu": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_03.ogg"
+  ],
+  "vfx_fleche": [
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Whistle 2.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Whistle 3.wav"
+  ],
+  "vfx_pluie_fleches": [
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Whistle 1.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Whistle 2.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Whistle 3.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Whistle 4.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Whistle 5.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Whistle 6.wav"
+  ],
+  "vfx_ronces": [
+   "Oculus Audio Pack 01 : VEGELeaf_MovementThroughBushes_OS_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_04.ogg"
+  ],
+  "vfx_crocs": [
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_01.ogg",
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_monster_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : eat_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : eat_04.ogg"
+  ],
+  "vfx_taille_temps": [
+   "synthèse originale"
+  ],
+  "vfx_pas_temps": [
+   "Interface Sounds : tick_002.ogg"
+  ],
+  "vfx_sablier": [
+   "Interface Sounds : tick_001.ogg",
+   "VSCO 2: Community Edition : TB_hit_C4_v4_rr1.wav"
+  ],
+  "vfx_stase": [
+   "synthèse originale"
+  ],
+  "vfx_image": [
+   "synthèse originale"
+  ],
+  "vfx_aiguille": [
+   "Oculus Audio Pack 01 : WEAPSwrd_SwordScrape_OS_01.ogg"
+  ],
+  "vfx_minuit": [
+   "VSCO 2: Community Edition : TB_hit_C4_v4_rr1.wav",
+   "VSCO 2: Community Edition : gong_hit_f.wav"
+  ],
+  "vfx_estoc": [
+   "Oculus Audio Pack 01 : WEAPSwrd_SwordScrape_OS_02.ogg"
+  ],
+  "vfx_lame_vent": [
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Classic Swish 1.wav",
+   "Micro Packs (Kitchen Knives, Organic Wooshes) : Classic Swish 2.wav"
+  ],
+  "vfx_fissure": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_breaking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_breaking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : stones_03.ogg"
+  ],
+  "vfx_souffle": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_air_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_air_03.ogg"
+  ],
+  "vfx_luciole": [
+   "synthèse originale"
+  ],
+  "vfx_soin": [
+   "VSCO 2: Community Edition : KSHarp_A4_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_B5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_C5_mf.wav",
+   "VSCO 2: Community Edition : KSHarp_D6_mf.wav"
+  ],
+  "vfx_cri": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_air_02.ogg",
+   "VSCO 2: Community Edition : bdrum_muted_ff_1.wav"
+  ],
+  "vfx_bouclier": [
+   "synthèse originale"
+  ],
+  "vfx_fracas": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_breaking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_breaking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slam_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slam_04.ogg",
+   "VSCO 2: Community Edition : bdrum_ff_1.wav"
+  ],
+  "vfx_onde": [
+   "Impact Sounds : impactPlate_heavy_001.ogg"
+  ],
+  "vfx_marque": [
+   "Impact Sounds : impactMetal_light_002.ogg"
+  ],
+  "vfx_invocation": [
+   "synthèse originale"
+  ],
+  "vfx_poison": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spit_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spit_02.ogg"
+  ],
+  "vfx_acide": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spit_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spit_03.ogg"
+  ],
+  "vfx_toile": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_12.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_13.ogg",
+   "RPG Audio : cloth3.ogg"
+  ],
+  "vfx_spores": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : plop_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : plop_02.ogg"
+  ],
+  "vfx_eau": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_05.ogg"
+  ],
+  "vfx_vague": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_11.ogg"
+  ],
+  "vfx_bulle": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : plop_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : plop_02.ogg"
+  ],
+  "vfx_dynamite": [
+   "synthèse originale"
+  ],
+  "vfx_sable": [
+   "Impact Sounds : footstep_snow_002.ogg"
+  ],
+  "vfx_resine": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : mud_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : mud_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_06.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_07.ogg"
+  ],
+  "vfx_racines": [
+   "Oculus Audio Pack 01 : VEGELeaf_MovementThroughBushes_OS_01.ogg",
+   "Oculus Audio Pack 01 : VEGELeaf_MovementThroughBushes_OS_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_04.ogg"
+  ],
+  "vfx_bandelettes": [
+   "RPG Audio : cloth1.ogg",
+   "RPG Audio : cloth2.ogg"
+  ],
+  "vfx_couteau": [
+   "synthèse originale"
+  ],
+  "vfx_rocher": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_stone_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_stone_02.ogg"
+  ],
+  "vfx_langue": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_slime_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_slime_02.ogg"
+  ],
+  "vfx_pieces": [
+   "Casino Audio : chipsHandle1.ogg",
+   "Casino Audio : chipsHandle2.ogg",
+   "Casino Audio : chipsHandle3.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_coins_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_coins_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_coins_03.ogg"
+  ],
+  "vfx_fumee": [
+   "synthèse originale"
+  ],
+  "vfx_obsidienne": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_06.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_breaking_02.ogg"
+  ],
+  "vfx_follet": [
+   "synthèse originale"
+  ],
+  "vfx_griffe": [
+   "Oculus Audio Pack 01 : METLFric_ScratchCreepy_OS_01.ogg",
+   "Oculus Audio Pack 01 : METLFric_ScratchCreepy_OS_02.ogg",
+   "RPG Audio : chop.ogg"
+  ],
+  "statut_brulure": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_07.ogg"
+  ],
+  "statut_gel": [
+   "Impact Sounds : impactGlass_medium_001.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_falling_02.ogg"
+  ],
+  "statut_etourdi": [
+   "synthèse originale"
+  ],
+  "statut_poison": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_02.ogg"
+  ],
+  "statut_saignement": [
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_01.ogg"
+  ],
+  "statut_silence": [
+   "synthèse originale"
+  ],
+  "tele_esquive": [
+   "synthèse originale"
+  ],
+  "tele_parade": [
+   "Impact Sounds : impactMetal_light_001.ogg"
+  ],
+  "tele_refuge": [
+   "synthèse originale"
+  ],
+  "tele_allie": [
+   "synthèse originale"
+  ],
+  "voix_m_effort": [
+   "Oculus Audio Pack 01 : VOXEfrt_Male01Effort_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXEfrt_Male02Effort_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male01Hurt_OS_03.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male02Hurt_OS_01.ogg"
+  ],
+  "voix_m_douleur": [
+   "Oculus Audio Pack 01 : VOXMale_Male01Hurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male01Hurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male02Hurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male02Hurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male02Hurt_OS_03.ogg"
+  ],
+  "voix_m_mort": [
+   "Oculus Audio Pack 01 : VOXMale_Male01Death_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male02Death_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male02Death_OS_02.ogg"
+  ],
+  "voix_f_effort": [
+   "Oculus Audio Pack 01 : VOXEfrt_Female01Effort_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXEfrt_Female02Effort_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXFem_Female01Hurt_OS_03.ogg",
+   "Oculus Audio Pack 01 : VOXFem_Female02Hurt_OS_01.ogg"
+  ],
+  "voix_f_douleur": [
+   "Oculus Audio Pack 01 : VOXFem_Female01Hurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXFem_Female01Hurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : VOXFem_Female02Hurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXFem_Female02Hurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : VOXFem_Female02Hurt_OS_03.ogg"
+  ],
+  "voix_f_mort": [
+   "Oculus Audio Pack 01 : VOXFem_Female01Death_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXFem_Female02Death_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXFem_Female02Death_OS_02.ogg"
+  ],
+  "m_loup_alerte": [
+   "Oculus Audio Pack 01 : ANMLDog_DogBark_OS_01.ogg",
+   "Oculus Audio Pack 01 : ANMLDog_DogBark_OS_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : barking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : barking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_10.ogg",
+   "beast_or_animal : Growl 1.wav",
+   "beast_or_animal : Growl 2.wav",
+   "beast_or_animal : Growl.wav"
+  ],
+  "m_loup_attaque": [
+   "synthèse originale"
+  ],
+  "m_loup_douleur": [
+   "synthèse originale"
+  ],
+  "m_loup_mort": [
+   "synthèse originale"
+  ],
+  "m_gelee_alerte": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : burble_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_slime_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_slime_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_slime_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : mud_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_09.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_13.ogg"
+  ],
+  "m_gelee_attaque": [
+   "synthèse originale"
+  ],
+  "m_gelee_douleur": [
+   "synthèse originale"
+  ],
+  "m_gelee_mort": [
+   "synthèse originale"
+  ],
+  "m_puglin_alerte": [
+   "Oculus Audio Pack 01 : CREAHmn_TrollDeath_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_TrollDeath_OS_02.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_TrollEffort_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_TrollHurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_TrollHurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_TrollHurt_OS_03.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_TrollLaugh_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_TrollLaugh_OS_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : hurt_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : misc_08.ogg"
+  ],
+  "m_puglin_attaque": [
+   "synthèse originale"
+  ],
+  "m_puglin_douleur": [
+   "synthèse originale"
+  ],
+  "m_puglin_mort": [
+   "synthèse originale"
+  ],
+  "m_brigand_alerte": [
+   "Oculus Audio Pack 01 : VOXEfrt_Male01Effort_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXEfrt_Male02Effort_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXLaff_Male02Laugh_OS_02.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male01Death_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male01Hurt_OS_03.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male02Death_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male02Death_OS_03.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male02Hurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male02Hurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male02Hurt_OS_03.ogg"
+  ],
+  "m_brigand_attaque": [
+   "synthèse originale"
+  ],
+  "m_brigand_douleur": [
+   "synthèse originale"
+  ],
+  "m_brigand_mort": [
+   "synthèse originale"
+  ],
+  "m_insecte_alerte": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_10.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_07.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_09.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_10.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_12.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : mud_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_02.ogg"
+  ],
+  "m_insecte_attaque": [
+   "synthèse originale"
+  ],
+  "m_insecte_douleur": [
+   "synthèse originale"
+  ],
+  "m_insecte_mort": [
+   "synthèse originale"
+  ],
+  "m_bete_alerte": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_07.ogg"
+  ],
+  "m_bete_attaque": [
+   "synthèse originale"
+  ],
+  "m_bete_douleur": [
+   "synthèse originale"
+  ],
+  "m_bete_mort": [
+   "synthèse originale"
+  ],
+  "m_squelette_alerte": [
+   "Oculus Audio Pack 01 : CREAMnstr_CreatureCreepy_OS_01.ogg",
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_01.ogg",
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_02.ogg",
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : attack_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : attack_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_wood_falling_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_wood_falling_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : breath.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : breath_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_04.ogg"
+  ],
+  "m_squelette_attaque": [
+   "synthèse originale"
+  ],
+  "m_squelette_douleur": [
+   "synthèse originale"
+  ],
+  "m_squelette_mort": [
+   "synthèse originale"
+  ],
+  "m_zombie_alerte": [
+   "Oculus Audio Pack 01 : CREAMnstr_CreatureCreepy_OS_03.ogg",
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_02.ogg",
+   "Oculus Audio Pack 01 : VOXMale_GroanCreepy_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : die_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : grunt_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : grunt_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : grunt_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_16.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : troll_02.ogg"
+  ],
+  "m_zombie_attaque": [
+   "synthèse originale"
+  ],
+  "m_zombie_douleur": [
+   "synthèse originale"
+  ],
+  "m_zombie_mort": [
+   "synthèse originale"
+  ],
+  "m_imp_alerte": [
+   "Oculus Audio Pack 01 : CREAHmn_TrollDeathScream_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_TrollHurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : VOXLaff_EvilLaugh_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXLaff_EvilLaugh_OS_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : cute_07.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : cute_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : die_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : hurt_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : hurt_03.ogg"
+  ],
+  "m_imp_attaque": [
+   "synthèse originale"
+  ],
+  "m_imp_douleur": [
+   "synthèse originale"
+  ],
+  "m_imp_mort": [
+   "synthèse originale"
+  ],
+  "m_demon_alerte": [
+   "Oculus Audio Pack 01 : CREAHmn_OgreDeath_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreEffort_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreHurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreHurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreHurt_OS_03.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreLaugh_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXWhsp_WhispersCreepy_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_15.ogg"
+  ],
+  "m_demon_attaque": [
+   "synthèse originale"
+  ],
+  "m_demon_douleur": [
+   "synthèse originale"
+  ],
+  "m_demon_mort": [
+   "synthèse originale"
+  ],
+  "m_araignee_alerte": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_09.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_11.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_12.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : attack_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_11.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : slime_11.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_01.ogg"
+  ],
+  "m_araignee_attaque": [
+   "synthèse originale"
+  ],
+  "m_araignee_douleur": [
+   "synthèse originale"
+  ],
+  "m_araignee_mort": [
+   "synthèse originale"
+  ],
+  "m_sylve_alerte": [
+   "Oculus Audio Pack 01 : WOODFric_CreaksCreepy_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : grunt_09.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_07.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_09.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_10.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_20.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_breaking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_falling_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_hit_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_squeak_01.ogg"
+  ],
+  "m_sylve_attaque": [
+   "synthèse originale"
+  ],
+  "m_sylve_douleur": [
+   "synthèse originale"
+  ],
+  "m_sylve_mort": [
+   "synthèse originale"
+  ],
+  "m_culte_alerte": [
+   "Oculus Audio Pack 01 : VOXLaff_EvilLaugh_OS_02.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male01Death_OS_02.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male01Death_OS_03.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male01Hurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male01Hurt_OS_03.ogg",
+   "Oculus Audio Pack 01 : VOXWhsp_WhispersCreepy_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : human_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : human_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : human_06.ogg"
+  ],
+  "m_culte_attaque": [
+   "synthèse originale"
+  ],
+  "m_culte_douleur": [
+   "synthèse originale"
+  ],
+  "m_culte_mort": [
+   "synthèse originale"
+  ],
+  "m_naga_alerte": [
+   "Oculus Audio Pack 01 : VOXFem_Female01Death_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXFem_Female01Hurt_OS_03.ogg",
+   "Oculus Audio Pack 01 : VOXFem_Female02Hurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXFem_Female02Hurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : VOXFem_Female02Hurt_OS_03.ogg",
+   "Oculus Audio Pack 01 : VOXFem_GroanCreepy_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : attack_02.ogg"
+  ],
+  "m_naga_attaque": [
+   "synthèse originale"
+  ],
+  "m_naga_douleur": [
+   "synthèse originale"
+  ],
+  "m_naga_mort": [
+   "synthèse originale"
+  ],
+  "m_reptile_alerte": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_die_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_hurt_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_hurt_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_monster_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_roar_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_18.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : roar_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : roar_04.ogg"
+  ],
+  "m_reptile_attaque": [
+   "synthèse originale"
+  ],
+  "m_reptile_douleur": [
+   "synthèse originale"
+  ],
+  "m_reptile_mort": [
+   "synthèse originale"
+  ],
+  "m_esprit_alerte": [
+   "Oculus Audio Pack 01 : VOXWhsp_WhispersCreepy_OS_01.ogg"
+  ],
+  "m_esprit_attaque": [
+   "synthèse originale"
+  ],
+  "m_esprit_douleur": [
+   "synthèse originale"
+  ],
+  "m_esprit_mort": [
+   "synthèse originale"
+  ],
+  "m_ver_alerte": [
+   "Oculus Audio Pack 01 : GORESqsh_BloodSquishSlimy_OS_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_die_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_misc_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_monster_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_roar_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spit_02.ogg"
+  ],
+  "m_ver_attaque": [
+   "synthèse originale"
+  ],
+  "m_ver_douleur": [
+   "synthèse originale"
+  ],
+  "m_ver_mort": [
+   "synthèse originale"
+  ],
+  "m_golem_alerte": [
+   "Oculus Audio Pack 01 : CREAHmn_GiantDeath_OS_02.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantEffort_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_breaking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_hit_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_20.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : roar_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : roar_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : roar_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : stones_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : stones_03.ogg"
+  ],
+  "m_golem_attaque": [
+   "synthèse originale"
+  ],
+  "m_golem_douleur": [
+   "synthèse originale"
+  ],
+  "m_golem_mort": [
+   "synthèse originale"
+  ],
+  "m_lycan_alerte": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : attack_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_roar_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_10.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : roar_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : roar_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : roar_06.ogg",
+   "beast_or_animal : Growl 1.wav",
+   "beast_or_animal : Growl 2.wav"
+  ],
+  "m_lycan_attaque": [
+   "synthèse originale"
+  ],
+  "m_lycan_douleur": [
+   "synthèse originale"
+  ],
+  "m_lycan_mort": [
+   "synthèse originale"
+  ],
+  "m_geant_alerte": [
+   "Oculus Audio Pack 01 : CREAHmn_GiantDeath_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantDeath_OS_02.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantEffort_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantHurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantHurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantHurt_OS_03.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantLaugh_OS_01.ogg"
+  ],
+  "m_geant_attaque": [
+   "synthèse originale"
+  ],
+  "m_geant_douleur": [
+   "synthèse originale"
+  ],
+  "m_geant_mort": [
+   "synthèse originale"
+  ],
+  "m_orc_alerte": [
+   "Oculus Audio Pack 01 : CREAHmn_OgreDeath_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreDeath_OS_02.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreEffort_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreHurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreHurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreHurt_OS_03.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreLaugh_OS_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : grunt_03.ogg"
+  ],
+  "m_orc_attaque": [
+   "synthèse originale"
+  ],
+  "m_orc_douleur": [
+   "synthèse originale"
+  ],
+  "m_orc_mort": [
+   "synthèse originale"
+  ],
+  "m_elementaire_alerte": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_14.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_16.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_17.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_19.ogg"
+  ],
+  "m_elementaire_attaque": [
+   "synthèse originale"
+  ],
+  "m_elementaire_douleur": [
+   "synthèse originale"
+  ],
+  "m_elementaire_mort": [
+   "synthèse originale"
+  ],
+  "cheval_hennit": [
+   "Oculus Audio Pack 01 : ANMLHors_HorseNeigh_OS_01.ogg"
+  ],
+  "cheval_souffle": [
+   "synthèse originale"
+  ],
+  "sabot_dur": [
+   "Impact Sounds : impactSoft_medium_000.ogg",
+   "Impact Sounds : impactSoft_medium_001.ogg",
+   "Impact Sounds : impactSoft_medium_002.ogg",
+   "Impact Sounds : impactSoft_medium_003.ogg",
+   "Impact Sounds : impactSoft_medium_004.ogg",
+   "Impact Sounds : impactWood_medium_000.ogg",
+   "Impact Sounds : impactWood_medium_001.ogg",
+   "Impact Sounds : impactWood_medium_002.ogg",
+   "Impact Sounds : impactWood_medium_003.ogg",
+   "Impact Sounds : impactWood_medium_004.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_05.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_05.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_05.ogg"
+  ],
+  "sabot_mou": [
+   "Impact Sounds : impactSoft_medium_000.ogg",
+   "Impact Sounds : impactSoft_medium_001.ogg",
+   "Impact Sounds : impactSoft_medium_002.ogg",
+   "Impact Sounds : impactSoft_medium_003.ogg",
+   "Impact Sounds : impactSoft_medium_004.ogg",
+   "Impact Sounds : impactWood_medium_000.ogg",
+   "Impact Sounds : impactWood_medium_001.ogg",
+   "Impact Sounds : impactWood_medium_002.ogg",
+   "Impact Sounds : impactWood_medium_003.ogg",
+   "Impact Sounds : impactWood_medium_004.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_05.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_05.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_05.ogg"
+  ],
+  "sabot_neige": [
+   "Impact Sounds : impactSoft_medium_000.ogg",
+   "Impact Sounds : impactSoft_medium_001.ogg",
+   "Impact Sounds : impactSoft_medium_002.ogg",
+   "Impact Sounds : impactSoft_medium_003.ogg",
+   "Impact Sounds : impactSoft_medium_004.ogg",
+   "Impact Sounds : impactWood_medium_000.ogg",
+   "Impact Sounds : impactWood_medium_001.ogg",
+   "Impact Sounds : impactWood_medium_002.ogg",
+   "Impact Sounds : impactWood_medium_003.ogg",
+   "Impact Sounds : impactWood_medium_004.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeConcreteRun_OS_05.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtRun_OS_05.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_02.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_03.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_04.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeSnowRun_OS_05.ogg"
+  ],
+  "selle": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : chain_01.ogg",
+   "RPG Audio : beltHandle2.ogg",
+   "RPG Audio : clothBelt2.ogg",
+   "RPG Audio : handleSmallLeather2.ogg"
+  ],
+  "siffle_monture": [
+   "synthèse originale"
+  ],
+  "aile": [
+   "RPG Audio : cloth3.ogg",
+   "RPG Audio : cloth4.ogg"
+  ],
+  "aile_petite": [
+   "RPG Audio : cloth3.ogg",
+   "RPG Audio : cloth4.ogg"
+  ],
+  "dragon_cri": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_roar_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : roar_05.ogg",
+   "beast_or_animal : Voice 3.wav"
+  ],
+  "dragon_grogne": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : breath.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : snore.ogg",
+   "beast_or_animal : Growl 2.wav",
+   "beast_or_animal : Growl.wav"
+  ],
+  "dragon_pas": [
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtLand_OS_01.ogg",
+   "Oculus Audio Pack 01 : FEETHmn_ShoeDirtLand_OS_02.ogg",
+   "VSCO 2: Community Edition : EthnicLargeMallet_hit_f_1.wav",
+   "VSCO 2: Community Edition : EthnicLargeMallet_hit_mf_1.wav"
+  ],
+  "dragon_envol": [
+   "RPG Audio : cloth3.ogg",
+   "RPG Audio : cloth4.ogg"
+  ],
+  "dragon_pose": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_03.ogg",
+   "RPG Audio : cloth3.ogg",
+   "RPG Audio : cloth4.ogg",
+   "VSCO 2: Community Edition : EthnicLargeMallet_hit_ff_1.wav"
+  ],
+  "pas_geant": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_stones_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_stones_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : sfx100v2_stones_03.ogg",
+   "VSCO 2: Community Edition : EthnicLargeMallet_hit_f_1.wav",
+   "VSCO 2: Community Edition : EthnicLargeMallet_hit_ff_1.wav"
+  ],
+  "boss_grolk_cri": [
+   "Oculus Audio Pack 01 : CREAHmn_OgreEffort_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreHurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_TrollDeathScream_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_TrollEffort_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_TrollHurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_TrollLaugh_OS_02.ogg"
+  ],
+  "boss_grolk_attaque": [
+   "synthèse originale"
+  ],
+  "boss_grolk_mort": [
+   "synthèse originale"
+  ],
+  "boss_ossevain_cri": [
+   "Oculus Audio Pack 01 : CREAMnstr_CreatureCreepyReverb_OS_02.ogg",
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_01.ogg",
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_02.ogg",
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_03.ogg",
+   "Oculus Audio Pack 01 : VOXLaff_EvilLaugh_OS_02.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male02DeathScream_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : attack_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_wood_falling_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_16.ogg"
+  ],
+  "boss_ossevain_attaque": [
+   "synthèse originale"
+  ],
+  "boss_ossevain_mort": [
+   "synthèse originale"
+  ],
+  "boss_tissombre_cri": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_09.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : alien_10.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : attack_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_17.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : mud_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : scream_01.ogg"
+  ],
+  "boss_tissombre_attaque": [
+   "synthèse originale"
+  ],
+  "boss_tissombre_mort": [
+   "synthèse originale"
+  ],
+  "boss_sylvain_cri": [
+   "Oculus Audio Pack 01 : CREAHmn_GiantDeath_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantEffort_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantHurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantHurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : WOODFric_CreaksCreepy_OS_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_breaking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_cracking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_falling_05.ogg"
+  ],
+  "boss_sylvain_attaque": [
+   "synthèse originale"
+  ],
+  "boss_sylvain_mort": [
+   "synthèse originale"
+  ],
+  "boss_goulbrak_cri": [
+   "Oculus Audio Pack 01 : CREAHmn_GiantDeath_OS_03.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantLaugh_OS_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : burble_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : burble_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : burp_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : burp_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : grunt_07.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : mud_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spit_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : splash_05.ogg"
+  ],
+  "boss_goulbrak_attaque": [
+   "synthèse originale"
+  ],
+  "boss_goulbrak_mort": [
+   "synthèse originale"
+  ],
+  "boss_nymvara_cri": [
+   "Oculus Audio Pack 01 : VOXEfrt_Female01Effort_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXEfrt_Female02Effort_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXFem_Female01DeathScream_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXFem_GroanCreepy_OS_01.ogg"
+  ],
+  "boss_nymvara_attaque": [
+   "synthèse originale"
+  ],
+  "boss_nymvara_mort": [
+   "synthèse originale"
+  ],
+  "boss_kharzul_cri": [
+   "Oculus Audio Pack 01 : CREAHmn_OgreDeathScream_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreDeath_OS_03.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreEffort_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreHurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_OgreHurt_OS_03.ogg",
+   "VSCO 2: Community Edition : bdrum_fff_1.wav"
+  ],
+  "boss_kharzul_attaque": [
+   "synthèse originale"
+  ],
+  "boss_kharzul_mort": [
+   "synthèse originale"
+  ],
+  "boss_amenkhar_cri": [
+   "Oculus Audio Pack 01 : VOXMale_GroanCreepy_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXMale_Male01DeathScream_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXWhsp_WhispersCreepy_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : grunt_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : monster_16.ogg"
+  ],
+  "boss_amenkhar_attaque": [
+   "synthèse originale"
+  ],
+  "boss_amenkhar_mort": [
+   "synthèse originale"
+  ],
+  "boss_ymirok_cri": [
+   "Impact Sounds : impactGlass_heavy_001.ogg",
+   "Impact Sounds : impactGlass_heavy_002.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantDeathScream_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantHurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantHurt_OS_02.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantLaugh_OS_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_06.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_falling_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_08.ogg"
+  ],
+  "boss_ymirok_attaque": [
+   "synthèse originale"
+  ],
+  "boss_ymirok_mort": [
+   "synthèse originale"
+  ],
+  "boss_fenrath_cri": [
+   "Oculus Audio Pack 01 : ANMLDog_DogBark_OS_01.ogg",
+   "Oculus Audio Pack 01 : ANMLDog_DogBark_OS_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_roar_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : roar_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : roar_05.ogg",
+   "beast_or_animal : Growl 1.wav",
+   "beast_or_animal : Growl 2.wav"
+  ],
+  "boss_fenrath_attaque": [
+   "synthèse originale"
+  ],
+  "boss_fenrath_mort": [
+   "synthèse originale"
+  ],
+  "boss_vulkhar_cri": [
+   "Oculus Audio Pack 01 : CREAHmn_GiantDeathScream_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantDeath_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantHurt_OS_01.ogg",
+   "Oculus Audio Pack 01 : CREAHmn_GiantHurt_OS_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_08.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : explosion.ogg",
+   "VSCO 2: Community Edition : Anvil_Hit1_v3_Sum.wav"
+  ],
+  "boss_vulkhar_attaque": [
+   "synthèse originale"
+  ],
+  "boss_vulkhar_mort": [
+   "synthèse originale"
+  ],
+  "boss_ignaroth_cri": [
+   "Oculus Audio Pack 01 : CREAHmn_GiantDeathScream_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : creature_roar_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : roar_05.ogg",
+   "beast_or_animal : Voice 3.wav"
+  ],
+  "boss_ignaroth_attaque": [
+   "synthèse originale"
+  ],
+  "boss_ignaroth_mort": [
+   "synthèse originale"
+  ],
+  "loin_loup": [
+   "synthèse originale"
+  ],
+  "loin_chouette": [
+   "synthèse originale"
+  ],
+  "loin_corbeau": [
+   "synthèse originale"
+  ],
+  "loin_aigle": [
+   "synthèse originale"
+  ],
+  "loin_oiseau": [
+   "synthèse originale"
+  ],
+  "loin_grenouille": [
+   "synthèse originale"
+  ],
+  "loin_goutte": [
+   "synthèse originale"
+  ],
+  "loin_craquement": [
+   "Oculus Audio Pack 01 : WOODFric_CreaksCreepy_OS_01.ogg",
+   "Oculus Audio Pack 01 : WOODFric_CreaksCreepy_OS_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_squeak_02.ogg"
+  ],
+  "loin_chaines": [
+   "Oculus Audio Pack 01 : CHAINMvmt_ChainsCreepy_OS_01.ogg",
+   "Oculus Audio Pack 01 : CHAINMvmt_ChainsCreepy_OS_02.ogg"
+  ],
+  "loin_eboulis": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_06.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : stones_01.ogg"
+  ],
+  "loin_murmure": [
+   "Oculus Audio Pack 01 : VOXWhsp_WhispersCreepy_OS_01.ogg"
+  ],
+  "loin_gemissement": [
+   "Oculus Audio Pack 01 : CREAMnstr_CreatureCreepyReverb_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXFem_GroanCreepy_OS_01.ogg",
+   "Oculus Audio Pack 01 : VOXMale_GroanCreepy_OS_01.ogg"
+  ],
+  "loin_rafale": [
+   "synthèse originale"
+  ],
+  "loin_givre": [
+   "Impact Sounds : impactGlass_medium_000.ogg",
+   "Impact Sounds : impactGlass_medium_001.ogg",
+   "Impact Sounds : impactGlass_medium_002.ogg"
+  ],
+  "loin_braise": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : spell_fire_06.ogg"
+  ],
+  "loin_forge": [
+   "Oculus Audio Pack 01 : METLImpt_HammerAnvil_OS_01.ogg"
+  ],
+  "loin_cloche": [
+   "VSCO 2: Community Edition : TB_hit_C4_v4_rr1.wav"
+  ],
+  "loin_ferme": [
+   "Oculus Audio Pack 01 : ANMLDog_DogBark_OS_01.ogg",
+   "Oculus Audio Pack 01 : ANMLFarm_PigSqueal_OS_02.ogg",
+   "Oculus Audio Pack 01 : ANMLFarm_Sheep_OS_01.ogg",
+   "Oculus Audio Pack 01 : ANMLFarm_Sheep_OS_02.ogg",
+   "Oculus Audio Pack 01 : ANMLHors_HorseNeigh_OS_01.ogg",
+   "Oculus Audio Pack 01 : BIRDFowl_Chicken_OS_01.ogg",
+   "Oculus Audio Pack 01 : BIRDFowl_Duck_OS_01.ogg"
+  ],
+  "loin_grondement": [
+   "synthèse originale"
+  ],
+  "loin_insecte": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_05.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_06.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bug_13.ogg"
+  ],
+  "loin_os": [
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_01.ogg",
+   "Oculus Audio Pack 01 : GOREBone_BonesBreaking_OS_03.ogg"
+  ],
+  "butin_commun": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_misc_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_misc_03.ogg",
+   "RPG Audio : dropLeather.ogg"
+  ],
+  "ramasse": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_misc_02.ogg",
+   "RPG Audio : cloth4.ogg",
+   "RPG Audio : dropLeather.ogg",
+   "RPG Audio : handleSmallLeather.ogg"
+  ],
+  "or": [
+   "Casino Audio : chipsCollide1.ogg",
+   "Casino Audio : chipsCollide2.ogg",
+   "Casino Audio : chipsCollide3.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_coins_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_coins_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_coins_03.ogg",
+   "RPG Audio : handleCoins2.ogg"
+  ],
+  "or_beaucoup": [
+   "Casino Audio : chipsStack3.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_coins_04.ogg",
+   "RPG Audio : handleCoins.ogg"
+  ],
+  "ui_ouvre": [
+   "Interface Sounds : open_002.ogg",
+   "Oculus Audio Pack 01 : OBJBag_KnapsackLeatherOpen_OS_01.ogg",
+   "RPG Audio : bookOpen.ogg"
+  ],
+  "ui_ferme": [
+   "RPG Audio : bookClose.ogg",
+   "RPG Audio : handleSmallLeather2.ogg"
+  ],
+  "ui_onglet": [
+   "Casino Audio : cardSlide1.ogg",
+   "RPG Audio : bookFlip2.ogg",
+   "RPG Audio : bookFlip3.ogg"
+  ],
+  "ui_survol": [
+   "Interface Sounds : tick_002.ogg",
+   "Interface Sounds : tick_004.ogg"
+  ],
+  "ui_clic": [
+   "Impact Sounds : impactWood_light_000.ogg",
+   "Impact Sounds : impactWood_light_001.ogg",
+   "Interface Sounds : click_002.ogg"
+  ],
+  "ui_refus": [
+   "Impact Sounds : impactSoft_medium_001.ogg",
+   "Impact Sounds : impactWood_medium_002.ogg"
+  ],
+  "ui_saisit": [
+   "Casino Audio : cardSlide4.ogg",
+   "RPG Audio : cloth4.ogg"
+  ],
+  "ui_pose": [
+   "Casino Audio : cardPlace2.ogg",
+   "Casino Audio : cardPlace3.ogg",
+   "Impact Sounds : impactSoft_medium_002.ogg",
+   "RPG Audio : dropLeather.ogg"
+  ],
+  "ui_equipe": [
+   "Impact Sounds : impactPlate_light_000.ogg",
+   "Impact Sounds : impactPlate_light_001.ogg",
+   "RPG Audio : clothBelt.ogg",
+   "RPG Audio : metalLatch.ogg"
+  ],
+  "ui_retire": [
+   "RPG Audio : beltHandle1.ogg",
+   "RPG Audio : metalClick.ogg"
+  ],
+  "ui_verrou": [
+   "Interface Sounds : switch_002.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : lock_01.ogg"
+  ],
+  "ui_tri": [
+   "Casino Audio : cardFan1.ogg",
+   "Casino Audio : cardShove2.ogg"
+  ],
+  "ui_jette": [
+   "Impact Sounds : impactSoft_heavy_000.ogg",
+   "RPG Audio : cloth1.ogg"
+  ],
+  "ui_potion": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : plop_01.ogg"
+  ],
+  "ui_page": [
+   "Oculus Audio Pack 01 : PAPRHndl_BookPageTurns_OS_01.ogg",
+   "RPG Audio : bookFlip1.ogg",
+   "RPG Audio : bookFlip2.ogg"
+  ],
+  "ui_sort_place": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_stone_04.ogg"
+  ],
+  "ui_marteau": [
+   "Impact Sounds : impactMetal_heavy_003.ogg",
+   "VSCO 2: Community Edition : Anvil_Hit1_v2_Sum.wav"
+  ],
+  "ui_monture": [
+   "Oculus Audio Pack 01 : ANMLHors_HorseNeigh_OS_01.ogg",
+   "RPG Audio : beltHandle2.ogg"
+  ],
+  "ui_dialogue": [
+   "Casino Audio : cardSlide5.ogg",
+   "RPG Audio : cloth3.ogg"
+  ],
+  "porte_ouvre": [
+   "Oculus Audio Pack 01 : WOODFric_CreaksCreepy_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : door_open_01.ogg",
+   "RPG Audio : metalLatch.ogg"
+  ],
+  "porte_ferme": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_slam_02.ogg",
+   "RPG Audio : doorClose_1.ogg"
+  ],
+  "porte_pierre": [
+   "Oculus Audio Pack 01 : WOODFric_LargeWoodMetalDrag_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_06.ogg"
+  ],
+  "grille": [
+   "Oculus Audio Pack 01 : CHAINMvmt_ChainsCreepy_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : metal_slam_01.ogg",
+   "RPG Audio : metalPot1.ogg"
+  ],
+  "levier": [
+   "Oculus Audio Pack 01 : MECHLvr_LeverPull_OS_01.ogg",
+   "Oculus Audio Pack 01 : MECHLvr_LeverPull_OS_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : metal_close_01.ogg"
+  ],
+  "coffre": [
+   "Oculus Audio Pack 01 : WOODFric_CreaksCreepy_OS_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_coins_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : lock_open_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wooded_box_open.ogg"
+  ],
+  "casse_bois": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_wood_breaking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_wood_breaking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_wood_breaking_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_falling_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_falling_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_falling_03.ogg"
+  ],
+  "casse_ceramique": [
+   "Oculus Audio Pack 01 : CERMImpt_CeramicSmallImpact_OS_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_breaking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_breaking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_breaking_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_falling_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_falling_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_falling_03.ogg"
+  ],
+  "casse_pierre": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_breaking_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_breaking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_breaking_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_03.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_04.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_rock_falling_05.ogg"
+  ],
+  "casse_cristal": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bfh1_glass_breaking_03.ogg"
+  ],
+  "recolte": [
+   "Oculus Audio Pack 01 : VEGELeaf_MovementThroughBushes_OS_01.ogg",
+   "Oculus Audio Pack 01 : VEGELeaf_MovementThroughBushes_OS_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_wood_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : item_wood_02.ogg"
+  ],
+  "boucles/vent_doux": [
+   "synthèse originale"
+  ],
+  "boucles/vent_haut": [
+   "synthèse originale"
+  ],
+  "boucles/prairie_jour": [
+   "Oculus Audio Pack 01 : WINDVege_LightWindTreesBirds_LOOP_01.ogg"
+  ],
+  "boucles/foret_jour": [
+   "Oculus Audio Pack 01 : AMBForst_Forest_LOOP_01.ogg",
+   "Oculus Audio Pack 01 : WINDVege_LightWindTreesBirds_LOOP_01.ogg"
+  ],
+  "boucles/nuit": [
+   "Oculus Audio Pack 01 : AMBForst_Night_LOOP_01.ogg"
+  ],
+  "boucles/marais": [
+   "Oculus Audio Pack 01 : AMBForst_Night_LOOP_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_01.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : bubble_02.ogg",
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : plop_01.ogg"
+  ],
+  "boucles/canyon": [
+   "Oculus Audio Pack 01 : WINDVege_WindTreesBirdsFlies_LOOP_01.ogg"
+  ],
+  "boucles/neige": [
+   "Red Eclipse, ambiances : eerie_wind.ogg"
+  ],
+  "boucles/volcan": [
+   "Red Eclipse, ambiances : fire_loop.ogg"
+  ],
+  "boucles/rivage": [
+   "Oculus Audio Pack 01 : AMBLake_LakeShore_LOOP_01.ogg"
+  ],
+  "boucles/riviere": [
+   "Oculus Audio Pack 01 : WATRFlow_CreekInWoods_LOOP_01.ogg",
+   "Oculus Audio Pack 01 : WATRFlow_River_LOOP_01.ogg"
+  ],
+  "boucles/sous_eau": [
+   "Oculus Audio Pack 01 : AMBUndwtr_Underwater_LOOP_01.ogg"
+  ],
+  "boucles/village": [
+   "Oculus Audio Pack 01 : AMBFarm_FarmGeneric_LOOP_01.ogg",
+   "Oculus Audio Pack 01 : CRWDConv_Restaurant_LOOP_01.ogg"
+  ],
+  "boucles/capitale": [
+   "Oculus Audio Pack 01 : AMBFarm_FarmGeneric_LOOP_01.ogg",
+   "Oculus Audio Pack 01 : CRWDConv_Restaurant_LOOP_01.ogg"
+  ],
+  "boucles/pluie": [
+   "Oculus Audio Pack 01 : RAINVege_ForestRain_LOOP_01.ogg"
+  ],
+  "boucles/pluie_forte": [
+   "Oculus Audio Pack 01 : RAINVege_ForestRain_LOOP_01.ogg",
+   "Oculus Audio Pack 01 : RAIN_CityRain_LOOP_01.ogg"
+  ],
+  "boucles/tempete": [
+   "synthèse originale"
+  ],
+  "boucles/sable": [
+   "synthèse originale"
+  ],
+  "boucles/brume": [
+   "Red Eclipse, ambiances : eerie_wind.ogg"
+  ],
+  "boucles/cendres": [
+   "synthèse originale"
+  ],
+  "boucles/aurore": [
+   "Oculus Audio Pack 01 : MUSCChim_WindChimes_LOOP_02.ogg"
+  ],
+  "boucles/vent_vol": [
+   "synthèse originale"
+  ],
+  "boucles/mine": [
+   "Oculus Audio Pack 01 : AMBHome_RoomTone_LOOP_01.ogg"
+  ],
+  "boucles/crypte": [
+   "Red Eclipse, ambiances : eerie_ambience.ogg"
+  ],
+  "boucles/eaux_profondes": [
+   "Oculus Audio Pack 01 : WATRLap_WaterLapping_LOOP_01.ogg",
+   "Red Eclipse, ambiances : water_drops.ogg"
+  ],
+  "boucles/racines": [
+   "Packs CC0 numérotés (RPG, creature, breaking, wood-metal, mud, water-slime, bang…) : wood_squeak_01.ogg",
+   "RPG Audio : creak1.ogg",
+   "RPG Audio : creak2.ogg"
+  ],
+  "boucles/tombeau": [
+   "synthèse originale"
+  ],
+  "boucles/glace": [
+   "synthèse originale"
+  ],
+  "boucles/forge": [
+   "Oculus Audio Pack 01 : MACHMisc_MachineHum_LOOP_01.ogg",
+   "Red Eclipse, ambiances : fire_loop.ogg"
+  ],
+  "boucles/citadelle": [
+   "Red Eclipse, ambiances : ominous.ogg"
+  ],
+  "boucles/trone": [
+   "Red Eclipse, ambiances : fire_loop.ogg",
+   "Red Eclipse, ambiances : ominous.ogg"
+  ],
+  "boucles/faille": [
+   "Red Eclipse, ambiances : alien_world.ogg"
+  ],
+  "musique/*_tambours": [
+   "VSCO 2: Community Edition : BrakeDrum1_Hammer_v2_Sum.wav",
+   "VSCO 2: Community Edition : EthnicLargeMallet_hit_f_1.wav",
+   "VSCO 2: Community Edition : EthnicLargeMallet_hit_ff_1.wav",
+   "VSCO 2: Community Edition : EthnicLargeMallet_hit_ff_2.wav",
+   "VSCO 2: Community Edition : EthnicLargeSticks_hit_f_1.wav",
+   "VSCO 2: Community Edition : EthnicLargeSticks_hit_f_2.wav",
+   "VSCO 2: Community Edition : EthnicLargeSticks_hit_mf_1.wav",
+   "VSCO 2: Community Edition : EthnicLargeSticks_hit_mf_2.wav",
+   "VSCO 2: Community Edition : bdrum_ff_1.wav",
+   "VSCO 2: Community Edition : tenor_f_1.wav",
+   "VSCO 2: Community Edition : tenor_f_2.wav",
+   "VSCO 2: Community Edition : tenor_ff_1.wav",
+   "VSCO 2: Community Edition : tenor_ff_2.wav"
+  ]
+ }
+}

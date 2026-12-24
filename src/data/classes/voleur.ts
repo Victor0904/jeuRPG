@@ -1,0 +1,63 @@
+// Voleur : l'Énergie revient seule, les points de combo se gagnent au contact et se vident d'un seul geste. Tout se joue dans le dos.
+import type { ClassDef } from '../../sim/types';
+import { ab, branche, cap, capPct, cercle, coup, cone, deg, passif, proj, recharge, rend, soi, special, st, stat, surSoi, zone } from './outils';
+
+export const voleur: ClassDef = {
+  id: 'voleur', name: 'Voleur', color: '#c9a94a', armor: 'cuir',
+  pitch: 'Deux lames, un nuage de suie et aucune excuse. Frappez dans le dos, disparaissez, recommencez.',
+  weapons: ['dague', 'epee'], offhands: ['dague'], startWeapon: 'dague', startOffhand: 'dague',
+  res: { name: 'Énergie', max: 100, regen: 9, color: '#d9b84a', start: 100 }, res2: { name: 'Combo', max: 5, color: '#d8552f' }, hpMul: 0.95, armorMul: 1,
+  defaultBar: ['vol_surin', 'vol_orgue', 'vol_fiole', 'vol_pas'],
+  abilities: [
+    ab('vol_surin', 'Coup de surin', 'Deux doigts de lame au bon endroit : {0} % de la puissance et 1 point de combo. Dans le dos : 40 % de la puissance et 1 point de combo en plus.', 'attaque3', 0.42, 2.6,
+      [coup(cone(2.6, 80), 0.14, [deg(0.95)], 'dague')], { cost: 26, gain2: 1 }),
+    ab('vol_orgue', 'Point d’orgue', 'Conclut l’enchaînement et dépense tous les points de combo : {0} % de la puissance par point.', 'attaque4', 0.6, 2.8,
+      [special('orgue', 0, [deg(0.58)], 'taille_large')], { level: 2, cost: 20, cost2: 1 }),
+    ab('vol_fiole', 'Fiole de vitriol', 'Lance une fiole qui éclate à 3 m à la ronde : {0} % de la puissance et 3 Poisons (8 % par seconde chacun pendant 8 s, 5 cumuls au plus). Donne 1 point de combo. La flaque ralentit de 40 % pendant 4 s.', 'jette', 0.45, 18,
+      [proj(18, 0.35, 18, [deg(0.9, 'nature'), st('poison', { stacks: 3 })], { explode: cercle(3), arc: true, delay: 0.14, vfx: 'fiole' }), zone('visee', cercle(3), [st('ralenti', { dur: 1 })], { delay: 0.8, dur: 4, tick: 0.5, vfx: 'flaque' })], { school: 'nature', level: 4, cost: 18, cd: 9, gain2: 1, target: 'visee' }),
+    ab('vol_pas', 'Pas feutré', 'Se glisse derrière la cible, jusqu’à 14 m : 1 point de combo et critique +30 % pendant 3 s.', 'dash', 0.25, 14,
+      [{ t: 'teleporte', dist: 14, toTarget: true, behind: true, vfx: 'suie' }, soi([surSoi('a_l_affut')])], { school: 'ombre', level: 6, cd: 12, gain2: 1, target: 'ennemi' }),
+    ab('vol_rideau', 'Rideau de suie', 'Crève un sachet de suie : les ennemis à 5 m sont Aveuglés (dégâts −30 %) 4 s et vous devenez Furtif 5 s (vitesse +15 %). Le premier coup porté depuis l’ombre inflige 60 % de dégâts en plus.', 'jette', 0.35, 5,
+      [zone('soi', cercle(5), [st('aveugle')], { vfx: 'suie' }), soi([surSoi('ombre_suie')], 'suie')], { school: 'ombre', level: 8, cd: 22, target: 'aucune' }),
+    ab('vol_fil', 'Fil d’acier', 'Passe un fil autour du cou et dépense tous les points de combo : {0} % de la puissance, 1,5 s de silence, puis étrangle pendant 8 s, 7 % de la puissance par seconde et par point.', 'art', 0.55, 2.6,
+      [special('fil', 0, [deg(0.6, 'physique', 3)], 'dague')], { level: 10, cost: 20, cost2: 1, cd: 8 }),
+    ab('vol_ronde', 'Ronde des poignards', 'Une pluie d’acier à 4,2 m à la ronde : {0} % de la puissance et 1 point de combo par ennemi touché (3 au plus).', 'balayage', 0.5, 4.2,
+      [coup(cercle(4.2), 0.18, [deg(1.1)], 'dague')], { level: 13, cost: 32, target: 'aucune' }),
+    ab('vol_contrat', 'Contrat', 'Met une tête à prix pendant 12 s : dégâts subis +7 %. Chaque point de combo dépensé sur elle rend 4 Énergie. Si elle meurt : 5 points de combo et le Contrat redevient disponible.', 'jette', 0.3, 20,
+      [zone('cible', cercle(0.6), [st('contrat')], { vfx: 'marque' })], { school: 'ombre', level: 16, cd: 28, target: 'ennemi' }),
+    ab('vol_sangfroid', 'Sang-froid', 'Laisse passer l’orage : intouchable pendant 0,8 s, puis dégâts +15 % pendant 5 s et 3 points de combo.', 'pare', 0.3, 0,
+      [soi([surSoi('invulnerable', { dur: 0.8 }), surSoi('sang_froid')], 'suie')], { level: 20, cd: 22, gain2: 3, target: 'aucune' }),
+  ],
+  ult: ab('vol_mille', 'Mille entailles', 'Disparaît et réapparaît entre les ennemis à 9 m : 14 coups en 2,4 s, {0} % de la puissance chacun, sans pouvoir être touché. Le dernier laisse 5 points de combo.', 'art', 2.4, 9,
+    [special('mille', 14, [deg(0.72)], 'dague')], { level: 10, cd: 80, target: 'ennemi', tags: ['ultime'] }),
+  branches: ['Venin', 'Ombres', 'Duelliste'],
+  talents: [
+    ...branche(0, [
+      ['vol_t_enduit', 'Lames enduites', 3, 18, 'Chaque coup a {v} % de chances de déposer 1 Poison.', [{ t: 'declenche', on: 'touche', chance: 0.18, effects: [st('poison')] }]],
+      ['vol_t_vitriol', 'Vitriol fin', 3, 1, 'Fiole de vitriol revient {v} s plus tôt et inflige 12 % de dégâts en plus par rang.', [cap('vol_fiole', 'cd', -1), capPct('vol_fiole', 'degats', 12)]],
+      ['vol_t_virulence', 'Virulence', 3, 8, 'Dégâts de nature +{v} %, Poison compris.', [stat('nature', 8)]],
+      ['vol_t_garrot', 'Fil trempé', 2, 30, 'Fil d’acier inflige {v} % de dégâts en plus et dépose 1 Poison par rang.', [capPct('vol_fil', 'degats', 30), passif('vol_filtrempe', 1)]],
+      ['vol_t_contagion', 'Mauvais air', 3, 30, 'Un ennemi empoisonné qui meurt éclate : {v} % de la puissance et 2 Poisons à 4 m à la ronde.', [passif('vol_mauvaisair', 0.3)]],
+      ['vol_t_antidote', 'Le goût du poison', 2, 1.5, 'Point d’orgue rend {v} Énergie par Poison sur la cible et soigne 1,5 % de la vie maximale par rang.', [passif('vol_gout', 1.5)]],
+      ['vol_t_noir', 'Venin noir', 1, 1, 'Clé de voûte. Point d’orgue fait éclater tous les Poisons de la cible : chacun inflige d’un coup 65 % de la puissance, puis il en reste un seul.', [passif('vol_noir', 0.65)], 'vol_t_enduit'],
+    ]),
+    ...branche(1, [
+      ['vol_t_nuque', 'Dans la nuque', 3, 6, 'Dégâts infligés dans le dos +{v} %.', [passif('vol_nuque', 1)]],
+      ['vol_t_semelles', 'Semelles de feutre', 3, 1.5, 'Pas feutré revient {v} s plus tôt ; vitesse +2 % par rang.', [cap('vol_pas', 'cd', -1.5), stat('vitesse', 2)]],
+      ['vol_t_dents', 'Froid aux dents', 3, 12, 'Dégâts des coups critiques +{v} %, chances de critique +1 % par rang.', [stat('degatsCrit', 12), stat('critique', 1)]],
+      ['vol_t_suie', 'Suie grasse', 2, 4, 'Rideau de suie revient {v} s plus tôt, soigne 6 % de la vie maximale par rang et rend 1 point de combo par rang.', [cap('vol_rideau', 'cd', -4), { t: 'declenche', on: 'sort', ability: 'vol_rideau', chance: 1, self: true, effects: [{ t: 'soin', coef: 0, pctMax: 6 }, rend(1, 2)] }]],
+      ['vol_t_occasion', 'L’occasion', 3, 10, 'Un coup critique dans le dos rend {v} Énergie (une fois par seconde).', [passif('vol_occasion', 10)], 'vol_t_nuque'],
+      ['vol_t_double', 'Contrat double', 2, 5, 'Contrat revient {v} s plus tôt et augmente les dégâts subis de 2 % de plus par rang.', [cap('vol_contrat', 'cd', -5), passif('vol_double', 1)]],
+      ['vol_t_ombre', 'Une ombre de plus', 1, 1, 'Clé de voûte. Chaque point de combo dépensé a 12 % de chances d’appeler votre ombre : elle vous rend Furtif 1,5 s sans interrompre l’attaque, si bien que le coup suivant frappe à +60 %. Pas feutré la fait toujours venir.', [passif('vol_ombre', 0.12)]],
+    ]),
+    ...branche(2, [
+      ['vol_t_poignet', 'Poignet souple', 3, 3, 'Hâte +{v} %.', [stat('hate', 3)]],
+      ['vol_t_orgue', 'Belle conclusion', 3, 6, 'Point d’orgue inflige {v} % de dégâts en plus.', [capPct('vol_orgue', 'degats', 6)]],
+      ['vol_t_cadence', 'Cadence', 3, 2, 'Le dernier coup d’un combo léger emballe : dégâts +{v} % pendant 5 s, jusqu’à 3 cumuls.', [passif('vol_cadence', 1)]],
+      ['vol_t_contre', 'Contre-temps', 2, 40, 'Une parade ou une esquive parfaite riposte seule : {v} % de la puissance et 1 point de combo par rang.', [{ t: 'declenche', on: 'esquiveParfaite', chance: 1, self: true, effects: [rend(1, 2)], actions: [coup(cone(4, 160), 0.05, [deg(0.4, 'physique', 3)], 'estoc')] }, { t: 'declenche', on: 'parade', chance: 1, self: true, effects: [rend(1, 2)], actions: [coup(cone(4, 160), 0.05, [deg(0.4, 'physique', 3)], 'estoc')] }]],
+      ['vol_t_salut', 'Le salut', 3, 1, 'Point d’orgue réduit la recharge de Sang-froid et de Pas feutré de {v} s.', [{ t: 'declenche', on: 'sort', ability: 'vol_orgue', chance: 1, self: true, effects: [recharge('vol_sangfroid', 1), recharge('vol_pas', 1)] }]],
+      ['vol_t_garde', 'Garde haute', 2, 3, 'Critique +{v} %, et Sang-froid dure 1 s de plus par rang.', [stat('critique', 3), passif('vol_garde', 1)]],
+      ['vol_t_maitre', 'Maître d’armes', 1, 1, 'Clé de voûte. Un Point d’orgue à 5 points n’en dépense que 4 et frappe une seconde fois, 0,25 s plus tard, à 30 % de sa force.', [passif('vol_maitre', 0.3)], 'vol_t_orgue'],
+    ]),
+  ],
+};

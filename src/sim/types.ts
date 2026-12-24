@@ -42,7 +42,7 @@ export type Effect =
   | { t: 'degats'; coef: number; school: School; noCrit?: boolean; rupture?: number; pctMax?: number }
   | { t: 'soin'; coef: number; pctMax?: number }
   | { t: 'bouclier'; coef: number; dur: number }
-  | { t: 'statut'; id: string; dur?: number; stacks?: number; self?: boolean }     // self : s'applique au lanceur
+  | { t: 'statut'; id: string; dur?: number; stacks?: number; self?: boolean; mul?: number } // self : s'applique au lanceur ; mul : multiplie dot et hot (posé par les talents)
   | { t: 'purge'; kind: 'buff' | 'debuff'; n: number }
   | { t: 'ressource'; amount: number; which?: 1 | 2; self?: boolean }
   | { t: 'repousse'; force: number } | { t: 'attire'; force: number }
@@ -61,7 +61,7 @@ export type Action =
   | { t: 'soi'; effects: Effect[]; vfx?: string }
   | { t: 'chaine'; jumps: number; range: number; falloff: number; effects: Effect[]; vfx?: string }
   | { t: 'invoque'; def: string; count: number; dur: number; vfx?: string }
-  | { t: 'special'; id: string; n?: number; vfx?: string };                        // code dédié dans src/sim/specials.ts
+  | { t: 'special'; id: string; n?: number; vfx?: string; effects?: Effect[] };    // code dédié dans src/sim/specials.ts ; effects : montants lus par ce code, modifiés par les talents comme les autres
 
 export type TelegraphKind = 'esquive' | 'parade' | 'refuge' | 'allie';
 
@@ -115,6 +115,7 @@ export interface TalentDef {
   id: string; name: string; desc: string;            // {v} = valeur au rang courant
   icon: string; branch: 0 | 1 | 2; row: number; col: number; maxRank: number; requires?: string;
   need: number;                                      // points déjà dépensés dans la branche
+  v?: number;                                        // valeur PAR RANG affichée à la place de {v} : {v} = v × rang (voir texteTalent dans src/data/classes)
   effects: TalentEffect[]; keystone?: boolean;
 }
 
@@ -126,6 +127,7 @@ export interface ClassDef {
   hpMul: number; armorMul: number;
   abilities: AbilityDef[]; ult: AbilityDef; branches: [string, string, string]; talents: TalentDef[];
   defaultBar: [string, string, string, string];
+  ecole?: School;                                    // école des tirs d'arme magique (bâton, baguette) ; absent = celle de l'arme
 }
 
 // ───────────── Objets
@@ -135,6 +137,8 @@ export interface Item {
   stats: Partial<Stats>; power?: string;             // id d'un pouvoir légendaire (src/data/powers.ts)
   upgrade: number;                                   // +0 à +10
   look: ItemLook; value: number; classes?: ClassId[]; flavor?: string;
+  set?: string;                                      // id d'ensemble (src/data/items.ts, SETS)
+  verrou?: boolean;                                  // protégé par le joueur : ni vente, ni rebut, ni destruction (src/ui/panels/ordres.ts)
 }
 /** Ce que la vue affiche. model = clé de public/assets/equipement/catalogue.json ; tint = couleurs de matière. */
 export interface ItemLook { model: string; tint?: [string, string]; glow?: string; icon: string }
@@ -146,6 +150,8 @@ export interface MonsterDef {
   id: string; name: string; family: string; model: string; tint?: string; scale: number;   // model = clé de public/assets/monstres/catalogue.json
   radius: number; height: number; hp: number; dmg: number; speed: number;                   // hp, dmg = multiplicateurs de curves.ts
   ai: AiKind; aggro: number; abilities: AbilityDef[]; armor?: number; resist?: Partial<Record<School, number>>;
+  /** objet d'arène destructible (baril, œuf, obélisque…) : aucune IA, aucun butin ; decor = objet du kit de donjon (public/assets/donjon) à afficher à la place de model, échelle scale */
+  inerte?: boolean; decor?: string;
   xp: number; loot: string; flying?: number; zones?: ZoneId[]; dungeons?: DungeonId[]; rareNames?: string[]; codex: string;
 }
 export interface AffixDef { id: string; name: string; desc: string; status?: string; onHit?: Effect[]; onDeath?: Action[]; every?: { s: number; actions: Action[] } }
@@ -185,6 +191,8 @@ export type SimEvent =
   | { t: 'soin'; src: number; dst: number; amount: number; crit: boolean }
   | { t: 'evite'; dst: number; how: 'roulade' | 'parade' | 'immunise'; perfect: boolean; pos: Vec3 }
   | { t: 'mort'; id: number; killer: number; pos: Vec3 }
+  /** capacité réellement lancée (après l'incantation), quelle que soit sa forme : NOYAU, à émettre dans launch() ; les pouvoirs d'objets en dépendent */
+  | { t: 'lance'; id: number; ability: string; yaw: number; target: number }
   | { t: 'incante'; id: number; ability: string; dur: number } | { t: 'incante_fin'; id: number; ability: string; ok: boolean }
   | { t: 'capacite'; id: number; ability: string; school: School; vfx?: string; pos: Vec3; yaw: number; aim?: Vec3; action: Action }
   | { t: 'projectile'; pid: number; src: number; vfx: string; school: School; pos: Vec3; vel: Vec3; radius: number; arc?: boolean }
@@ -209,19 +217,23 @@ export type SimEvent =
   | { t: 'monture'; id: number; mount: 'cheval' | 'dragon' | null }
   | { t: 'refus'; why: string }                         // action impossible : recharge, ressource, portée…
   | { t: 'joueur_mort' } | { t: 'reapparait' } | { t: 'ralenti'; dur: number; scale: number }
+  | { t: 'casse'; i: number; asset: string; pos: Vec3 }     // objet de décor brisé (DungeonData.breakables)
   | { t: 'foudre'; pos: Vec3 } | { t: 'coffre'; pos: Vec3; id: string } | { t: 'porte'; id: string; open: boolean };
 
-export interface Drop { id: number; pos: Vec3; item?: Item; gold?: number; consumable?: { id: string; n: number }; at: number }
+export interface Drop { id: number; pos: Vec3; item?: Item; gold?: number; consumable?: { id: string; n: number }; at: number;
+  /** objet de quête au sol : ramassé en marchant dessus, icon = clé d'icône */
+  quest?: { id: string; obj: number; name: string; icon: string } }
 
 // ───────────── Ordres venus de l'interface (sim.cmd)
 export type Command =
   | { t: 'equiper'; uid: string; slot?: Slot } | { t: 'desequiper'; slot: Slot } | { t: 'jeter'; uid: string }
   | { t: 'vendre'; uid: string } | { t: 'vendre_rebut'; max: Rarity } | { t: 'acheter'; index: number } | { t: 'ameliorer'; uid: string }
-  | { t: 'transmo'; slot: Slot; model: string | null }
+  | { t: 'transmo'; slot: Slot; model: string | null } | { t: 'consommer'; id: string }
   | { t: 'talent'; id: string } | { t: 'talents_reset' } | { t: 'barre'; index: 0 | 1 | 2 | 3; ability: string }
   | { t: 'quete_accepte'; id: string } | { t: 'quete_rend'; id: string; choice?: number } | { t: 'quete_abandon'; id: string } | { t: 'quete_suit'; id: string | null }
   | { t: 'entrer'; dungeon: DungeonId; heroic?: boolean; tier?: number } | { t: 'sortir' } | { t: 'voyager'; poi: string }
-  | { t: 'reapparaitre' } | { t: 'monture'; mount: 'cheval' | 'dragon' } | { t: 'monture_look'; mount: 'cheval' | 'dragon'; look: string };
+  | { t: 'reapparaitre' } | { t: 'monture'; mount: 'cheval' | 'dragon' } | { t: 'monture_look'; mount: 'cheval' | 'dragon'; look: string }
+  | { t: 'verrouiller'; uid: string } | { t: 'ranger'; uids: string[] } | { t: 'monture_prend'; look: string };   // fenêtres du sac et de l'écurie (src/ui/panels/ordres.ts)
 export interface CmdResult { ok: boolean; why?: string }
 
 // ───────────── Lieu courant : relief, collisions, visibilité (monde ouvert ou donjon)
@@ -239,7 +251,7 @@ export interface Space {
 
 // ───────────── Progression du joueur (sauvegardée)
 export interface PlayerState {
-  name: string; cls: ClassId; race: RaceId; sex: Sex; look: { skin: number; hair: number; hairColor: string; eyes: string };
+  name: string; cls: ClassId; race: RaceId; sex: Sex; look: { skin: number; hair: number; hairColor: string; eyes: string; beard?: number };
   level: number; xp: number; gold: number; bag: Item[]; bagSize: number; equip: Partial<Record<Slot, Item>>;
   transmo: Partial<Record<Slot, string>>; looks: string[];                  // modèles débloqués
   consumables: Record<string, number>; talents: Record<string, number>; bar: [string, string, string, string];
@@ -249,4 +261,6 @@ export interface PlayerState {
   codex: Record<string, { kills: number; best: Rank }>; bosses: Record<string, { kills: number; heroic: number; bestUnder: number; bestTime: number }>;
   faille: number; pity: { rare: number; ultra: number; legendaire: number };
   pos: Vec3; yaw: number; time: number; playtime: number; stats: Record<string, number>;   // compteurs libres (morts, parades…)
+  /** étal du marchand (src/sim/shop.ts) : renouvelé quand playtime dépasse until */
+  shop?: { until: number; level: number; stock: { item?: Item; consumable?: { id: string; n: number }; price: number; sold?: boolean; rachat?: boolean }[] };
 }

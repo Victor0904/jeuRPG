@@ -1,0 +1,16 @@
+// Carte de contrôle : biomes, relief ombré, eaux, routes, lieux. npx tsx tools/monde/plan2d.ts sortie.png [x0 z0 taille] [arbres]
+import sharp from 'sharp';
+import { loadWorld } from '../../src/world/world';
+const [, , out, X = '-3072', Z = '-3072', T = '6144', V] = process.argv, w = await loadWorld(), W = 1300, s = +T / W, px = Buffer.alloc(W * W * 3);
+const C: Record<string, number[]> = { prairie: [127, 154, 69], automne: [170, 112, 52], marais: [93, 98, 64], desert: [222, 176, 110], neige: [232, 238, 244], volcan: [70, 62, 64], montagne: [135, 125, 112], plage: [226, 206, 150], ville: [170, 150, 125] };
+for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
+  const x = +X + (i + 0.5) * s, z = +Z + (j + 0.5) * s, h = w.heightAt(x, z), e = Math.max(s, 2), gx = (w.heightAt(x + e, z) - w.heightAt(x - e, z)) / (2 * e), gz = (w.heightAt(x, z + e) - w.heightAt(x, z - e)) / (2 * e), l = Math.min(1.2, Math.max(0.15, (0.6 * gx + 0.6 * gz + 0.8) / Math.hypot(gx, gz, 1) + 0.1)), c = [0, 0, 0];
+  for (const [b, v] of Object.entries(w.biomeAt(x, z))) for (let q = 0; q < 3; q++) c[q] += C[b][q] * v; const r = w.roadAt(x, z), y = w.waterAt(x, z); for (let q = 0; q < 3; q++) c[q] = c[q] * (1 - r) + [120, 84, 52][q] * r;
+  const eau = y > h; for (let q = 0; q < 3; q++) px[(j * W + i) * 3 + q] = Math.min(255, eau ? (y > 60 && w.zoneAt(x, z) === 'obsidienne' ? [255, 90, 20] : [70, 130, 150])[q] * Math.max(0.5, 1 - (y - h) / 30) : c[q] * l);
+}
+const P = (x: number, z: number) => [(x - +X) / s, (z - +Z) / s], hors = (x: number, z: number) => x < +X || z < +Z || x > +X + +T || z > +Z + +T; let g = '';
+for (const p of w.pois) if (!hors(p.x, p.z)) { const [a, b] = P(p.x, p.z); g += `<circle cx="${a}" cy="${b}" r="${Math.max(3, p.r / s)}" fill="none" stroke="#c22" stroke-width="1.2"/><text x="${a + 6}" y="${b - 5}" font-size="12" font-family="Segoe UI" fill="#fff" stroke="#000" stroke-width="2.4" paint-order="stroke">${p.name}</text>`; if (p.yaw !== undefined) g += `<line x1="${a}" y1="${b}" x2="${a + Math.sin(p.yaw) * 14}" y2="${b + Math.cos(p.yaw) * 14}" stroke="#ff0"/>`; }
+if (+T > 3000) for (const a of w.spawns) { const [x, y] = P(a.x, a.z); g += `<text x="${x}" y="${y}" font-size="10" fill="#fff" stroke="#400" stroke-width="2" paint-order="stroke" text-anchor="middle">${a.level[1]}</text>`; }
+if (V) for (let tz = 0; tz < 48; tz++) for (let tx = 0; tx < 48; tx++) if (!hors(tx * 128 - 3008, tz * 128 - 3008)) for (const p of w.scatter(tx, tz)) if (!hors(p.x, p.z)) { const [a, b] = P(p.x, p.z), arbre = /Tree|Pine|arbre/.test(p.asset); g += `<circle cx="${a}" cy="${b}" r="${(arbre ? 2.2 : 0.7) * p.s / s}" fill="${arbre ? '#1c3a14' : /Rock|roch|basal/.test(p.asset) ? '#999' : '#d8d060'}"/>`; }
+if (+T < 1500) for (const o of w.settlements) for (const p of o.props) if (!hors(p.x, p.z) && /Roof_Round|Roof_Tower|perso|Stall/.test(p.asset)) { const [a, b] = P(p.x, p.z); g += `<circle cx="${a}" cy="${b}" r="${(/Roof/.test(p.asset) ? 3 : 1) / s}" fill="${/Roof/.test(p.asset) ? '#c43' : '#fff'}"/>`; }
+await sharp(px, { raw: { width: W, height: W, channels: 3 } }).composite([{ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${W}">${g}</svg>`) }]).png().toFile(out);

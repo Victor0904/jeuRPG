@@ -1,0 +1,63 @@
+// Magicien : le Contraste récompense celui qui change d'école à chaque sort. Le feu use, le givre fige, l'arcane conclut.
+import type { ClassDef } from '../../sim/types';
+import { ab, ajout, attire, bouclier, branche, cap, capPct, cercle, coup, cone, deg, ligne, passif, proj, recharge, rend, soi, st, stat, surSoi, zone } from './outils';
+
+export const magicien: ClassDef = {
+  id: 'magicien', name: 'Magicien', color: '#5d9fd0', armor: 'tissu', ecole: 'arcane',
+  pitch: 'Feu, givre, arcane : jamais deux fois la même école de suite. L’art tient dans l’alternance.',
+  weapons: ['baton', 'baguette'], offhands: ['orbe'], startWeapon: 'baton',
+  res: { name: 'Mana', max: 100, regen: 5, color: '#3f7fc4', start: 100 }, hpMul: 0.88, armorMul: 1,
+  defaultBar: ['mag_brandon', 'mag_echarde', 'mag_saut', 'mag_couronne'],
+  abilities: [
+    ab('mag_brandon', 'Brandon', 'Un tison lancé à pleine main, qui éclate à 2 m à la ronde : {0} % de la puissance et Brûlure (12 % par seconde pendant 4 s, 3 cumuls au plus). Changer d’école entre deux sorts donne Contraste : dégâts +12 % pendant 4 s.', 'lance_sort', 0.3, 28,
+      [proj(24, 0.5, 28, [deg(1.6, 'feu'), st('brulure')], { homing: 2, explode: cercle(2), vfx: 'boule' })], { school: 'feu', cost: 15, cast: 0.75, target: 'ennemi' }),
+    ab('mag_echarde', 'Échardes de givre', 'Trois éclats de glace qui traversent les rangs : {0} % de la puissance et 1 Transi chacun (ralentit de 9 %). À 5 Transis, la cible est Gelée 2 s.', 'lance_sort', 0.5, 24,
+      [proj(34, 0.35, 24, [deg(0.46, 'givre'), st('transi')], { count: 3, spread: 8, pierce: 3, homing: 2, delay: 0.14, vfx: 'eclat' })], { school: 'givre', cost: 14, cd: 3.5 }),
+    ab('mag_saut', 'Saut d’éther', 'Se replie dans l’éther et réapparaît 9 m plus loin. L’endroit quitté éclate : {0} % de la puissance à 4 m à la ronde.', 'dash', 0.2, 9,
+      [zone('soi', cercle(4), [deg(1.1, 'arcane')], { delay: 0.3, vfx: 'nova' }), { t: 'teleporte', dist: 9, vfx: 'ether' }], { school: 'arcane', level: 4, cost: 8, cd: 11 }),
+    ab('mag_couronne', 'Couronne de givre', 'Le froid jaillit du sol à 6 m à la ronde : {0} % de la puissance, 5 de Rupture et Gelé 2 s.', 'frappe_sol', 0.6, 6,
+      [coup(cercle(6), 0.22, [deg(2.3, 'givre', 5), st('gel')], 'nova')], { school: 'givre', level: 6, cost: 18, cd: 15, target: 'aucune' }),
+    ab('mag_puits', 'Puits d’éther', 'Ouvre un creux dans le monde pendant 5 s : aspire les ennemis à 3,5 m et inflige {0} % de la puissance toutes les 0,5 s.', 'invoque', 0.5, 24,
+      [zone('visee', cercle(3.5), [deg(0.21, 'arcane'), attire(3)], { delay: 0.3, dur: 5, tick: 0.5, vfx: 'puits' })], { school: 'arcane', level: 8, cost: 20, cd: 13, target: 'visee' }),
+    ab('mag_tisons', 'Pluie de tisons', 'Un ciel de braises s’effondre pendant 4 s : {0} % de la puissance toutes les 0,5 s à 4,5 m à la ronde ; 1 Brûlure à chaque impact.', 'incante', 0.3, 26,
+      [zone('visee', cercle(4.5), [deg(0.36, 'feu'), st('brulure')], { delay: 0.35, dur: 4, tick: 0.5, vfx: 'pluie_feu' })], { school: 'feu', level: 10, cost: 30, cd: 12, cast: 0.6, target: 'visee' }),
+    ab('mag_rayon', 'Rayon prismatique', 'Tient un rai de lumière brisée pendant 2,1 s : {0} % de la puissance toutes les 0,3 s à tout ce qu’il traverse sur 22 m.', 'canalise', 0.2, 22,
+      [coup(ligne(22, 1.4), 0, [deg(0.52, 'arcane')], 'rayon')], { school: 'arcane', level: 13, cost: 24, cd: 9, channel: { dur: 2.1, tick: 0.3 }, move: 0.35 }),
+    ab('mag_manteau', 'Manteau de rime', 'Une pelisse de glace absorbe 220 % de la puissance pendant 8 s et gèle les mains de qui vous frappe : 1 Transi par coup reçu.', 'incante', 0.35, 0,
+      [soi([bouclier(2.2, 8), surSoi('manteau_rime')], 'bouclier')], { school: 'givre', level: 16, cost: 15, cd: 20, target: 'aucune', move: 1 }),
+    ab('mag_resonance', 'Résonance', 'Accorde votre souffle au monde : hâte +30 % et dégâts +10 % pendant 8 s, et rend 40 Mana.', 'incante', 0.35, 0,
+      [soi([surSoi('resonance')], 'aura')], { school: 'arcane', level: 20, cd: 30, gain: 40, target: 'aucune', move: 1 }),
+  ],
+  ult: ab('mag_astre', 'La Chute de l’astre', 'Décroche une étoile : après 1,3 s, elle écrase l’endroit visé, {0} % de la puissance à 7 m à la ronde, 20 de Rupture et 3 Brûlures. Le cratère brûle 6 s : {1} % de la puissance par seconde.', 'invoque', 0.9, 30,
+    [zone('visee', cercle(7), [deg(8.2, 'feu', 20), st('brulure', { stacks: 3 })], { delay: 1.3, vfx: 'meteore' }), zone('visee', cercle(5), [deg(0.35, 'feu')], { delay: 1.4, dur: 6, tick: 1, vfx: 'cratere' })], { school: 'feu', level: 10, cd: 90, target: 'visee', tags: ['ultime'] }),
+  branches: ['Brasier', 'Givre', 'Arcane'],
+  talents: [
+    ...branche(0, [
+      ['mag_t_souffre', 'Doigts de soufre', 3, 5, 'Dégâts de feu +{v} %, Brûlure comprise.', [stat('feu', 5)]],
+      ['mag_t_mains', 'Mains brûlantes', 3, 6, 'L’incantation de Brandon et de Pluie de tisons est {v} % plus courte.', [capPct('mag_brandon', 'cast', -6), capPct('mag_tisons', 'cast', -6)]],
+      ['mag_t_bouffee', 'Bouffée d’air', 3, 8, 'Brandon a {v} % de chances de rendre le suivant instantané et gratuit.', [passif('mag_bouffee', 0.08)]],
+      ['mag_t_braises', 'Braises couvantes', 2, 1.5, 'Pluie de tisons dure {v} s de plus et revient 1 s plus tôt par rang.', [cap('mag_tisons', 'duree', 1.5), cap('mag_tisons', 'cd', -1)]],
+      ['mag_t_retour', 'Retour de flamme', 3, 20, 'Un sort de feu critique relance l’embrasement : {v} % de la puissance à 2,5 m autour de la cible (une fois par seconde).', [passif('mag_retour', 0.2)], 'mag_t_souffre'],
+      ['mag_t_cendre', 'Peau de cendre', 2, 1, 'Chaque ennemi qui brûle et vous blesse vous protège : bouclier de 25 % de la puissance par rang (toutes les 2 s). Vie maximale +3 % par rang.', [passif('mag_cendre', 0.25), { t: 'stat', mod: { stat: 'vie', mul: 3 } }]],
+      ['mag_t_brasier', 'Brasier vivant', 1, 1, 'Clé de voûte. Quand Brandon porte une cible à 3 Brûlures, il les consume toutes : une déflagration de 75 % de la puissance à 3,5 m à la ronde, qui repose 1 Brûlure à chacun.', [passif('mag_brasier', 0.75)], 'mag_t_retour'],
+    ]),
+    ...branche(1, [
+      ['mag_t_morsure', 'Morsure du froid', 3, 5, 'Dégâts de givre +{v} %, et tous vos dégâts +1 % par rang.', [stat('givre', 5), stat('degats', 1)]],
+      ['mag_t_aiguilles', 'Mille aiguilles', 3, 0.3, 'Échardes de givre revient {v} s plus tôt et inflige 6 % de dégâts en plus par rang.', [cap('mag_echarde', 'cd', -0.3), capPct('mag_echarde', 'degats', 6)]],
+      ['mag_t_verglas', 'Verglas', 3, 3, 'Les cibles Transies ou Gelées subissent {v} % de dégâts de plus de votre part.', [passif('mag_verglas', 1)]],
+      ['mag_t_quatrieme', 'Quatrième écharde', 1, 1, 'Échardes de givre lance un quatrième éclat.', [cap('mag_echarde', 'nombre', 1)], 'mag_t_aiguilles'],
+      ['mag_t_banquise', 'Banquise', 3, 2, 'Couronne de givre revient {v} s plus tôt et gagne, par rang, 0,7 m de rayon et 8 % de dégâts.', [cap('mag_couronne', 'cd', -2), cap('mag_couronne', 'rayon', 0.7), capPct('mag_couronne', 'degats', 8)]],
+      ['mag_t_cuirasse', 'Cuirasse de rime', 2, 30, 'Quand Manteau de rime prend fin, il vole en éclats : {v} % de la puissance à 5 m à la ronde et Gelé 1 s. Il revient aussi 3 s plus tôt par rang.', [passif('mag_cuirasse', 0.3), cap('mag_manteau', 'cd', -3)]],
+      ['mag_t_zero', 'Silence blanc', 1, 1, 'Clé de voûte. À 5 Transis, la cible n’est plus seulement Gelée : la glace éclate pour 85 % de la puissance à 2,5 m à la ronde. Les boss, qu’on ne peut geler, éclatent aussi.', [passif('mag_zero', 0.85)], 'mag_t_verglas'],
+    ]),
+    ...branche(2, [
+      ['mag_t_acuite', 'Acuité', 3, 2, 'Critique +{v} %, dégâts d’arcane +3 % par rang.', [stat('critique', 2), stat('arcane', 3)]],
+      ['mag_t_sources', 'Sources profondes', 3, 1, 'Chaque coup d’arme rend {v} Mana de plus.', [passif('mag_sources', 1)]],
+      ['mag_t_contraste', 'Contraste vif', 3, 3, 'Contraste ajoute encore {v} % de dégâts et rend 2 Mana par rang.', [passif('mag_contraste', 1)]],
+      ['mag_t_horizon', 'Horizon courbé', 2, 2.5, 'Puits d’éther revient {v} s plus tôt et inflige 15 % de dégâts en plus par rang.', [cap('mag_puits', 'cd', -2.5), capPct('mag_puits', 'degats', 15)]],
+      ['mag_t_prisme', 'Double prisme', 3, 10, 'Rayon prismatique inflige {v} % de dégâts en plus et réduit la recharge de Résonance de 1 s par rang.', [capPct('mag_rayon', 'degats', 10), { t: 'declenche', on: 'sort', ability: 'mag_rayon', chance: 1, self: true, effects: [recharge('mag_resonance', 1)] }]],
+      ['mag_t_repli', 'Repli', 2, 1.5, 'Saut d’éther revient {v} s plus tôt et laisse un bouclier de 40 % de la puissance par rang pendant 4 s.', [cap('mag_saut', 'cd', -1.5), { t: 'declenche', on: 'sort', ability: 'mag_saut', chance: 1, self: true, effects: [bouclier(0.4, 4)] }]],
+      ['mag_t_triade', 'La Triade', 1, 1, 'Clé de voûte. Lancer feu, givre et arcane à la suite, dans n’importe quel ordre, libère la Triade : trois traits chercheurs de 45 % de la puissance chacun, et 10 Mana.', [passif('mag_triade', 0.45)], 'mag_t_contraste'],
+    ]),
+  ],
+};

@@ -31,7 +31,7 @@ export interface ViewCtx {
   renderer: THREE.WebGLRenderer; scene: THREE.Scene; camera: THREE.PerspectiveCamera;
   assets: Assets; quality: Quality; shared: SharedUniforms; world: WorldData;
   /** À appeler sur tout matériau éclairé : branche ombres en cascade, brouillard d'atmosphère, sol mouillé, neige. */
-  prepare<M extends THREE.Material>(m: M, o?: { wet?: boolean; snow?: boolean; wind?: 'herbe' | 'feuilles' | 'tissu' }): M;
+  prepare<M extends THREE.Material>(m: M, o?: { wet?: boolean; snow?: boolean; wind?: 'herbe' | 'feuilles' | 'tissu'; haut?: number /* tissu : hauteur (m, repère local) de l'attache, 1.45 par défaut */ }): M;
   /** Réserve limitée de lumières ponctuelles dynamiques : la vue choisit les plus proches. Renvoie une poignée. */
   light(o: { pos: Vec3; color: string; intensity: number; r: number; ttl?: number; flicker?: boolean }): { pos: Vec3; intensity: number; remove(): void };
   shake(amount: number, dur?: number): void;
