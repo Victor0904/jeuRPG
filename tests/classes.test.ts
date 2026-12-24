@@ -6,7 +6,7 @@ import { FAMILIERS } from '../src/data/classes/familiers';
 import { STATUSES } from '../src/data/statuses';
 import { WEAPONS } from '../src/data/weapons';
 import type { AbilityDef, ActionSlot, ClassDef, ClassId, Effect } from '../src/sim/types';
-import { barre, mesure, relaisLance, talents } from '../tools/equilibre';
+import { barre, mesure, talents } from '../tools/equilibre';
 import { banc } from './noyau-banc';
 
 const L = Object.values(CLASSES), sorts = (c: ClassDef) => [...c.abilities, c.ult], armes = Object.values(WEAPONS), attaques = armes.flatMap(w => [...w.light, w.heavy, w.heavyCharged, w.art]);
@@ -60,7 +60,7 @@ describe('données', () => {
 function partie(cls: ClassId, t: Record<string, number>, branche: number) {
   const c = CLASSES[cls], arme = c.startWeapon;
   const b = banc({ cls, etat: { level: 30, talents: t, equip: { arme: { uid: 'a', base: '', name: '', slot: 'arme', rarity: 'commun', ilvl: 30, reqLevel: 1, weapon: arme, stats: { puissance: 180, critique: 30 }, upgrade: 0, look: { model: '', icon: '' }, value: 0 } } } });
-  const s = b.sim, a = b.j; relaisLance(s);
+  const s = b.sim, a = b.j;
   const m = s.spawn('mannequin', { x: 0, y: 0, z: 2.4 }, { level: 30, rank: 'boss', yaw: Math.PI });
   s.lockId = m.id;
   const frappe = () => s.apply(m, a, [{ t: 'degats', coef: 1.2, school: 'physique' }], { ability: WEAPONS.masse.heavy, parryable: true });
@@ -102,7 +102,7 @@ describe('chaque talent change la partie', () => {
 
 describe('mécaniques', () => {
   const essai = (cls: ClassId, bar: string[], t: Record<string, number> = {}) => {
-    const b = banc({ cls, etat: { level: 30, talents: t, bar: [...bar, '', '', '', ''].slice(0, 4) as never } }); relaisLance(b.sim);
+    const b = banc({ cls, etat: { level: 30, talents: t, bar: [...bar, '', '', '', ''].slice(0, 4) as never } });
     const m = b.sim.spawn('mannequin', { x: 0, y: 0, z: 2.4 }, { level: 30, rank: 'boss', yaw: Math.PI }); b.sim.lockId = m.id; b.j.res = b.j.maxRes; b.j.res2 = b.j.maxRes2;
     return { b, m, s: b.sim, a: b.j, a_: (id: string) => b.sim.status(b.j, id), m_: (id: string) => b.sim.status(m, id) };
   };

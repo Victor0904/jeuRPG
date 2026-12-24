@@ -4,7 +4,7 @@ import { RARITY_LABEL } from '../../data/items';
 import type { Item, Rarity } from '../../sim/types';
 import { icon, itemKey } from '../icons';
 import { bouton, bulleObjet, cacheBulle, emplacement, h, infobulle, nombre, or, touche, typeObjet, verdict, type Case, type Cmd } from '../widgets';
-import { auClavier, bulle, caseObjet, cible, confirme, glissable, metCase, nomObjet, puce, type Ctx, type Prise } from './commun';
+import { auClavier, bulle, caseObjet, cible, confirme, glissable, metCase, nomObjet, pile, puce, rangeBulle, type Ctx, type Prise } from './commun';
 import { FILTRES, gain, rebut, trie, TRIS, type Filtre } from './logique';
 
 export interface Geste { texte: string; icone: string; fait(it: Item): void; non?(it: Item): string | undefined }
@@ -25,7 +25,7 @@ export function creeSac(ctx: Ctx, o: { premier: Geste; second?: Geste; survol?: 
     c.addEventListener('click', (e) => { const x = it(); if (!x) return; if (auClavier(e)) agit(o.premier, x); else { ctx.son('clic'); choisit(x); cacheBulle(); } });
     c.addEventListener('dblclick', () => { const x = it(); if (x) agit(o.premier, x); });
     c.addEventListener('contextmenu', (e) => { e.preventDefault(); const x = it(); if (x) agit(o.premier, x); });
-    infobulle(c, () => { const x = it(); return x && bulleObjet(x, st()); });
+    infobulle(c, () => { const x = it(); return x && pile(bulleObjet(x, st())); }); rangeBulle(c, '.sac');
     glissable(c, () => { const x = it(); return x && { genre: 'sac', id: x.uid, icone: itemKey(x) }; });
     cible(c, { prend: (p) => p.genre === 'sac' || p.genre === o.depose?.genre, pose: (p) => { if (p.genre !== 'sac') return o.depose!.fait(p.id); const l = st().bag.map((x) => x.uid), a = l.indexOf(p.id), b = Math.min(i, l.length - 1); if (a === b) return; if (i < l.length) [l[a], l[b]] = [l[b], l[a]]; else l.push(...l.splice(a, 1)); ctx.ordre({ t: 'ranger', uids: l }); } });
     return c;

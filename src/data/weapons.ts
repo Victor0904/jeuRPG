@@ -75,9 +75,9 @@ const hache2m: WeaponDef = {
 const marteau2m: WeaponDef = {
   type: 'marteau2m', name: 'Marteau à deux mains', ranged: false, twoHand: true, chargeTime: 1.15,
   light: [
-    ab('marteau2m_1', 'Coup sourd', 'Lourd et court : {0} % de la puissance.', 'attaque1', 0.85, 3.1, [coup(cone(3.1, 100), 0.36, [deg(0.93)], 'fracas')], { gain: 8, tags: ['leger'] }),
-    ab('marteau2m_2', 'Contrepoids', 'Le marteau revient : {0} % de la puissance.', 'attaque2', 0.82, 3.1, [coup(cone(3.1, 100), 0.34, [deg(0.9)], 'fracas')], { gain: 8, tags: ['leger'] }),
-    ab('marteau2m_3', 'Pile de pont', 'Enfonce le sol à 3,2 m autour de l’impact : {0} % de la puissance, 3 de Rupture, repousse de 4 m.', 'attaque3', 1.1, 3.3, [coup(cone(3.3, 180), 0.5, [deg(1.26, 3), repousse(4)], 'onde')], { gain: 13, gain2: 1, tags: ['leger', 'final'] }),
+    ab('marteau2m_1', 'Coup sourd', 'Lourd et court : {0} % de la puissance.', 'attaque1', 0.85, 3.1, [coup(cone(3.1, 100), 0.36, [deg(0.88)], 'fracas')], { gain: 8, tags: ['leger'] }),
+    ab('marteau2m_2', 'Contrepoids', 'Le marteau revient : {0} % de la puissance.', 'attaque2', 0.82, 3.1, [coup(cone(3.1, 100), 0.34, [deg(0.86)], 'fracas')], { gain: 8, tags: ['leger'] }),
+    ab('marteau2m_3', 'Pile de pont', 'Enfonce le sol à 3,2 m autour de l’impact : {0} % de la puissance, 3 de Rupture, repousse de 4 m.', 'attaque3', 1.1, 3.3, [coup(cone(3.3, 180), 0.5, [deg(1.2, 3), repousse(4)], 'onde')], { gain: 13, gain2: 1, tags: ['leger', 'final'] }),
   ],
   heavy: ab('marteau2m_lourde', 'Masse critique', 'Coup plongeant : {0} % de la puissance et 10 de Rupture.', 'lourde', 1.2, 3.2, [coup(cone(3.2, 100), 0.6, [deg(1.12, 10)], 'fracas')], { gain: 10, tags: ['lourd'] }),
   heavyCharged: ab('marteau2m_charge', 'Tremble-terre', 'Frappe chargée : {0} % de la puissance à 4 m à la ronde, 22 de Rupture, étourdit 1 s.', 'frappe_sol', 1.05, 4, [coup(cercle(4), 0.34, [deg(2.75, 22), st('etourdi', { dur: 1 })], 'onde')], { gain: 16, tags: ['lourd', 'charge'] }),
@@ -105,7 +105,7 @@ const baton: WeaponDef = {
   light: [
     ab('baton_1', 'Étincelle', 'Projectile de magie : {0} % de la puissance.', 'attaque1', 0.58, 26, [tir('arcane', 0.56)], { school: 'arcane', gain: 3, move: 0.7, tags: ['leger'] }),
     ab('baton_2', 'Seconde étincelle', 'Projectile de magie : {0} % de la puissance.', 'attaque2', 0.58, 26, [tir('arcane', 0.56)], { school: 'arcane', gain: 3, move: 0.7, tags: ['leger'] }),
-    ab('baton_3', 'Boule d’orage', 'Projectile qui éclate à 2,4 m à la ronde : {0} % de la puissance.', 'attaque3', 0.78, 26, [tir('arcane', 0.9, { explode: cercle(2.4), speed: 22, radius: 0.55, delay: 0.24, vfx: 'boule' })], { school: 'arcane', gain: 6, move: 0.6, tags: ['leger', 'final'] }),
+    ab('baton_3', 'Boule d’orage', 'Projectile qui éclate à 3 m à la ronde : {0} % de la puissance.', 'attaque3', 0.78, 26, [tir('arcane', 0.9, { explode: cercle(3), speed: 22, radius: 0.55, delay: 0.24, vfx: 'boule' })], { school: 'arcane', gain: 6, move: 0.6, tags: ['leger', 'final'] }),
   ],
   heavy: ab('baton_lourde', 'Bourrade d’éther', 'Souffle court devant vous : {0} % de la puissance, 6 de Rupture, repousse de 6 m.', 'lourde', 0.9, 5, [coup(cone(5, 80), 0.4, [deg(0.8, 6, 'arcane'), repousse(6)], 'souffle')], { school: 'arcane', gain: 6, tags: ['lourd'] }),
   heavyCharged: ab('baton_charge', 'Lance-comète', 'Tir chargé qui éclate à 3 m à la ronde : {0} % de la puissance et 14 de Rupture.', 'charge', 0.75, 28, [tir('arcane', 2.0, { explode: cercle(3), speed: 30, radius: 0.7, delay: 0.18, vfx: 'boule' }, 14)], { school: 'arcane', gain: 10, tags: ['lourd', 'charge'] }),
@@ -129,8 +129,8 @@ const baguette: WeaponDef = {
 const arc: WeaponDef = {
   type: 'arc', name: 'Arc', ranged: true, twoHand: true, chargeTime: 0.85,
   light: [
-    ab('arc_1', 'Décoche', 'Flèche rapide : {0} % de la puissance.', 'arc_tire', 0.54, 34, [tir('physique', 0.56, { speed: 46, radius: 0.3, range: 34, homing: 1, delay: 0.2, vfx: 'fleche', arc: true })], { gain: 4, move: 0.65, tags: ['leger'] }),
-    ab('arc_2', 'Seconde corde', 'Flèche rapide : {0} % de la puissance.', 'arc_tire', 0.54, 34, [tir('physique', 0.56, { speed: 46, radius: 0.3, range: 34, homing: 1, delay: 0.2, vfx: 'fleche', arc: true })], { gain: 4, move: 0.65, tags: ['leger'] }),
+    ab('arc_1', 'Décoche', 'Flèche rapide qui traverse une cible : {0} % de la puissance.', 'arc_tire', 0.54, 34, [tir('physique', 0.56, { speed: 46, radius: 0.3, range: 34, homing: 1, pierce: 1, delay: 0.2, vfx: 'fleche', arc: true })], { gain: 4, move: 0.65, tags: ['leger'] }),
+    ab('arc_2', 'Seconde corde', 'Flèche rapide qui traverse une cible : {0} % de la puissance.', 'arc_tire', 0.54, 34, [tir('physique', 0.56, { speed: 46, radius: 0.3, range: 34, homing: 1, pierce: 1, delay: 0.2, vfx: 'fleche', arc: true })], { gain: 4, move: 0.65, tags: ['leger'] }),
     ab('arc_3', 'Flèche barbelée', 'Flèche lourde qui traverse deux cibles : {0} % de la puissance.', 'arc_tire', 0.76, 34, [tir('physique', 0.92, { speed: 50, radius: 0.35, range: 34, homing: 1, pierce: 2, delay: 0.3, vfx: 'fleche', arc: true })], { gain: 7, move: 0.55, tags: ['leger', 'final'] }),
   ],
   heavy: ab('arc_lourde', 'Coup de corne', 'Repousse au contact avec le bois de l’arc : {0} % de la puissance, 6 de Rupture, repousse de 8 m.', 'balayage', 0.75, 3, [coup(cone(3, 140), 0.3, [deg(0.62, 6), repousse(8)], 'taille')], { gain: 6, tags: ['lourd'] }),

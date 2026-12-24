@@ -3,10 +3,10 @@
 import { registry } from '../src/sim/api';
 import { Sim } from '../src/sim/sim';
 import type { Act } from '../src/sim/stats';
-import type { AbilityDef, ActionSlot, ClassDef, ClassId, Intent, MonsterDef, PlayerState, StatusDef, Vec3, WeaponDef, WeaponType } from '../src/sim/types';
+import type { AbilityDef, ActionSlot, ClassDef, ClassId, Intent, MonsterDef, PlayerState, StatusDef, Vec3, WeaponDef, WeaponType, ZoneId } from '../src/sim/types';
 import type { Collider, Npc, Poi, WorldData } from '../src/world/types';
 
-export interface OptMonde { hauteur?: (x: number, z: number) => number; eau?: (x: number, z: number) => number; obstacles?: Collider[]; pois?: Poi[]; npcs?: Npc[]; size?: number }
+export interface OptMonde { hauteur?: (x: number, z: number) => number; eau?: (x: number, z: number) => number; biome?: WorldData['biomeAt']; zone?: ZoneId; obstacles?: Collider[]; pois?: Poi[]; npcs?: Npc[]; size?: number }
 /** Monde plat de 512 m. Obstacles : cercles et boîtes sans rotation. */
 export function mondePlat(o: OptMonde = {}): WorldData {
   const h = o.hauteur ?? (() => 0), obs = o.obstacles ?? [], size = o.size ?? 512, n = 2;
@@ -14,7 +14,7 @@ export function mondePlat(o: OptMonde = {}): WorldData {
   const ray = (a: Vec3, d: Vec3, max: number) => { for (let t = 0; t < max; t += 0.1) { const x = a.x + d.x * t, y = a.y + d.y * t, z = a.z + d.z * t; if (y < h(x, z) - 0.01 || obs.some(c => dans(c, x, y, z))) return t; } return max; };
   return {
     id: 'monde', size, n, heights: new Float32Array(n * n), n2: 1, splatA: new Uint8Array(4), splatB: new Uint8Array(4),
-    heightAt: h, waterAt: o.eau ?? (() => -Infinity), normalAt: () => ({ x: 0, y: 1, z: 0 }), biomeAt: () => ({ prairie: 1 }), zoneAt: x => (x > 200 ? 'ambrelune' : 'valdore'), roadAt: () => 0,
+    heightAt: h, waterAt: o.eau ?? (() => -Infinity), normalAt: () => ({ x: 0, y: 1, z: 0 }), biomeAt: o.biome ?? (() => ({ prairie: 1 })), zoneAt: x => o.zone ?? (x > 200 ? 'ambrelune' : 'valdore'), roadAt: () => 0,
     pois: o.pois ?? [], settlements: o.npcs ? [{ poi: '', props: [], npcs: o.npcs, lights: [] }] : [], spawns: [], roads: [], scatter: () => [], collidersNear: () => obs,
     collide(p, r, height) {
       let hit = false;
@@ -23,7 +23,7 @@ export function mondePlat(o: OptMonde = {}): WorldData {
         if (c.k === 'c') { const dx = p.x - c.x, dz = p.z - c.z, d = Math.hypot(dx, dz) || 1e-6, m = c.r + r; if (d < m) { p.x = c.x + (dx / d) * m; p.z = c.z + (dz / d) * m; hit = true; } }
         else {
           const dx = p.x - c.x, dz = p.z - c.z, ox = c.hx + r - Math.abs(dx), oz = c.hz + r - Math.abs(dz);
-          if (ox > 0 && oz > 0) { hit = true; if (ox < oz) p.x += Math.sign(dx) * ox; else p.z += Math.sign(dz) * oz; }
+          if (ox > 0 && oz > 0) { hit = true; if (ox < oz) p.x += (Math.sign(dx) || 1) * ox; else p.z += (Math.sign(dz) || 1) * oz; }
         }
       }
       return hit;
@@ -69,7 +69,7 @@ export const CLASSE: ClassDef = {
 const statut = (id: string, o: Partial<StatusDef>): StatusDef => ({ id, name: id, desc: '', icon: '', kind: 'debuff', dur: 4, ...o });
 const STATUTS: StatusDef[] = [
   statut('b_feu', { maxStacks: 3, dot: { coef: 0.1, every: 1, school: 'feu' } }), statut('b_regen', { kind: 'buff', hot: { coef: 0.5, every: 1 } }), statut('b_lent', { slow: 50 }), statut('b_racine', { root: true }),
-  statut('b_silence', { silence: true }), statut('b_peur', { fear: true }), statut('b_rage', { kind: 'buff', maxStacks: 5, mods: [{ stat: 'degats', add: 10 }] }), statut('b_faible', { taken: 50 }), statut('b_roc', { kind: 'buff', unstoppable: true }),
+  statut('brulure', {}), statut('b_silence', { silence: true }), statut('b_peur', { fear: true }), statut('b_rage', { kind: 'buff', maxStacks: 5, mods: [{ stat: 'degats', add: 10 }] }), statut('b_faible', { taken: 50 }), statut('b_roc', { kind: 'buff', unstoppable: true }),
 ];
 const bete = (id: string, o: Partial<MonsterDef> = {}): MonsterDef => ({ id, name: id, family: 'banc', model: 'loup', scale: 1, radius: 0.5, height: 1.8, hp: 1, dmg: 1, speed: 5, ai: 'melee', aggro: 0, abilities: [], xp: 1, loot: '', codex: '', ...o });
 

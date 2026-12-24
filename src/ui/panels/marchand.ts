@@ -2,9 +2,9 @@
 import { CONSUMABLES } from '../../data/consumables';
 import { shopOf } from '../../sim/shop';
 import type { PlayerState } from '../../sim/types';
-import { icon } from '../icons';
+import { icon, itemKey } from '../icons';
 import { bouton, bulleObjet, cacheBulle, duree, h, infobulle, nombre, or, typeObjet, verdict } from '../widgets';
-import { auClavier, bulle, caseObjet, cible, confirme, glissable, nomObjet, type Ctx, type Ouverture, type Vue } from './commun';
+import { auClavier, bulle, caseObjet, cible, confirme, glissable, nomObjet, pile, rangeBulle, type Ctx, type Ouverture, type Vue } from './commun';
 import { creeSac } from './sac';
 
 type Lot = NonNullable<PlayerState['shop']>['stock'][number];
@@ -24,8 +24,8 @@ export function marchand(ctx: Ctx, _o: Ouverture): Vue {
     b.classList.add(genre); b.classList.toggle('cher', cher(l)); b.classList.toggle('vendu', !!l.sold); b.classList.toggle('choisi', i === choix);
     const c = l.item ? caseObjet(l.item, { fleche: verdict(st(), l.item) === 'mieux' ? 'mieux' : null }) : h('span.case', null, icon(d!.icon), l.consumable!.n > 1 && h('span.case-n', null, l.consumable!.n)); if (l.item) { (c as HTMLButtonElement).tabIndex = -1; c.style.pointerEvents = 'none'; }
     b.append(c); if (genre === 'objet') b.append(h('span.lot-texte', null, nomObjet(l.item!), h('span.doux', null, typeObjet(l.item!)))); b.append(l.sold ? h('span.doux', null, 'Vendu') : or(l.price));
-    infobulle(b, () => (l.item ? bulleObjet(l.item, st(), { prix: l.price }) : bulle(nom(l), h('p', null, d!.desc), h('p.bulle-bloc.doux', null, `Vous en portez ${st().consumables[d!.id] ?? 0} sur ${d!.stack}.`))));
-    if (l.item && !l.sold) glissable(b, () => ({ genre: 'porte', id: 'achat' + i, icone: l.item!.look.icon }));
+    infobulle(b, () => (l.item ? pile(bulleObjet(l.item, st(), { prix: l.price })) : bulle(nom(l), h('p', null, d!.desc), h('p.bulle-bloc.doux', null, `Vous en portez ${st().consumables[d!.id] ?? 0} sur ${d!.stack}.`)))); rangeBulle(b, '.etal', 'droite');
+    if (l.item && !l.sold) glissable(b, () => ({ genre: 'porte', id: 'achat' + i, icone: itemKey(l.item!) }));
     return b;
   };
   function dessine() {

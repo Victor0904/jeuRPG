@@ -107,3 +107,11 @@ describe('donjons', () => {
     expect(x.pouvoirs.reduce((s, p) => s + p.pct, 0)).toBeLessThanOrEqual(leg.pct + x.raretes.find((q) => q.r === 'relique')!.pct + 1e-6);
   });
 });
+
+describe('garde-robe', () => {
+  it('dit d’où vient chaque apparence, comme la fabrique de butin', () => {
+    expect(L.origineLook('plaques_a_torse', 'torse', { armor: 'plaques' })).toEqual({ rare: 1, epique: 0 });
+    expect(L.origineLook('plaques_c_torse', 'torse', { armor: 'plaques' })).toEqual({ rare: 21, epique: 11 });
+    expect(L.origineLook('epee_leg', 'arme', { weapon: 'epee' })).toBeNull();
+  });
+});

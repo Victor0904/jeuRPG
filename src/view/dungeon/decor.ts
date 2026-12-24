@@ -19,7 +19,7 @@ export const chargerKit = () => (kit ??= (async () => {
     for (const [nom, m] of Object.entries(meta)) {
       const g = new THREE.BufferGeometry(), q = new Uint16Array(b, m.p, m.n * 4), P = new Float32Array(m.n * 3); for (let i = 0; i < m.n; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] = m.min[k] + (q[i * 4 + k] / 65535) * m.ext[k];
       g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(b, m.nm, m.n * 4), 4, true)); g.setAttribute('uv', new THREE.Float16BufferAttribute(new Uint16Array(b, m.uv, m.n * 2), 2));
-      g.setAttribute('aC', new THREE.BufferAttribute(new Uint8Array(b, m.c, m.n * 4), 4, true)); g.setAttribute('aG', new THREE.BufferAttribute(new Uint8Array(b, m.g, m.n * 4), 4));
+      g.setAttribute('aC', new THREE.BufferAttribute(new Uint8Array(b, m.c, m.n * 4), 4, true)); g.setAttribute('aG', new THREE.BufferAttribute(new Uint8Array(b, m.g, m.n * 4), 4)); g.userData.aG = new THREE.BufferAttribute(new Uint8Array(b, m.g, m.n * 4), 4, true); // brut pour qui lit le kit, normalisé pour la carte
       g.setIndex(new THREE.BufferAttribute(m.i32 ? new Uint32Array(b, m.i, m.t) : new Uint16Array(b, m.i, m.t), 1)); g.computeBoundingBox(); geo.set(nom, g);
     }
   }));
@@ -35,7 +35,7 @@ export class Lot {
   bouge(i: number, m: THREE.Matrix4) { m.toArray(this.donnees, i * PAS); this.sale = true; }
   cache(i: number) { this.donnees.fill(0, i * PAS, i * PAS + 16); this.sale = true; }
   construire(mat: THREE.Material, parent: THREE.Object3D) {
-    this.donnees = Float32Array.from(this.brut); this.brut = []; const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(this.geo.attributes)) g.setAttribute(k, a); g.setIndex(this.geo.index); const B = this.geo.boundingBox!; g.boundingBox = B; g.boundingSphere = B.getBoundingSphere(new THREE.Sphere());
+    this.donnees = Float32Array.from(this.brut); this.brut = []; const g = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(this.geo.attributes)) g.setAttribute(k, this.geo.userData[k] ?? a); g.setIndex(this.geo.index); const B = this.geo.boundingBox!; g.boundingBox = B; g.boundingSphere = B.getBoundingSphere(new THREE.Sphere());
     const at = () => { const a = new THREE.InstancedBufferAttribute(new Float32Array(this.n * 4), 4); a.setUsage(THREE.DynamicDrawUsage); return a; };
     g.setAttribute('iL', (this.iL = at())); g.setAttribute('iD', (this.iD = at())); g.setAttribute('iT', (this.iT = at()));
     const m = (this.mesh = new THREE.InstancedMesh(g, mat, this.n)); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.matrixAutoUpdate = false; m.receiveShadow = true; m.castShadow = B.max.y - B.min.y > 0.55; m.count = 0; m.name = 'donjon ' + this.asset; parent.add(m);

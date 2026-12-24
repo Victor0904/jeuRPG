@@ -177,37 +177,29 @@ def basalte():
     return c, h * (1 - lisse(.02, .5, feu)), 60
 
 
-def bord_de(ident):
-    """1 sur les frontières entre blocs visibles, 0 ailleurs."""
-    return ((ident != np.roll(ident, 1, 0)) | (ident != np.roll(ident, 1, 1)) | (ident != np.roll(ident, -1, 0)) | (ident != np.roll(ident, -1, 1))).astype(np.float32)
-
-
 def roche():
-    # falaise taillée : de grandes dalles à facettes planes, des éclats plus petits, quelques bancs en surplomb ; arêtes franches, fissures par endroits
-    a, ia = taille(3, 5, 281, 1.25, 5, .9); a, ia = deforme(34, 5, 82, a, ia)
-    b, ib = taille(6, 12, 283, 1.2, 5, .9); b, ib = deforme(20, 9, 84, b, ib)
-    c1, ic = taille(15, 26, 285, 1.1, 5, .8); c1 = deforme(10, 20, 86, c1)
-    y = Y + (bruit(2, 181, 3) - .5) * 420 + (bruit(9, 182, 3) - .5) * 60; ph = (y / N * 5) % 1                      # bancs : la roche avance peu à peu puis rentre d'un coup
-    banc = ph * lisse(1, .955, ph) * lisse(.3, .62, bruit(3, 183, 3)); ligne = lisse(.94, .965, ph) * lisse(1, .985, ph) * lisse(.35, .6, bruit(3, 183, 3))
-    h = .52 * a + .3 * b + .11 * c1 + .15 * (1 - banc) + .02 * bruit(14, 91, 3)
-    lo, hi = np.percentile(h, (.3, 99.7)); h = np.clip((h - lo) / (hi - lo), 0, 1)
-    fend = np.clip(flou(bord_de(ia), 3.2) * 7, 0, 1) * lisse(.42, .62, bruit(4, 87, 2)); fin = np.clip(flou(bord_de(ib), 2.) * 5, 0, 1) * lisse(.5, .7, bruit(6, 88, 2)); fend = np.maximum(fend, ligne)
-    h = h * (1 - .3 * fend) * (1 - .12 * fin)
-    nx, ny = normale(flou(h, 2), 420); l = -nx * .5 - ny * .86
-    cible = melange(coul('#625a4e'), coul('#8d8373'), lisse(.05, .85, h))
+    # paroi éclatée : des solides à facettes planes emboîtés à trois échelles, ceux du milieu en biais ; ni strate continue ni joint, seulement des arêtes et des creux
+    biais = lambda *im: [cv2.remap(a.astype(np.float32), X, (Y + X) % N, cv2.INTER_NEAREST).astype(a.dtype) for a in im]      # cisaillement torique : les blocs descendent en biais
+    a, ia = taille(4, 5, 381, 1.7, 6, .5); a, ia = deforme(26, 6, 82, a, ia)
+    b, ib = taille(6, 9, 383, 1.6, 6, .6); b, ib = deforme(18, 10, 84, *biais(b, ib))
+    c1, ic = taille(17, 22, 385, 1.4, 6, .6); c1, ic = deforme(10, 20, 86, c1, ic)
+    e = lambda q: np.clip((q - np.percentile(q, .5)) / (np.percentile(q, 99.5) - np.percentile(q, .5)), 0, 1)
+    h = e(.5 * e(a) + .36 * e(b) + .12 * e(c1) * (.35 + .65 * bruit(4, 87, 2)) + .02 * bruit(14, 91, 3))
+    nx, ny = normale(flou(h, 2), 420); l = -nx * .45 - ny * .85
+    cible = melange(coul('#5f574c'), coul('#91866f'), lisse(.1, .9, h))
     cible = melange(cible, coul('#86705a'), bruit(3, 92, 4) * .45)
-    cible = cible * (.9 + .2 * par_cellule(ia, 93))[..., None] * (.92 + .16 * par_cellule(ib, 94))[..., None]
-    cible = melange(cible, coul('#383330'), np.clip(-l * 1.1, 0, 1) * .78)
-    cible = melange(cible, coul('#c9bb9f'), np.clip(l * 1.05, 0, 1) * .6)
+    cible = cible * (.88 + .24 * par_cellule(ia, 93))[..., None] * (.92 + .16 * par_cellule(ib, 94))[..., None]
+    cible = melange(cible, coul('#3a3531'), np.clip(-l * 1.15, 0, 1) * .8)
+    cible = melange(cible, coul('#c9bb9f'), np.clip(l * 1.1, 0, 1) * .62)
     t = Toile(cible, 0); t.h[:] = h
     ang = np.arctan2(nx, -ny) + (bruit(4, 95, 2) - .5) * .4                     # le pinceau suit les arêtes
     coups(t, cible, 5000, 110, 34, ang, 96, .022, 4, 0)
     coups(t, cible, 13000, 48, 14, ang, 97, .03, 3, 0)
     c = melange(melange(cible, t.c, .7), kuwahara(t.c, 8), .6)
-    creux = np.clip((flou(h, 24) - h) * 4.5, 0, 1); c = melange(c, coul('#2b2624'), creux * .6)
-    c = melange(c, coul('#26211f'), fend * .72); c = melange(c, coul('#38322e'), fin * .5)
-    arete = np.clip((flou(h, 1.5) - flou(h, 8)) * 16, 0, 1) * lisse(-.1, .3, l)          # filet de lumière sur l'arête haute des dalles
-    c = melange(c, coul('#e2d6ba'), arete * .7)
+    creux = np.clip((flou(h, 22) - h) * 5, 0, 1); c = melange(c, coul('#2b2624'), creux * .62)
+    fin = np.clip((flou(h, 5) - flou(h, 1.5)) * 22, 0, 1); c = melange(c, coul('#26211f'), fin * .6)       # trait sombre au fond des angles rentrants
+    arete = np.clip((flou(h, 1.5) - flou(h, 8)) * 18, 0, 1) * lisse(-.25, .25, l)                         # filet de lumière sur les arêtes tournées vers le ciel
+    c = melange(c, coul('#e2d6ba'), arete * .62)
     return np.clip(c, 0, 1), h, 110
 
 

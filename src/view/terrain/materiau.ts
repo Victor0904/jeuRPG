@@ -17,7 +17,7 @@ const float T_ECH[9] = float[9](.24, .235, .19, .16, .13, .125, .115, .22, .25);
 const float T_RUG[9] = float[9](.96, .92, .62, .95, .7, .78, .88, .96, .8);
 const float T_BOSSE[9] = float[9](.5, .8, .95, .6, .7, 1.15, 1.25, .9, 1.1);
 const float T_DUR[9] = float[9](6., 6.5, 6.5, 2.4, 4., 6.5, 6.5, 6., 9.);                 // netteté du mélange par la hauteur
-const vec3 T_MOY[9] = vec3[9](vec3(.17, .264, .039), vec3(.198, .078, .014), vec3(.061, .048, .019), vec3(.615, .35, .117), vec3(.783, .836, .873), vec3(.095, .051, .033), vec3(.203, .166, .12), vec3(.245, .15, .065), vec3(.253, .21, .147));   // couleurs moyennes, affichées par tools/sols/sols.py
+const vec3 T_MOY[9] = vec3[9](vec3(.17, .264, .039), vec3(.198, .078, .014), vec3(.061, .048, .019), vec3(.615, .35, .117), vec3(.783, .836, .873), vec3(.095, .051, .033), vec3(.214, .174, .122), vec3(.245, .15, .065), vec3(.224, .186, .124));   // couleurs moyennes, affichées par tools/sols/sols.py
 
 vec2 t_ronds(vec2 p, float t) { vec2 s = vec2(0.);
   for (int k = 0; k < 2; k++) { vec2 q = p * (k == 0 ? 2.9 : 4.3) + float(k) * 7.7, i = floor(q), f = q - i; vec4 h = textureLod(t_bruit, (i + .5) / 256., 0.); float a = fract(t * (1.1 + .5 * h.a) + h.a * 7.); vec2 d = f - vec2(.3) - .4 * vec2(h.a, fract(h.a * 91.7)); float l = length(d); s += d / max(l, .01) * sin((l - a * .42) * 46.) * smoothstep(.1, 0., abs(l - a * .42)) * (1. - a); }
@@ -28,8 +28,8 @@ const CORPS = /* glsl */`
 #ifdef T_REFLET
   if (t_p.y < t_plan - .15) discard;
 #endif
-vec2 t_uv = clamp(t_p.xz / (2. * t_forme.x) + .5, 0., 1.);
-vec4 t_n4 = texture2D(t_normales, t_uv); vec3 t_g = vec3(t_n4.x, sqrt(max(.02, 1. - dot(t_n4.xy, t_n4.xy))), t_n4.y);
+vec2 t_uv = t_repli(t_p.xz) / (2. * t_forme.x) + .5;
+vec4 t_n4 = t_normale(t_normales, t_p.xz); vec3 t_g = vec3(t_n4.x, sqrt(max(.02, 1. - dot(t_n4.xy, t_n4.xy))), t_n4.y);
 vec3 t_dx = dFdx(t_p), t_dy = dFdy(t_p), t_nor = t_g, t_em = vec3(0.); float t_dist = length(t_p - cameraPosition), t_rug = 1., t_ao = 1., t_flaque = 0.;
 {
   vec2 pr = mat2(.8, .6, -.6, .8) * t_p.xz; float m1 = texture2D(t_bruit, pr / 233.).r, m3 = texture2D(t_bruit, t_p.xz / 1130. + .61).r, m2 = texture2D(t_bruit, pr.yx / 61. + vec2(m1, m3) * 1.3).r, bosse = t_n4.a;
@@ -54,7 +54,8 @@ vec3 t_dx = dFdx(t_p), t_dy = dFdy(t_p), t_nor = t_g, t_em = vec3(0.); float t_d
   float loin = smoothstep(500., 60., t_dist); vec3 C = vec3(0.), dn = vec3(0.); float S = 0., H = 0., R = 0.;
   vec3 tRoc = (vec3(1.) * (A3.x + .15) + vec3(1.1, .95, .78) * A3.y + vec3(.72, .76, .6) * A3.z + vec3(1.75, .92, .52) * A3.w + vec3(.8, .92, 1.12) * B3.x + vec3(.4, .34, .34) * B3.y) / (bio + .15);
   #if defined(T_REFLET)
-    for (int i = 0; i < 9; i++) { C += w[i] * T_MOY[i] * (i == 6 ? tRoc * (.7 + .6 * texture2D(t_bruit, vec2(t_p.x + t_p.z, t_p.y * 2.2) / 60.).r) : vec3(1.)); S += w[i]; }
+    vec3 rocher = tRoc * (.7 + .6 * texture2D(t_bruit, vec2(t_p.x + t_p.z, t_p.y * 2.2) / 60.).r);
+    for (int i = 0; i < 9; i++) { C += w[i] * T_MOY[i] * (i == 6 ? rocher : vec3(1.)); S += w[i]; }
     H = .5 * S; R = .95 * S;
   #else
     // deux échelles : le motif grossit avec la distance, une falaise reste lisible à 2 km ; deux tirages décalés par plages cassent la répétition
@@ -142,7 +143,7 @@ export function materiauSol(r: Relief, s: SharedUniforms, sol: SolUniforms, refl
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, r.uniforms, sol, { t_mouille: s.uWet, t_neige: s.uSnow, t_temps: s.uTime, t_nuit: s.uNight });
     sh.vertexShader = enRelief(sh.vertexShader, SOMMET, 'uniform sampler2D t_normales;')
-      .replace('vec3 objectNormal = vec3(0., 1., 0.);', 'vec2 t_nv = textureLod(t_normales, clamp(t_xz / (2. * t_forme.x) + .5, 0., 1.), 0.).xy; vec3 objectNormal = vec3(t_nv.x, sqrt(max(.02, 1. - dot(t_nv, t_nv))), t_nv.y);');
+      .replace('vec3 objectNormal = vec3(0., 1., 0.);', 'vec2 t_nv = t_normale(t_normales, t_xz).xy; vec3 objectNormal = vec3(t_nv.x, sqrt(max(.02, 1. - dot(t_nv, t_nv))), t_nv.y);');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <clipping_planes_pars_fragment>', PARS)
       .replace('#include <map_fragment>', CORPS)

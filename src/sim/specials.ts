@@ -60,6 +60,8 @@ const eclate = (sim: SimApi, a: Actor, pos: Vec3, r: number, school: School, vfx
   sim.telegraph(a, { shape: cercle(r), pos: { ...pos }, delay, kind: 'allie', school, effects, vfx, onFire });
 const nappe = (sim: SimApi, a: Actor, pos: Vec3, r: number, dur: number, tick: number, school: School, vfx: string, effects: Effect[]) =>
   sim.telegraph(a, { shape: cercle(r), pos: { ...pos }, delay: 0, dur, tick, kind: 'allie', school, effects, vfx });
+/** trait de lumière d'un corps à l'autre */
+const eclair = (sim: SimApi, de: Actor, vers: Actor, vfx: string, school: School = 'physique') => sim.emit({ t: 'eclair', from: { ...de.pos, y: de.pos.y + 1.2 }, to: { ...vers.pos, y: vers.pos.y + 1.2 }, school, vfx });
 const ennemis = (sim: SimApi, a: Actor, pos: Vec3, r: number) => sim.near(pos, r).filter(t => !t.dead && sim.hostile(a, t));
 /** a est-il dans le dos de t ? */
 const dansLeDos = (a: Actor, t: Actor) => Math.abs(wrap(yawTo(t.pos, a.pos) - t.yaw)) > 1.75;
@@ -182,10 +184,10 @@ S.verdict = (sim, a, ab, aim, pct) => {
   const midi = val(a, 'pre_midi'); if (midi && pts >= 5) pose(sim, a, a, 'midi', 2);
   const aube = val(a, 'pre_aube'), litanie = val(a, 'pre_litanie'), eclipse = val(a, 'pre_eclipse');
   const maudit = !!sim.status(t0, 'psaume');
-  eclate(sim, a, t0.pos, 2.8, eclipse && maudit ? 'ombre' : 'sacre', 'colonne', [], 0.3, vus => {
+  eclate(sim, a, t0.pos, 3.6, eclipse && maudit ? 'ombre' : 'sacre', 'colonne', [], 0.3, vus => {
     for (const t of vus) {
       const psaume = !!sim.status(t, 'psaume');
-      sim.apply(a, t, fx, { ability: ab!, mul: pts });
+      sim.apply(a, t, fx, { ability: ab!, mul: pts * Math.min(1.6, 0.8 + 0.2 * vus.length) });
       if (litanie && psaume) bonus(sim, a, t, litanie * pts, 'ombre');
       if (eclipse && maudit) { bonus(sim, a, t, (fx[0] as { coef: number }).coef * pts * eclipse, 'ombre'); sim.addStatus(a, t, 'psaume'); }
     }
@@ -246,8 +248,9 @@ type Touche = (sim: SimApi, a: Actor, t: Actor, e: Degats) => void;
 const TOUCHE: Record<string, Touche> = {
   gue_ronde: (sim, a, t) => { const n = cumuls(sim, t, 'saignement'); if (n) bonus(sim, a, t, 0.1 * n, 'physique'); },
   vol_surin: (sim, a, t) => { if (dansLeDos(a, t)) { bonus(sim, a, t, 0.4, 'physique'); res2(a, 1); } },
-  vol_ronde: (sim, a) => { const m = mem(a); if (cadence(sim, a, 'ronde', 0.3)) m.rondeN = 0; if (m.rondeN < 3) { m.rondeN++; res2(a, 1); } },
-  dem_trait: (sim, a, t) => { if (sim.status(t, 'lepre')) res2(a, 1); },
+  vol_ronde: (sim, a) => { const m = mem(a); if (cadence(sim, a, 'ronde', 0.3)) m.rondeN = 0; if (m.rondeN < 3) { if (m.rondeN++) res(a, 9); res2(a, 1); } },
+  syl_trait: (sim, a, t) => { for (const o of ennemis(sim, a, t.pos, 3.5)) if (o !== t) { eclair(sim, t, o, 'fleche'); bonus(sim, a, o, 0.9, 'physique'); } },
+  dem_trait: (sim, a, t) => { if (sim.status(t, 'lepre') && cadence(sim, a, 'ame', 0.2)) res2(a, 1); },
   chr_entaille: (sim, a, t) => {
     const trois = val(a, 'chr_troisfois') > 0, large = trois && cadence(sim, a, 'plaie', 0.1), coef = 0.75 + val(a, 'chr_retard');
     for (const d of trois ? [1.2, 2.2] : [1.2]) sim.after(d, () => {
@@ -399,7 +402,7 @@ P.mag_bouffee = ensemble(
   immediat('mag_brandon', 'bouffee'));
 P.mag_retour = surTouche(id => id.startsWith('mag_'), (sim, a, t, v, e) => { if (e.crit && e.school === 'feu' && cadence(sim, a, 'retour', 1)) eclate(sim, a, t.pos, 2.5, 'feu', 'explosion', [deg(v, 'feu')]); });
 P.mag_cendre = surBlessure((sim, a, s, v) => { if (sim.status(s, 'brulure') && cadence(sim, a, 'cendre', 2)) couvre(sim, a, v, 6); });
-P.mag_brasier = surTouche(est('mag_brandon'), (sim, a, t, v) => { if (cumuls(sim, t, 'brulure') >= 3) { sim.removeStatus(t, 'brulure'); eclate(sim, a, t.pos, 3.5, 'feu', 'explosion', [deg(v, 'feu', 2), st('brulure')]); } });
+P.mag_brasier = surTouche(est('mag_brandon'), (sim, a, t, v) => { if (cumuls(sim, t, 'brulure') >= 3 && cadence(sim, a, 'brasier', 0.15)) { sim.removeStatus(t, 'brulure'); eclate(sim, a, t.pos, 3.5, 'feu', 'explosion', [deg(v, 'feu', 2), st('brulure')]); } });
 P.mag_verglas = (sim, a, e, v) => { if (e.t === 'statut' && e.on && (e.status === 'transi' || e.status === 'gel')) { const t = sim.actors.get(e.id); if (t && t !== a) pose(sim, a, t, 'verglas', v); } };
 P.mag_cuirasse = (sim, a, e, v) => {
   const m = mem(a);
@@ -427,12 +430,12 @@ P.dem_grandmal = surTouche(est('dem_trait'), (sim, a, t, v) => {
   if (!sim.status(t, 'lepre')) return;
   bonus(sim, a, t, v, 'ombre');
   const sain = ennemis(sim, a, t.pos, 8).filter(x => !sim.status(x, 'lepre')).sort((x, y) => flat(t.pos, x.pos) - flat(t.pos, y.pos))[0];
-  if (sain) { sim.emit({ t: 'eclair', from: { ...t.pos, y: t.pos.y + 1 }, to: { ...sain.pos, y: sain.pos.y + 1 }, school: 'ombre', vfx: 'ame' }); sim.addStatus(a, sain, 'lepre'); }
+  if (sain) { eclair(sim, t, sain, 'ame', 'ombre'); sim.addStatus(a, sain, 'lepre'); }
 });
 P.dem_festin = surServiteur((sim, a, _f, _t, v) => { res(a, v); soigne(sim, a, v); });
 P.dem_fouet = surLance(['dem_comete', 'dem_masque'], (sim, a, v) => { const l = serviteurs(sim, a); if (!l.length) return; for (const f of l) pose(sim, a, f, 'fouet', v); pose(sim, a, a, 'fouet_maitre', v); });
 P.dem_chair = surBlessure((sim, a, _s, v, e) => { const f = serviteurs(sim, a)[0]; if (!f || a.hp <= 0) return; const n = (e.amount - (e.absorbed ?? 0)) * v; a.hp = Math.min(a.maxHp, a.hp + n); hurt(sim as Sim, a as Act, f as Act, n, 'ombre', { pure: true }); });
-P.dem_seigneur = surTouche(est('dem_trait', 'dem_comete'), (sim, a, t, v, e) => { for (const f of serviteurs(sim, a)) sim.after(0.25, () => { if (f.dead || t.dead) return; sim.emit({ t: 'eclair', from: { ...f.pos, y: f.pos.y + 0.8 }, to: { ...t.pos, y: t.pos.y + 1 }, school: 'feu', vfx: 'ame' }); rejoue(sim, a, t, e.amount * v, 'feu'); }); });
+P.dem_seigneur = surTouche(est('dem_trait', 'dem_comete'), (sim, a, t, v, e) => { for (const f of serviteurs(sim, a)) sim.after(0.25, () => { if (f.dead || t.dead) return; eclair(sim, f, t, 'ame', 'feu'); rejoue(sim, a, t, e.amount * v, 'feu'); }); });
 P.dem_sillage = surTouche(est('dem_comete'), (sim, a, t, v) => { if (cadence(sim, a, 'sillage', 0.5)) nappe(sim, a, t.pos, 3, 4, 1, 'feu', 'lave', [deg(v, 'feu')]); });
 P.dem_fracture = surTouche(est('dem_comete'), (sim, a, t, v) => pose(sim, a, t, 'fracture', v));
 
@@ -455,7 +458,7 @@ P.pre_profond = surTouche(est('pre_cloitre'), (sim, a, t, v) => sim.addStatus(a,
 // ── Sylvarque
 P.syl_ricochet = surTouche(est('syl_trait'), (sim, a, t, v) => {
   const o = ennemis(sim, a, t.pos, 9).filter(x => x !== t).sort((x, y) => flat(t.pos, x.pos) - flat(t.pos, y.pos))[0];
-  sim.after(0.22, () => { if (o) { sim.emit({ t: 'eclair', from: { ...t.pos, y: t.pos.y + 1.2 }, to: { ...o.pos, y: o.pos.y + 1.2 }, school: 'physique', vfx: 'fleche' }); bonus(sim, a, o, v, 'physique'); } else bonus(sim, a, t, v / 2, 'physique'); });
+  sim.after(0.22, () => { if (o) { eclair(sim, t, o, 'fleche'); bonus(sim, a, o, v, 'physique'); } else bonus(sim, a, t, v / 2, 'physique'); });
 });
 P.syl_plume = ensemble(
   surTouche(est('syl_trait'), (sim, a, _t, _v, e) => { if (e.crit && cadence(sim, a, 'plume', 7)) { sim.addStatus(a, a, 'plume'); recharge(sim, a, 'syl_racine', Infinity); } }),
@@ -489,10 +492,10 @@ P.for_ecriture = surTouche(est('for_rune'), (sim, a) => ecrit(sim, a));
 P.for_marge = surTouche(est('for_enclume', 'for_lingot'), (sim, a, t, v) => { if (cadence(sim, t, 'marge', 3)) bonus(sim, a, t, v, 'arcane'); });
 P.for_attise = surTouche(est('for_frappe'), (sim, a, t, v) => { if (cumuls(sim, t, 'brulure') >= 3 && cadence(sim, a, 'attise', 0.3)) res(a, v); });
 P.for_oeuvre = surTouche(final, (sim, a, t, v) => { if (cadence(sim, a, 'oeuvre', 0.5)) eclate(sim, a, t.pos, 3, 'feu', 'rune', [deg(v, 'feu', 2)], 0.5, () => ecrit(sim, a)); });
-P.for_rivets = surBlessure((sim, a, s, v) => { if (sim.status(a, 'plaque_fonte')) bonus(sim, a, s, v, 'feu'); });
+P.for_rivets = surBlessure((sim, a, s, v) => { if (sim.status(a, 'plaque_fonte')) bonus(sim, a, s, v, 'physique'); });
 P.for_rebond = surTouche(final, (sim, a, _t, v) => { if (cadence(sim, a, 'rebond', 0.4)) { recharge(sim, a, 'for_enclume', v); recharge(sim, a, 'for_fonte', v); } });
 P.for_coquille = (sim, a, e, v) => { if (e.t === 'lance' && e.id === a.id && e.ability.startsWith('for_')) { const c = sim.resolve(a, e.ability).cost ?? 0; if (c) couvre(sim, a, v * c, 5); } };
-P.for_pilon = surTouche(id => LOURDS.has(id), (sim, a, t, v) => { if (a.res >= 15 && cadence(sim, a, 'pilon', 0.3)) { res(a, -15); eclate(sim, a, t.pos, 3.5, 'feu', 'onde', [deg(v, 'feu', 5)]); } });
+P.for_pilon = surTouche(id => LOURDS.has(id), (sim, a, t, v) => { if (a.res >= 15 && cadence(sim, a, 'pilon', 0.3)) { res(a, -15); eclate(sim, a, t.pos, 3.5, 'physique', 'onde', [deg(v, 'physique', 5)]); } });
 
 // ── Chronolame
 P.chr_cadran = surTouche(final, (sim, a, t, v) => { if (cadence(sim, a, 'cadran', 0.4)) sim.after(0.5, () => { bonus(sim, a, t, v, 'temps'); retour(sim, a); }); });

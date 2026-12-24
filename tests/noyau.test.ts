@@ -12,6 +12,7 @@ describe('déplacement', () => {
     expect(b.j.vel.z).toBeLessThan(0); expect(b.j.pos.z).toBeLessThan(z);
   });
   it('sprinte à 9,5 m/s, sans coût hors combat', () => { const b = banc().va(1, 0); b.it.sprint = true; b.avance(2); expect(vit(b)).toBeCloseTo(9.5, 1); expect(b.j.stamina).toBe(100); expect(b.j.loco).toBe('sprint'); });
+  it('ne marque aucun arrêt à la fin d’un dash', () => { const b = banc().va(0, 1).avance(0.3); b.appuie('dash'); for (let i = 0; i < 20; i++) { const z = b.j.pos.z; b.pas(); expect((b.j.pos.z - z) / PAS).toBeGreaterThan(6.5); } });
   it('longe les obstacles au lieu de les traverser, même en dash', () => {
     const b = banc({ monde: { obstacles: [{ k: 'b', x: 0, z: 5, y: 0, hx: 10, hz: 0.2, yaw: 0, h: 4 }] } }).va(0, 1); b.appuie('dash').avance(1);
     expect(b.j.pos.z).toBeLessThan(4.5);
@@ -38,10 +39,21 @@ describe('attaques', () => {
     const b = banc(); b.monstre(); b.tient('leger').avance(1.6);
     const ids = b.evts('degats').map(e => e.ability); expect(ids.slice(0, 4)).toEqual(['epee_1', 'epee_2', 'epee_3', 'epee_1']);
   });
-  it('garde un appui 0,2 s en mémoire', () => {
-    const b = banc(); b.monstre(); b.appuie('leger').avance(0.25).appuie('leger').avance(0.5); expect(b.evts('degats').length).toBe(2);
-    const c = banc(); c.monstre(); c.appuie('leger').pas(2).appuie('leger').avance(0.8); expect(c.evts('degats').length).toBe(1);
+  it('garde un appui trop précoce jusqu’à la fin du geste, 0,5 s au plus', () => {
+    const b = banc(); b.monstre(); b.appuie('leger').pas(2).appuie('leger').avance(0.8); expect(b.evts('degats').length).toBe(2);
+    const c = banc(); c.monstre(); c.appuie('lourd').pas(2).appuie('leger').avance(1.5); expect(c.evts('lance').map(e => e.ability)).toEqual(['epee_lourde']);
   });
+  it('n’oublie aucune touche d’une rafale : deux sorts à la suite, un sort pendant une roulade', () => {
+    const b = banc(); b.monstre(); b.appuie('s4').pas(4).appuie('art').pas(4).appuie('leger').avance(1.5); expect(b.evts('lance').map(e => e.ability)).toEqual(['b_soin', 'epee_art', 'epee_1']);
+    const c = banc(); c.appuie('roulade').pas(6).appuie('s4').avance(0.6); expect(c.evts('lance').map(e => e.ability)).toEqual(['b_soin']);
+  });
+  it('un sort remplace un coup léger en attente, une esquive vide la file, marteler n’empile rien', () => {
+    const b = banc(); b.monstre(); b.appuie('leger').pas(3).appuie('leger').pas(3).appuie('s4').avance(1); expect(b.evts('lance').map(e => e.ability)).toEqual(['epee_1', 'b_soin']);
+    const c = banc(); c.monstre(); c.appuie('leger').pas(3).appuie('s4').pas(3).appuie('roulade').avance(1.2); expect(c.evts('lance').length).toBe(1); expect(c.evts('roulade').length).toBe(1);
+    const d = banc(); d.monstre(); for (let i = 0; i < 8; i++) d.appuie('leger').pas(2); d.avance(1.5); expect(d.evts('lance').length).toBe(2);
+  });
+  it('un sort lancé pendant une charge la remplace', () => { const b = banc(); b.monstre(); b.tient('lourd').pas(10).appuie('s4').pas(2); expect(b.evts('lance').map(e => e.ability)).toEqual(['b_soin']); });
+  it('une esquive tapée juste avant la fin d’un étourdissement part à son terme', () => { const b = banc(); b.sim.addStatus(b.j, b.j, 'etourdi', { dur: 0.3 }); expect(b.j.stun).toBe(true); b.pas(8).appuie('roulade').avance(0.3); expect(b.evts('roulade').length).toBe(1); });
   it('un appui bref donne la lourde, un maintien la lourde chargée', () => {
     const b = banc(); b.monstre(); b.appuie('lourd').avance(1); expect(b.evts('degats')[0].ability).toBe('epee_lourde'); expect(b.evts('degats')[0].heavy).toBe(true);
     const c = banc(); c.monstre(); c.tient('lourd').avance(0.8).tient('lourd', false).avance(0.6); expect(c.evts('degats')[0].ability).toBe('epee_charge');
@@ -177,6 +189,19 @@ describe('créatures, familiers, mort', () => {
     b.sim.kill(b.j); b.pas(3); expect(b.evts('joueur_mort').length).toBe(1); expect(b.sim.cmd({ t: 'reapparaitre' }).ok).toBe(true); b.pas(); expect(b.j.dead).toBe(false); expect(b.j.pos.x).toBeCloseTo(50, 0); expect(b.j.hp).toBe(b.j.maxHp); expect(b.sim.isInvulnerable(b.j)).toBe(true);
   });
   it('le verrouillage suit la cible et passe à la suivante', () => { const b = banc(); const m = b.monstre('bete', 6), n = b.monstre('bete', 7, { x: 3 }); b.appuie('verrou'); expect(b.sim.lockId).toBe(m.id); b.appuie('cibleG'); expect(b.sim.lockId).toBe(n.id); b.va(1, 0).avance(0.3); expect(Math.abs(b.j.yaw - Math.atan2(n.pos.x - b.j.pos.x, n.pos.z - b.j.pos.z))).toBeLessThan(0.2); b.j.combatUntil = 99; b.sim.kill(n, b.j); b.pas(2); expect(b.sim.lockId).toBe(m.id); });
+  it('« cible suivante » fait le tour complet, y compris dans le dos', () => {
+    const b = banc(), ids = [[0, 6], [5, 0], [0, -6], [-5, 0]].map(([x, z]) => b.monstre('mannequin', z, { x }).id); b.appuie('verrou'); expect(b.sim.lockId).toBe(ids[0]);
+    const g: number[] = []; for (let i = 0; i < 4; i++) { b.appuie('cibleG').pas(2); g.push(b.sim.lockId); } expect(g).toEqual([ids[1], ids[2], ids[3], ids[0]]);
+    const d: number[] = []; for (let i = 0; i < 4; i++) { b.appuie('cibleD').pas(2); d.push(b.sim.lockId); } expect(d).toEqual([ids[3], ids[2], ids[1], ids[0]]);
+  });
+  it('un coup qui compte fait reculer, une égratignure non', () => {
+    const recul = (part: number) => { const b = banc(), m = b.monstre('mannequin', 2); b.sim.apply(m, b.j, [{ t: 'degats', coef: 0, pctMax: part, school: 'physique', noCrit: true }]); b.avance(0.8); return -b.j.pos.z; };
+    expect(recul(4)).toBeLessThan(0.05); const n = recul(12), f = recul(40); expect(n).toBeGreaterThan(0.2); expect(f).toBeGreaterThan(n); expect(f).toBeLessThan(1.3);
+  });
+  it('un gros coup protège 0,35 s du suivant, pas d’un petit ni d’un coup imparable', () => {
+    const suite = (part: number, attente: number, o = {}) => { const b = banc(), m = b.monstre('mannequin', 2), coup = () => b.sim.apply(m, b.j, [{ t: 'degats', coef: 0, pctMax: part, school: 'physique', noCrit: true }], o); coup(); b.pas(attente); coup(); b.pas(); return b.evts('degats').length; };
+    expect(suite(20, 10)).toBe(1); expect(suite(20, 24)).toBe(2); expect(suite(5, 10)).toBe(2); expect(suite(20, 10, { dodgeable: false })).toBe(2);
+  });
   it('la potion soigne, se consomme et a sa recharge', () => { const b = banc({ etat: { consumables: { potion_vie: 2 } } }); b.j.hp = 20; b.appuie('potion').appuie('potion'); expect(b.sim.state.consumables.potion_vie).toBe(1); expect(b.j.hp).toBeGreaterThan(b.j.maxHp * 0.35); });
 });
 
@@ -195,7 +220,36 @@ describe('montures', () => {
   });
   it('le dragon se pose sans blesser', () => { const b = monte('dragon').va(0, 1); b.it.up = true; b.avance(3); b.it.up = false; b.it.down = true; b.avance(12); expect(b.j.loco).toBe('dragon_sol'); expect(b.j.hp).toBe(b.j.maxHp); expect(b.evts('atterrit').length).toBeGreaterThan(0); });
   it('sauter du dragon freine la chute', () => { const b = monte('dragon').va(0, 1); b.it.up = true; b.avance(4); b.it.up = false; b.appuie('monture').va(0, 0).avance(8); expect(b.sim.ctl.mount).toBeNull(); expect(b.j.onGround).toBe(true); expect(b.j.hp).toBe(b.j.maxHp); });
+  it('refuse le cheval tant que le dragon vole', () => {
+    const b = monte('dragon').va(0, 1); b.it.up = true; b.avance(2); const r = b.sim.cmd({ t: 'monture', mount: 'cheval' }); expect(r.ok).toBe(false); expect(r.why).toContain('dragon'); expect(b.sim.ctl.mount).toBe('dragon'); expect(b.j.pos.y).toBeGreaterThan(5);
+    b.it.up = false; b.it.down = true; b.avance(12); expect(b.sim.cmd({ t: 'monture', mount: 'cheval' }).ok).toBe(true);
+  });
   it('refuse de monter en combat ou sans monture', () => { const b = banc(); expect(b.sim.cmd({ t: 'monture', mount: 'dragon' }).ok).toBe(false); });
+});
+
+describe('poursuite', () => {
+  // enclos en U ouvert au sud : le monstre est au fond, le héros derrière le mur du fond
+  const mur = (x: number, z: number, hx: number, hz: number) => ({ k: 'b' as const, x, z, y: 0, hx, hz, yaw: 0, h: 3 });
+  const enclos = [mur(0, 8, 9, 0.4), mur(-9, 0, 0.4, 8), mur(9, 0, 0.4, 8)];
+  it('un monstre sort d’une cour fermée pour rejoindre le héros', () => {
+    const b = banc({ monde: { obstacles: enclos }, etat: { pos: { x: 0, y: 0, z: 14 } } }), m = b.sim.spawn('mannequin', { x: 0, y: 0, z: 5 }); let t = 0;
+    for (; t < 60 * 14 && b.sim.dist(m, b.j) > 1; t++) { const y = b.sim.steer(m, b.j.pos); b.sim.move(m, Math.sin(y) * 5, Math.cos(y) * 5, PAS); b.pas(); }
+    expect(b.sim.dist(m, b.j)).toBeLessThanOrEqual(1); expect(t / 60).toBeLessThan(11);
+  });
+  it('rien n’est calculé tant que personne n’est arrêté', () => { const b = banc(); const m = b.sim.spawn('mannequin', { x: 0, y: 0, z: 9 }); for (let i = 0; i < 60; i++) { b.sim.steer(m, b.j.pos); b.pas(); } expect(b.sim.champ.vuAt).toBeLessThan(0); });
+});
+
+describe('lave', () => {
+  const coulee = { hauteur: (x: number) => (x > 8 && x < 20 ? -1 : 0), eau: (x: number) => (x > 6 && x < 22 ? -0.2 : -Infinity), biome: () => ({ volcan: 1 }), zone: 'obsidienne' as const };
+  it('prévient, brûle, puis rejette au sec', () => {
+    const b = banc({ monde: coulee }).va(1, 0); b.avance(1); expect(b.evts('annonce').some(e => e.tone === 'danger')).toBe(true); expect(b.evts('degats').length).toBe(0);
+    while (!b.evts('degats').length) b.pas(); expect(b.j.hp).toBeLessThan(b.j.maxHp * 0.92); expect(b.j.hp).toBeGreaterThan(b.j.maxHp * 0.8); b.va(0, 0).avance(0.5); expect(b.j.pos.x).toBeLessThan(8); expect(b.sim.status(b.j, 'brulure')).toBeTruthy();
+  });
+  it('un saut la franchit sans dommage, le dragon s’y pose, l’eau ne brûle pas', () => {
+    const mince = { ...coulee, hauteur: (x: number) => (x > 8 && x < 11 ? -1 : 0) }, b = banc({ monde: mince, etat: { pos: { x: 3, y: 0, z: 0 } } }).va(1, 0); while (b.j.pos.x < 7.5) b.pas(); b.appuie('saut').avance(0.8); expect(b.j.pos.x).toBeGreaterThan(11); expect(b.evts('degats').length).toBe(0);
+    const d = banc({ monde: coulee, etat: { mounts: { cheval: null, dragon: 'dragon_bronze', looks: [] } } }); d.sim.cmd({ t: 'monture', mount: 'dragon' }); d.va(1, 0).avance(2.2); expect(d.j.pos.x).toBeGreaterThan(9); expect(d.evts('degats').length).toBe(0);
+    const e = banc({ monde: { ...coulee, biome: () => ({ marais: 1 }) } }).va(1, 0).avance(2); expect(e.evts('degats').length).toBe(0);
+  });
 });
 
 describe('lieux', () => {

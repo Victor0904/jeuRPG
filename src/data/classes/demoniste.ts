@@ -1,6 +1,6 @@
 // Démoniste : on pose la Lèpre, on récolte des éclats d'âme avec les Traits, on les dépense en Comètes ou en serviteurs.
 import type { ClassDef } from '../../sim/types';
-import { ab, ajout, branche, cap, capPct, cercle, cone, coup, deg, passif, proj, rend, soi, soin, special, st, stat, surSoi, zone } from './outils';
+import { ab, ajout, bouclier, branche, cap, capPct, cercle, cone, coup, deg, passif, proj, rend, soi, soin, special, st, stat, surSoi, zone } from './outils';
 
 export const demoniste: ClassDef = {
   id: 'demoniste', name: 'Démoniste', color: '#8a5bb0', armor: 'tissu', ecole: 'ombre',
@@ -10,19 +10,19 @@ export const demoniste: ClassDef = {
   defaultBar: ['dem_lepre', 'dem_trait', 'dem_pacte', 'dem_soif'],
   abilities: [
     ab('dem_lepre', 'Lèpre d’ombre', 'Souffle sur la cible une moisissure noire : {0} % de la puissance, puis 17 % par seconde pendant 12 s.', 'lance_sort', 0.45, 26,
-      [proj(26, 0.4, 26, [deg(0.4, 'ombre'), st('lepre')], { homing: 6, delay: 0.14, vfx: 'ame' })], { school: 'ombre', cost: 10, target: 'ennemi' }),
-    ab('dem_trait', 'Trait de fiel', 'Crache un trait d’ombre épaisse : {0} % de la puissance. Sur une cible atteinte de Lèpre, arrache 1 éclat d’âme.', 'lance_sort', 0.25, 28,
-      [proj(28, 0.45, 28, [deg(1.5, 'ombre')], { homing: 3, vfx: 'trait' })], { school: 'ombre', cost: 10, cast: 0.8, target: 'ennemi' }),
+      [proj(26, 0.4, 26, [deg(0.4, 'ombre'), st('lepre')], { homing: 6, delay: 0.14, vfx: 'ame' })], { school: 'ombre', cost: 7, target: 'ennemi' }),
+    ab('dem_trait', 'Trait de fiel', 'Crache un trait d’ombre épaisse qui éclabousse à 2,4 m à la ronde : {0} % de la puissance. S’il touche une victime de la Lèpre, il arrache 1 éclat d’âme.', 'lance_sort', 0.25, 28,
+      [proj(28, 0.45, 28, [deg(1.6, 'ombre')], { homing: 3, explode: cercle(2.4), vfx: 'trait' })], { school: 'ombre', cost: 6, cast: 0.8, target: 'ennemi' }),
     ab('dem_pacte', 'Pacte mineur', 'Signe pour 45 s avec un diablotin : il crache du feu toutes les 1,5 s (24 % de votre puissance) et s’interpose volontiers. Un seul à la fois.', 'invoque', 0.6, 0,
-      [special('familier', 45, undefined, 'portail')], { school: 'feu', level: 4, cost: 15, cost2: 1, cd: 6, target: 'aucune' }),
+      [special('familier', 45, undefined, 'portail')], { school: 'feu', level: 2, cost: 15, cost2: 1, cd: 6, target: 'aucune' }),
+    ab('dem_comete', 'Comète d’âmes', 'Tasse trois âmes en une boule hurlante et la jette : {0} % de la puissance à 3 m à la ronde et 7 de Rupture.', 'incante', 0.35, 28,
+      [proj(20, 0.8, 30, [deg(3.6, 'feu', 7)], { homing: 2, explode: cercle(3), spread: 26, vfx: 'comete' })], { school: 'feu', level: 4, cost: 12, cost2: 3, cast: 0.9, target: 'ennemi' }),
     ab('dem_soif', 'Soif des tombes', 'Boit la vie de la cible pendant 2,1 s : {0} % de la puissance toutes les 0,3 s, et vous rend à chaque gorgée {1} % de la puissance en vie.', 'canalise', 0.2, 18,
       [zone('cible', cercle(0.8), [deg(0.42, 'sang')], { vfx: 'siphon' }), soi([soin(0.1)])], { school: 'sang', level: 6, cost: 20, cd: 9, channel: { dur: 2.1, tick: 0.3 }, move: 0.5, target: 'ennemi' }),
-    ab('dem_masque', 'Masque d’effroi', 'Montre un visage que l’on n’oublie pas : {0} % de la puissance, 6 de Rupture et Terrifié 2,5 s dans un cône de 8 m.', 'cri', 0.55, 8,
-      [coup(cone(8, 80), 0.2, [deg(0.9, 'ombre', 6), st('peur')], 'cri')], { school: 'ombre', level: 13, cost: 15, cd: 18 }),
+    ab('dem_masque', 'Masque d’effroi', 'Montre un visage que l’on n’oublie pas : {0} % de la puissance, 6 de Rupture et Terrifié 2,5 s dans un cône de 8 m. Le masque encaisse pour vous : bouclier de 160 % de la puissance pendant 6 s.', 'cri', 0.55, 8,
+      [coup(cone(8, 80), 0.2, [deg(0.9, 'ombre', 6), st('peur')], 'cri'), soi([bouclier(1.6, 6)], 'bouclier')], { school: 'ombre', level: 8, cost: 15, cd: 18 }),
     ab('dem_contagion', 'Contagion', 'Fait éclater la Lèpre de la cible : {0} % de la puissance à 6 m autour d’elle, et tous les ennemis touchés l’attrapent à neuf.', 'lance_sort', 0.5, 26,
-      [zone('cible', cercle(6), [deg(1.3, 'ombre'), st('lepre')], { delay: 0.2, vfx: 'nova' })], { school: 'ombre', level: 10, cost: 18, cd: 9, target: 'ennemi' }),
-    ab('dem_comete', 'Comète d’âmes', 'Tasse trois âmes en une boule hurlante et la jette : {0} % de la puissance à 3 m à la ronde et 7 de Rupture.', 'incante', 0.35, 28,
-      [proj(20, 0.8, 30, [deg(3.6, 'feu', 7)], { homing: 2, explode: cercle(3), spread: 26, vfx: 'comete' })], { school: 'feu', level: 8, cost: 12, cost2: 3, cast: 0.9, target: 'ennemi' }),
+      [zone('cible', cercle(6), [deg(1.3, 'ombre'), st('lepre')], { delay: 0.2, vfx: 'nova' })], { school: 'ombre', level: 13, cost: 18, cd: 9, target: 'ennemi' }),
     ab('dem_cercle', 'Cercle des suppliciés', 'Trace un cercle à vos pieds pour 8 s : {0} % de la puissance par seconde aux ennemis à 5 m. Tant que vous restez dedans, dégâts +12 %.', 'frappe_sol', 0.5, 5,
       [zone('soi', cercle(5), [deg(0.25, 'ombre')], { dur: 8, tick: 1, allies: [st('cercle_noir')], vfx: 'glyphe' })], { school: 'ombre', level: 16, cost: 18, cd: 18, target: 'aucune' }),
     ab('dem_dime', 'Dîme de sang', 'S’ouvre la paume : perd 12 % de votre vie actuelle, gagne 3 éclats d’âme et 25 Mana, et vos dégâts augmentent de 10 % pendant 6 s.', 'boit', 0.4, 0,

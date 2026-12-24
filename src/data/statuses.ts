@@ -84,7 +84,7 @@ const list: StatusDef[] = [
   b('voeu', 'Vœu d’albâtre', 8, 'Dégâts +8 %.', { school: 'sacre', mods: [plus('degats', 8)] }),
   d('psaume', 'Psaume de cendre', 10, 'Le texte à l’envers brûle chaque seconde.', { school: 'ombre', dot: { coef: 0.26, every: 1, school: 'ombre' }, vfx: 'ombre' }),
   b('psaume_soin', 'Écho du Psaume', 10, 'Récupère un peu de vie chaque seconde.', { school: 'ombre', hot: { coef: 0.05, every: 1 } }),
-  b('miroir', 'Miroir des fautes', 8, 'Dégâts +10 %. Chaque coup reçu est renvoyé.', { school: 'sacre', mods: [plus('degats', 10)], vfx: 'miroir' }),
+  b('miroir', 'Miroir des fautes', 8, 'Dégâts +10 %, dégâts subis −20 %. Chaque coup reçu est renvoyé.', { school: 'sacre', taken: -20, mods: [plus('degats', 10)], vfx: 'miroir' }),
   b('zenith', 'Zénith', 10, 'Dégâts +25 %, dégâts subis −25 %, 1 Ferveur par seconde.', { school: 'sacre', taken: -25, mods: [plus('degats', 25)], vfx: 'zenith' }),
   b('foi', 'Le poids de la foi', 3600, 'Sous bouclier : dégâts +4 % par rang du talent.', { school: 'sacre', maxStacks: 3, mods: [plus('degats', 4)] }),
   b('midi', 'Plein midi', 8, 'Une Semonce par cumul : instantanée et gratuite.', { school: 'sacre', maxStacks: 2, vfx: 'zenith' }),

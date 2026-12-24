@@ -6,33 +6,34 @@ import { GARNITURES, type ThemeVue } from './themes';
 export const MUR = 0, SOL = 1, SOL2 = 2, ROCHE = 3, TAILLE = 4, BOIS = 5, METAL = 6, ACCENT = 7;
 const NB = 12, v4 = () => Array.from({ length: NB }, () => new THREE.Vector4());
 
-/** Attributs communs : aC (occlusion, usure, part teintable, lueur), aG (teinte ×100, surface). Décor : lumière par instance (iL, iD, iT). Murs et sols : aB, aL, aD. */
+/** Aucune variable « flat » ni attribut entier : ANGLE ajouterait un nuanceur de géométrie à chaque triangle et le compilerait au premier dessin.
+ *  Attributs communs : aC (occlusion, usure, part teintable, lueur), aG (teinte ×100, surface ; octets normalisés). Décor : lumière par instance (iL, iD, iT). Murs et sols : aB, aL, aD. */
 const VERT_PARS = /* glsl */`
-attribute vec4 aC, aG; varying vec4 vC; varying vec3 vT; flat varying vec2 vS; varying vec2 vUvm; varying vec4 vL, vD; varying vec2 vH; varying vec3 vMonde;
+attribute vec4 aC, aG; varying vec4 vC; varying vec3 vT; varying vec2 vS; varying vec2 vUvm; varying vec4 vL, vD; varying vec2 vH; varying vec3 vMonde;
 #ifdef KIT
-  attribute vec4 iL, iD, iT; flat varying vec4 vI;
+  attribute vec4 iL, iD, iT; varying vec4 vI;
 #else
   attribute vec4 aB, aL, aD;
 #endif`;
 const VERT = /* glsl */`
-vC = aC; vT = aG.rgb * .01; vUvm = uv;
+vC = aC; vT = aG.rgb * 2.55; vUvm = uv; float dSurf = aG.a * 255.;
 #ifdef KIT
-  vS = vec2(aG.a, aG.a); vL = iL; vI = iT; vT *= mix(vec3(1.), iT.rgb, aC.z);
+  vS = vec2(dSurf); vL = iL; vI = iT; vT *= mix(vec3(1.), iT.rgb, aC.z);
   vD = iD;
-  if (aG.a < 7.5) vUvm *= vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz)); // la matière garde son échelle quand l'objet est étiré
+  if (dSurf < 7.5) vUvm *= vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz)); // la matière garde son échelle quand l'objet est étiré
   #ifdef USE_INSTANCING
     vec4 dM_ = modelMatrix * instanceMatrix * vec4(transformed, 1.); vH = vec2(dM_.y - iL.a, 0.);
   #else
     vec4 dM_ = modelMatrix * vec4(transformed, 1.); vH = vec2(1., 0.);
   #endif
 #else
-  vS = vec2(aG.a, aB.x * 255.); vL = vec4(aL.rgb * aL.rgb * 8., 1.); vD = aD; vH = vec2(aB.z * 12., aB.y); vec4 dM_ = modelMatrix * vec4(transformed, 1.);
+  vS = vec2(dSurf, aB.x * 255.); vL = vec4(aL.rgb * aL.rgb * 8., 1.); vD = aD; vH = vec2(aB.z * 12., aB.y); vec4 dM_ = modelMatrix * vec4(transformed, 1.);
 #endif
 vMonde = dM_.xyz;`;
 const FRAG_PARS = /* glsl */`
-varying vec4 vC; varying vec3 vT; flat varying vec2 vS; varying vec2 vUvm; varying vec4 vL, vD; varying vec2 vH; varying vec3 vMonde;
+varying vec4 vC; varying vec3 vT; varying vec2 vS; varying vec2 vUvm; varying vec4 vL, vD; varying vec2 vH; varying vec3 vMonde;
 #ifdef KIT
-  flat varying vec4 vI; uniform vec3 dJoueur;
+  varying vec4 vI; uniform vec3 dJoueur;
 #endif
 #ifdef KIT
   const float dLisse = .4;

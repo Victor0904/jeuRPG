@@ -1,7 +1,7 @@
 // Contrôleur du héros : déplacement, tampon d'entrées, combos, garde, roulade, dash, saut, nage, visée et verrouillage.
 import type { Aim } from './api';
 import { busy, cancelAct, cannot, cooldown, haste, hurt, PARRY, proc, spend, stunned, use } from './combat';
-import { approach, clamp, DEG, flat, turn, vec, wrap, yawTo } from './math';
+import { approach, clamp, DEG, flat, TAU, turn, vec, wrap, yawTo } from './math';
 import { toggleMount } from './mounts';
 import { findAbility, type Act } from './stats';
 import type { AbilityDef, ActionSlot, Intent, Vec3 } from './types';
@@ -9,6 +9,9 @@ import type { Sim } from './sim';
 
 export const RUN = 7, SPRINT = 9.5, GRAVITY = 22;
 const JUMP = 8, ROLL_TIME = 0.55, ROLL_IFRAMES = 0.32, ROLL_COST = 25, DASH_DIST = 7, DASH_SPEED = 38, BUFFER = 0.2, COYOTE = 0.1;
+/** durée de vie d'un appui trop précoce : un coup ou un sort attend la fin du geste en cours ; une esquive ou un saut, moins, pour ne pas partir par surprise */
+const ATTEND = 0.5, ATTEND_FUITE = 0.3;
+const FUITES: ReadonlySet<ActionSlot> = new Set<ActionSlot>(['roulade', 'dash', 'saut']);
 const STEEP = Math.tan(48 * DEG);
 const pseudo = (id: string, name: string, desc: string, o: Partial<AbilityDef> = {}): AbilityDef =>
   ({ id, name, desc, icon: 'ui/' + id, school: 'physique', level: 1, cd: 0, lock: 0, range: 0, target: 'aucune', anim: 'roulade', actions: [], ...o });
@@ -16,13 +19,14 @@ export const ROLL = pseudo('roulade', 'Roulade', 'Esquive : 0,32 s d’invulnér
 export const DASH = pseudo('dash', 'Dash', 'File sur 7 m. Deux charges.', { cd: 5, charges: 2, anim: 'dash' });
 
 export class Ctl {
-  buf: ActionSlot | null = null; bufUntil = 0;
+  buf: ActionSlot | null = null; suite: ActionSlot | null = null; bufUntil = 0;   // appui en attente, puis le suivant
   combo = 0; comboUntil = 0;
   chargeAt = 0;                         // > 0 : attaque lourde en cours de charge depuis cet instant
   rollUntil = 0; rollX = 0; rollZ = 0;
   coyote = 0; airDash = false; softFall = false; slideX = 0; slideZ = 0; sliding = false; swimming = false;
   lungeUntil = 0; lungeX = 0; lungeZ = 0;
   regenAt = 0; refusAt = 0; refusWhy = '';
+  graceUntil = 0;                       // après un gros coup, le suivant ne porte pas
   // monture : allure et inertie (mounts.ts)
   mount: 'cheval' | 'dragon' | null = null; speed = 0; drift = 0; mountAt = 0; airborne = false;
 }
@@ -30,7 +34,7 @@ export class Ctl {
 export function refuse(s: Sim, why: string) {
   const c = s.ctl;
   if (why === c.refusWhy && s.time < c.refusAt) return;
-  c.refusWhy = why; c.refusAt = s.time + 0.4;
+  c.refusWhy = why; c.refusAt = s.time + 0.6;
   s.emit({ t: 'refus', why });
 }
 
@@ -92,8 +96,9 @@ function cycle(s: Sim, side: 1 | -1) {
   let best = 0, bd = Infinity;
   for (const t of s.query(a.pos.x, a.pos.z, 35)) {
     if (t.id === cur?.id || !s.hostile(a, t) || t.stealth) continue;
-    const d = wrap(yawTo(a.pos, t.pos) - from) * side;
-    if (d > 0 && d < bd && s.sees(a, t)) { bd = d; best = t.id; }
+    let d = wrap(yawTo(a.pos, t.pos) - from) * side;
+    if (d <= 0) d += TAU;                                                // tour complet : la suivante peut être dans le dos
+    if (d < bd && s.sees(a, t)) { bd = d; best = t.id; }
   }
   s.free();
   if (best) s.lockId = best;
@@ -125,13 +130,20 @@ export function slotAbility(s: Sim, slot: ActionSlot): AbilityDef | null {
 }
 export const locked = (s: Sim, ab: AbilityDef) => ab.level > s.state.level && !s.player.mods!.unlocked.has(ab.id);
 
+/** File de deux appuis. Une esquive passe devant et vide la file ; un sort remplace un coup léger en attente ; marteler la même touche ne l'empile pas. */
+function retient(s: Sim, k: ActionSlot) {
+  const c = s.ctl;
+  if (c.buf && c.buf !== k && c.buf !== 'leger' && !FUITES.has(k)) { c.suite = k; return; }
+  if (c.buf !== k) { c.buf = k; c.suite = null; }
+  c.bufUntil = s.time + (FUITES.has(k) ? ATTEND_FUITE : ATTEND);
+}
 /** Tente l'action. Faux = pas encore possible, on la garde en mémoire. */
 function attempt(s: Sim, slot: ActionSlot): boolean {
   const a = s.player, c = s.ctl;
   if (slot === 'roulade') return roll(s);
   if (slot === 'dash') return dash(s);
   if (slot === 'saut') return jump(s);
-  if (s.time < c.rollUntil - 0.1 || a.elan || c.chargeAt) return false;
+  if (s.time < c.rollUntil - 0.1 || a.elan || (c.chargeAt && (slot === 'leger' || slot === 'lourd'))) return false;   // un sort prend la place d'une charge
   if (c.swimming) { refuse(s, 'Impossible en nageant'); return true; }
   if (slot === 'lourd') return heavy(s);
   const ab = slotAbility(s, slot);
@@ -143,6 +155,7 @@ function attempt(s: Sim, slot: ActionSlot): boolean {
 export function perform(s: Sim, ab: AbilityDef, light: boolean): boolean {
   const a = s.player, c = s.ctl, aim = playerAim(s, ab), why = cannot(s, a, ab, aim);
   if (why === 'Occupé') return false;
+  if (why === 'Étourdi') { refuse(s, why); return false; }              // retenu : part dès la fin de l'étourdissement s'il est bref
   if (why === 'Pas encore prêt' && cooldown(s, a, ab).ready - s.time < BUFFER) return false;
   if (why) { refuse(s, why); return true; }
   if (light) {
@@ -150,7 +163,7 @@ export function perform(s: Sim, ab: AbilityDef, light: boolean): boolean {
     c.combo = (i + 1) % n;
     a.parryUntil = s.time + PARRY;
   }
-  a.blocking = false;
+  a.blocking = false; c.chargeAt = 0;
   use(s, a, ab, aim);
   if (light) c.comboUntil = a.busyUntil + 0.6;
   // pas d'accroche : comble jusqu'à 2,5 m pour que le coup porte
@@ -188,7 +201,7 @@ export function dropAction(s: Sim) { const c = s.ctl; cancelAct(s, s.player); c.
 function dodgeDir(s: Sim): number { return moving(s.intent) ? moveYaw(s.intent) : s.player.yaw; }
 function roll(s: Sim): boolean {
   const a = s.player, c = s.ctl;
-  if (stunned(s, a)) { refuse(s, 'Étourdi'); return true; }
+  if (stunned(s, a)) { refuse(s, 'Étourdi'); return false; }
   if (a.root) { refuse(s, 'Enraciné'); return true; }
   if (c.swimming) { refuse(s, 'Impossible en nageant'); return true; }
   if (s.time < c.rollUntil - 0.08 || a.elan || (!a.onGround && s.time > c.coyote)) return false;
@@ -205,7 +218,7 @@ function roll(s: Sim): boolean {
 }
 function dash(s: Sim): boolean {
   const a = s.player, c = s.ctl;
-  if (stunned(s, a)) { refuse(s, 'Étourdi'); return true; }
+  if (stunned(s, a)) { refuse(s, 'Étourdi'); return false; }
   if (a.root) { refuse(s, 'Enraciné'); return true; }
   if (c.swimming) { refuse(s, 'Impossible en nageant'); return true; }
   if (a.elan) return false;
@@ -236,7 +249,7 @@ export function staminaUsed(s: Sim) { s.ctl.regenAt = s.time + 0.6; }
 export function stepPlayer(s: Sim, dt: number) {
   const a = s.player, c = s.ctl, it = s.intent;
   stepTargets(s);
-  if (a.dead) { c.buf = null; fall(s, a, dt); return; }
+  if (a.dead) { c.buf = c.suite = null; fall(s, a, dt); return; }
   if (it.pressed.size) for (const p of it.pressed) {
     if (p === 'verrou') lock(s);
     else if (p === 'cibleG') cycle(s, 1);
@@ -244,14 +257,14 @@ export function stepPlayer(s: Sim, dt: number) {
     else if (p === 'interagir') s.interact();
     else if (p === 'potion') s.potion();
     else if (p === 'monture') toggleMount(s);
-    else { c.buf = p; c.bufUntil = s.time + BUFFER; }
+    else retient(s, p);
   }
   if (c.mount) return;                                                   // la suite appartient à mounts.ts
   const stun = stunned(s, a);
   if (stun && (c.chargeAt || a.blocking)) { c.chargeAt = 0; a.blocking = false; }
   if (!stun) stepHeavy(s);
   if (!c.buf && it.held.has('leger') && !busy(s, a)) { c.buf = 'leger'; c.bufUntil = s.time; }   // clic maintenu : le combo continue
-  if (c.buf && (attempt(s, c.buf) || s.time >= c.bufUntil)) c.buf = null;
+  if (c.buf && (attempt(s, c.buf) || s.time >= c.bufUntil)) { c.buf = c.suite; c.suite = null; c.bufUntil = s.time + ATTEND; }
 
   const max = a.stats.endurance;
   const sprint = it.sprint && moving(it) && !busy(s, a) && !a.blocking && !c.chargeAt && !stun && (a.combatUntil < s.time || a.stamina > 0);

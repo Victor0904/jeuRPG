@@ -45,6 +45,18 @@ export const nomObjet = (it: Item) => h('b.nom-objet', { 'data-r': it.rarity }, 
 /** valeurs en évidence, espaces insécables devant la ponctuation double */
 export const riche = (l: { texte: string; v?: boolean }[]) => l.map((x) => { const t = x.texte.replace(/ (?=[:;!?%»])/g, '\u00a0').replace(/« /g, '«\u00a0'); return x.v ? h('b.valeur', null, t) : t; });
 export const bulle = (titre: string, ...corps: (Node | string | null | false | undefined)[]) => h('div.bulle-carte.f-bulle', null, h('h3', null, titre), ...corps);
+/** Cartes d'objets l'une sous l'autre (l'objet, puis celui qu'on porte) : la bulle tient dans une colonne. */
+export const pile = (f: Node) => h('div.bulle-pile', null, f);
+/** Range la bulle de `el` au bord de `zone`, jamais dessus ; les cartes passent côte à côte si l'écran est trop bas. À appeler après infobulle(). */
+export function rangeBulle(el: HTMLElement, zone: string, cote: 'gauche' | 'droite' = 'gauche') {
+  const range = () => {
+    const b = document.querySelector<HTMLElement>('.bulle.visible'), p = b?.firstElementChild, z = el.closest(zone); if (!b || !z || !p?.classList.contains('bulle-pile')) return;
+    p.classList.toggle('large', b.offsetHeight > innerHeight - 8);
+    const r = z.getBoundingClientRect(), x = cote === 'gauche' ? Math.max(4, r.left - 6 - b.offsetWidth) : Math.min(innerWidth - b.offsetWidth - 4, r.right + 6);
+    b.style.transform = `translate(${Math.round(x)}px,${Math.round(Math.max(4, Math.min(innerHeight - b.offsetHeight - 4, el.getBoundingClientRect().top - 4)))}px)`;
+  };
+  el.addEventListener('mouseenter', range); el.addEventListener('focus', range);
+}
 /** Carte d'une capacité : coût, recharge, texte chiffré avec les talents. */
 export function bulleSort(def: AbilityDef, sim: SimApi, note?: string): HTMLElement {
   const c = CLASSES[sim.state.cls];

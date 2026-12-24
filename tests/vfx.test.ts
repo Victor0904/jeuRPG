@@ -60,8 +60,8 @@ describe('classes', () => {
 describe('statuts', () => {
   it('chaque statut visible a sa fiche ; elle s’en va avec lui', async () => {
     const { v, sim, loup, passe, vivants } = await monte(); expect(Object.values(registry.data.statuses).filter((s) => s.vfx && !(s.vfx in STATUTS)).map((s) => s.id)).toEqual([]);
-    let pic = 0; for (const s of Object.values(registry.data.statuses)) if (s.vfx) { sim.addStatus(sim.player, loup, s.id, { dur: 0.5 }); passe(0.2); const n = vivants(); pic = Math.max(pic, n.sols + n.formes); }
-    expect(pic).toBeGreaterThan(5); expect(v.x!.mat.mesh.visible).toBe(true);
+    let pic = 0, matiere = false; for (const s of Object.values(registry.data.statuses)) if (s.vfx) { sim.addStatus(sim.player, loup, s.id, { dur: 0.5 }); passe(0.2); const n = vivants(); pic = Math.max(pic, n.sols + n.formes); matiere ||= v.x!.mat.mesh.visible; }          // les derniers statuts de la liste ne sont que lumière : on regarde tout du long
+    expect(pic).toBeGreaterThan(5); expect(matiere).toBe(true);
     passe(6); expect(vivants()).toEqual({ sols: 0, formes: 0, rubans: 0, annonces: 0, solides: 0 }); expect(lampes.size).toBe(0);
   });
   it('une station de boss montre sa matière tant qu’elle attend, puis la range', async () => {

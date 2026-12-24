@@ -17,6 +17,8 @@ const IDLE: Intent = { mx: 0, mz: 0, aimYaw: 0, aimPitch: 0, sprint: false, up: 
 /** au-delà, un monstre au repos est figé */
 const SLEEP = 120;
 const HASH = 1023, CELL = 8;
+/** part de la vie qu'un coup doit emporter pour ouvrir la grâce, et durée de celle-ci (s) */
+export const GROS_COUP = 0.15, GRACE = 0.35;
 
 export class Sim implements SimApi {
   time = 0; dt = 1 / 60; tick = 0;
@@ -80,12 +82,13 @@ export class Sim implements SimApi {
     }
     this.dirty = true;
     this.crowd();
+    this.champ.avance(this);
     C.stepProjs(this, h);
     C.stepZones(this);
     L.stepPlace(this, h);
     for (const m of registry.systems) m.step?.(this, h);
     this.dispatch();
-    if (this.swept) { let k = 0; for (const a of list) if (!a.gone) list[k++] = a; list.length = k; this.swept = false; }
+    if (this.swept) { let k = 0; for (const a of list) if (!a.gone) list[k++] = a; list.length = k; this.swept = false; this.dirty = true; }   // les cases de la grille pointent dans la liste
     intent.pressed.clear(); intent.released.clear();
   }
 
@@ -131,7 +134,11 @@ export class Sim implements SimApi {
       this.free();
     }
     const blocked = Math.hypot(a.pos.x - x, a.pos.z - z) < d * 0.3;
-    if (a.elan === e && (e.left <= 1e-6 || blocked)) { a.elan = null; if (a === this.player) { const v = P.RUN * a.speedMul; a.vel.x = e.x * v; a.vel.z = e.z * v; } }
+    if (a.elan !== e || (e.left > 1e-6 && !blocked)) return;
+    a.elan = null;
+    if (a !== this.player) return;
+    const v = P.RUN * a.speedMul; a.vel.x = e.x * v; a.vel.z = e.z * v;
+    if (!blocked) { const reste = v * Math.max(0, h - d / e.speed); this.slide(a, e.x * reste, e.z * reste); }   // le reste du pas se court : pas d'image à l'arrêt en fin de dash
   }
 
   private regen(a: Act, h: number) {
@@ -365,8 +372,9 @@ export class Sim implements SimApi {
       for (s.k = 1; s.k <= 2; s.k++) { o.x = a.pos.x + e.x * r * 0.5 * s.k; o.z = a.pos.z + e.z * r * 0.5 * s.k; o.y = a.pos.y; const ox = o.x, oz = o.z; sp.collide(o, w, a.height); if (Math.hypot(o.x - ox, o.z - oz) > w * 0.6) return false; }
       return Math.abs(sp.heightAt(o.x, o.z) - a.pos.y) < r * 1.2 + 0.6;
     };
-    if (d < 1.5 || clear(direct, Math.min(d, 3.5))) { a.steerYaw = Infinity; return direct; }
-    if (this.dungeon && flat(p, this.player.pos) < 3) { const y = this.flow(a); if (y !== null) return (a.steerYaw = y); }
+    if (d < 1.5 || (clear(direct, Math.min(d, 3.5)) && (!a.detour || this.champ.droit(this, a, p.x, p.z)))) { a.detour = false; a.steerYaw = Infinity; return direct; }
+    // le héros est derrière quelque chose : le champ de poursuite, jusqu'à ce que la voie soit libre de bout en bout (sinon on retombe dans le même creux)
+    if (flat(p, this.player.pos) < 3) { const y = this.flow(a); if (y !== null) { a.detour = true; return (a.steerYaw = y); } }
     for (const off of [0.45, 0.9, 1.35, 1.9, 2.5]) for (const side of [a.steerSide, -a.steerSide]) {
       const y = wrap(direct + off * side);
       if (clear(y, 2.6)) { a.steerSide = side; return (a.steerYaw = y); }
@@ -375,35 +383,25 @@ export class Sim implements SimApi {
   }
   private side = { k: 0 }; private probe = { x: 0, y: 0, z: 0 };
 
-  // ── champ de poursuite d'un donjon : distances au joueur, cellule par cellule (recalculé au plus toutes les 0,4 s)
-  private field: Int16Array | null = null; private fifo = new Int32Array(0); private fieldAt = -1; private fieldFor: DungeonData | null = null;
+  /** Cap vers le joueur en suivant le champ : la case la plus avancée du chemin qu'on peut rejoindre tout droit. */
   private flow(a: Act): number | null {
-    const d = this.dungeon!, { w, h, ox, oz, cell, grid } = d;
-    const at = (x: number, z: number) => { const i = Math.floor((x - ox) / cell), j = Math.floor((z - oz) / cell); return i < 0 || j < 0 || i >= w || j >= h ? -1 : j * w + i; };
-    if (this.fieldFor !== d) { this.fieldFor = d; this.field = new Int16Array(w * h); this.fifo = new Int32Array(w * h); this.fieldAt = -1; }
-    const F = this.field!, Q = this.fifo;
-    if (this.fieldAt < 0 || this.time - this.fieldAt > 0.4) {
-      this.fieldAt = this.time; F.fill(-1);
-      const s = at(this.player.pos.x, this.player.pos.z);
-      if (s < 0) return null;
-      let n = 1; Q[0] = s; F[s] = 0;
-      for (let k = 0; k < n && F[Q[k]] < 90; k++) {
-        const c = Q[k], i = c % w, v = F[c] + 1;
-        for (let o = 0; o < 4; o++) { const q = o === 0 ? (i ? c - 1 : -1) : o === 1 ? (i < w - 1 ? c + 1 : -1) : o === 2 ? c - w : c + w; if (q < 0 || q >= F.length || F[q] >= 0 || (grid[q] !== 1 && grid[q] !== 2)) continue; F[q] = v; Q[n++] = q; }
-      }
+    const F = this.champ; let i = Math.floor(a.pos.x), j = Math.floor(a.pos.z), v = F.lit(i, j), x = NaN, z = NaN, x0 = 0, z0 = 0;
+    F.vuAt = this.time;
+    for (let n = 0; n < 14 && v !== 0; n++) {
+      let bi = i, bj = j, best = v < 0 ? 1e9 : v;
+      for (let o = 0; o < 8; o++) { const u = VOIS[o][0], w = VOIS[o][1], q = F.lit(i + u, j + w); if (q >= 0 && q < best && F.pas(this, i, j, u, w)) { best = q; bi = i + u; bj = j + w; } }
+      if (bi === i && bj === j) break;
+      i = bi; j = bj; v = best;
+      const c = F.place(i, j);
+      if (n && !F.droit(this, a, c.x, c.z)) break;
+      x = c.x; z = c.z; if (!n) { x0 = x; z0 = z; }
     }
-    // vise la meilleure cellule à deux pas, visible en ligne droite
-    const i0 = Math.floor((a.pos.x - ox) / cell), j0 = Math.floor((a.pos.z - oz) / cell); let best = 1e9, bx = 0, bz = 0;
-    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
-      const q = at(ox + (i0 + i + 0.5) * cell, oz + (j0 + j + 0.5) * cell), v = q < 0 ? -1 : F[q];
-      if (v < 0 || v >= best) continue;
-      const x = ox + (i0 + i + 0.5) * cell, z = oz + (j0 + j + 0.5) * cell, o = this.probe;
-      o.x = x; o.z = z; o.y = a.pos.y; this.space.collide(o, a.radius, a.height);
-      if (Math.hypot(o.x - x, o.z - z) > 0.6 * cell) continue;
-      best = v; bx = x; bz = z;
-    }
-    return best < 1e9 ? Math.atan2(bx - a.pos.x, bz - a.pos.z) : null;
+    if (Number.isNaN(x)) return null;
+    const y = Math.atan2(x - a.pos.x, z - a.pos.z), o = this.probe;       // épaule contre un angle de mur : on vise d'abord la case voisine, qui s'en écarte
+    for (const r of [0.6, 1.2]) { const ox = (o.x = a.pos.x + Math.sin(y) * r), oz = (o.z = a.pos.z + Math.cos(y) * r); o.y = a.pos.y; this.space.collide(o, a.radius, a.height); if (Math.hypot(o.x - ox, o.z - oz) > 0.15) return Math.atan2(x0 - a.pos.x, z0 - a.pos.z); }
+    return y;
   }
+  readonly champ = new Champ();
 
   playAnim(a: Actor, tag: Actor['anim']['tag'], dur: number) { a.anim.tag = tag; a.anim.seq++; a.anim.at = this.time; a.anim.dur = dur; }
 
@@ -435,11 +433,16 @@ export class Sim implements SimApi {
     }
   }
 
-  /** Le héros vient d'être blessé. */
-  playerHurt(src: Act, n: number, before: number) {
-    const a = this.player;
-    if (n > a.maxHp * 0.1 && this.ctl.mount) M.dismount(this);
-    if (n > a.maxHp * 0.12 && !C.busy(this, a) && !a.unstoppable && this.time >= this.ctl.rollUntil) this.playAnim(a, 'touche', 0.3);
+  /** Le héros vient d'être blessé : un coup qui compte le fait reculer (0,3 à 1 m), un gros coup le met un court instant à l'abri du suivant. */
+  playerHurt(src: Act, n: number, before: number, dot = false) {
+    const a = this.player, c = this.ctl, part = n / a.maxHp;
+    if (part > 0.1 && c.mount) M.dismount(this);
+    if (!dot && part > GROS_COUP) c.graceUntil = this.time + GRACE;
+    if (!dot && part > 0.08 && !c.mount && !a.elan && !a.unstoppable && this.time >= c.rollUntil) {
+      const d = flat(src.pos, a.pos), f = 5 * clamp(part * 4, 0.3, 1);
+      if (d > 0.05 && Math.hypot(a.kx, a.kz) < f) { a.kx = ((a.pos.x - src.pos.x) / d) * f; a.kz = ((a.pos.z - src.pos.z) / d) * f; }
+      if (!C.busy(this, a)) this.playAnim(a, 'touche', 0.3);
+    }
     C.proc(this, 'blesse', null, src);
     if (before > a.maxHp * 0.3 && a.hp <= a.maxHp * 0.3 && a.hp > 0) C.proc(this, 'vieBasse', null, src);
   }
@@ -531,6 +534,81 @@ export class Sim implements SimApi {
     const a = this.player, w = this.dungeon ? this.place.world : a.pos;
     copy(this.state.pos, w); this.state.yaw = this.dungeon ? this.place.worldYaw : a.yaw;
     return JSON.stringify(this.state);
+  }
+}
+
+const VOIS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
+const MAILLE = 128, TRANCHE = 300;
+const cleDe = (i: number, j: number) => (i + 4096) * 8192 + j + 4096, caseDe = (i: number, j: number) => (j & (MAILLE - 1)) * MAILLE + (i & (MAILLE - 1));
+/** Champ de poursuite, en donjon comme dehors : distances au joueur sur une maille d'un mètre, parcours en largeur par tranches de 300 cases par pas,
+ *  et seulement quand un monstre est arrêté par un obstacle. Les tableaux glissent avec le joueur ; une case sondée reste connue. */
+class Champ {
+  /** dernière demande : sans demande depuis 0,6 s, rien n'est calculé */
+  vuAt = -9;
+  private sol = new Int8Array(MAILLE * MAILLE); private bords = new Uint8Array(MAILLE * MAILLE); private x = new Float32Array(MAILLE * MAILLE); private z = new Float32Array(MAILLE * MAILLE); private y = new Float32Array(MAILLE * MAILLE); private cle = new Int32Array(MAILLE * MAILLE);
+  private d = new Int16Array(MAILLE * MAILLE); private e = new Int16Array(MAILLE * MAILLE); private file = new Int32Array(MAILLE * MAILLE);   // d : en service ; e : en cours
+  private ci = 1e6; private cj = 1e6; private ni = 0; private nj = 0; private k = 0; private n = 0; private pretAt = -9; private etat = 0;
+  private o = { x: 0, y: 0, z: 0 };
+  /** nouveau lieu */
+  oublie() { this.cle.fill(0); this.ci = 1e6; this.k = this.n = 0; this.vuAt = this.pretAt = -9; }
+  /** distance au joueur, -1 si inconnue */
+  lit(i: number, j: number) { return Math.abs(i - this.ci) < 63 && Math.abs(j - this.cj) < 63 ? this.d[caseDe(i, j)] : -1; }
+  /** où se tenir dans cette case : son centre, écarté des murs */
+  place(i: number, j: number) { const k = caseDe(i, j); this.p.x = this.x[k]; this.p.z = this.z[k]; return this.p; }
+  private p = { x: 0, z: 0 };
+  /** peut-on se tenir dans cette case ? */
+  private libre(s: Sim, i: number, j: number) {
+    const k = caseDe(i, j), c = cleDe(i, j);
+    if (this.cle[k] === c) return this.sol[k] === 1;
+    const x = i + 0.5, z = j + 0.5, o = this.o, D = s.dungeon, g = D ? D.grid[Math.floor((z - D.oz) / D.cell) * D.w + Math.floor((x - D.ox) / D.cell)] : 1;
+    this.cle[k] = c; this.y[k] = o.y = s.space.heightAt(x, z); o.x = x; o.z = z; this.sol[k] = this.bords[k] = 0;
+    if ((g !== 1 && g !== 2) || (!D && L.lave(s, x, z) > -Infinity)) return false;
+    s.space.collide(o, 0.45, 1.8);
+    if (Math.hypot(o.x - x, o.z - z) > 0.35) return false;
+    this.x[k] = o.x; this.z[k] = o.z; this.sol[k] = 1; return true;
+  }
+  /** Passe-t-on d'une case à sa voisine ? Un corps sondé à mi-chemin révèle les murs minces, posés entre deux centres. Chaque bord est retenu. */
+  pas(s: Sim, i: number, j: number, u: number, w: number): boolean {
+    if (u && w) return this.pas(s, i, j, u, 0) && this.pas(s, i + u, j, 0, w) && this.pas(s, i, j, 0, w) && this.pas(s, i, j + w, u, 0);
+    if (!this.libre(s, i, j) || !this.libre(s, i + u, j + w)) return false;
+    const a = caseDe(i, j), b = caseDe(i + u, j + w), k = u + w > 0 ? a : b, su = u ? 1 : 4, o = this.o;
+    if (!(this.bords[k] & su)) {
+      const x = (o.x = (this.x[a] + this.x[b]) / 2), z = (o.z = (this.z[a] + this.z[b]) / 2); o.y = Math.max(this.y[a], this.y[b]);
+      s.space.collide(o, 0.45, 1.8);
+      this.bords[k] |= Math.abs(this.y[a] - this.y[b]) <= 1.6 && Math.hypot(o.x - x, o.z - z) < 0.2 ? su * 3 : su;
+    }
+    return !!(this.bords[k] & (su * 2));
+  }
+  /** La ligne droite jusqu'à (x, z) est-elle praticable pour ce corps ? */
+  droit(s: Sim, a: Act, x: number, z: number) {
+    const dx = x - a.pos.x, dz = z - a.pos.z, l = Math.hypot(dx, dz), n = Math.ceil(l / 0.5), w = a.radius > 0.6 ? a.radius - 0.3 : 0, ux = (dz / (l || 1)) * w, uz = (-dx / (l || 1)) * w;
+    if (l > 60) return false;
+    for (let c = w ? -1 : 0; c <= (w ? 1 : 0); c++) {
+      let i = Math.floor(a.pos.x + ux * c), j = Math.floor(a.pos.z + uz * c);
+      for (let q = 1; q <= n; q++) { const x1 = Math.floor(a.pos.x + (dx * q) / n + ux * c), z1 = Math.floor(a.pos.z + (dz * q) / n + uz * c); if ((x1 !== i || z1 !== j) && !this.pas(s, i, j, x1 - i, z1 - j)) return false; i = x1; j = z1; }
+    }
+    return true;
+  }
+  avance(s: Sim) {
+    if (s.time - this.vuAt > 0.6) return;
+    const F = this.file, max = s.dungeon ? 90 : 70;
+    if (this.k === this.n) {
+      const i = Math.floor(s.player.pos.x), j = Math.floor(s.player.pos.z), portes = s.dungeon ? (s.dungeon.openDoors?.size ?? 0) + (s.dungeon.broken?.size ?? 0) : 0;
+      if (portes !== this.etat) { this.etat = portes; this.cle.fill(0); } else if ((i === this.ci && j === this.cj) || s.time - this.pretAt < 0.2) return;
+      this.e.fill(-1); this.ni = i; this.nj = j; F[0] = cleDe(i, j); this.e[caseDe(i, j)] = 0; this.libre(s, i, j); this.k = 0; this.n = 1;
+    }
+    const E = this.e;
+    for (let t = 0; t < TRANCHE && this.k < this.n; t++) {
+      const c = F[this.k++], i = Math.floor(c / 8192) - 4096, j = (c % 8192) - 4096, v = E[caseDe(i, j)] + 1;
+      if (v > max) continue;
+      for (let o = 0; o < 4; o++) {
+        const x = i + VOIS[o][0], z = j + VOIS[o][1], q = caseDe(x, z);
+        if (E[q] >= 0 || Math.abs(x - this.ni) > 62 || Math.abs(z - this.nj) > 62 || (v > 1 ? !this.pas(s, i, j, x - i, z - j) : !this.libre(s, x, z))) continue;
+        E[q] = v; F[this.n++] = cleDe(x, z);
+      }
+    }
+    if (this.k < this.n) return;
+    this.e = this.d; this.d = E; this.ci = this.ni; this.cj = this.nj; this.pretAt = s.time;
   }
 }
 

@@ -2,9 +2,9 @@
 import { registry } from './api';
 import { touche } from '../world/dungeons/pieges';
 import { freeCtx, hitWith } from './combat';
-import { clamp } from './math';
+import { clamp, TAU } from './math';
 import { dismount } from './mounts';
-import { refuse } from './player';
+import { dropAction, refuse } from './player';
 import type { Act } from './stats';
 import type { CmdResult, DungeonId, School, Vec3 } from './types';
 import type { DungeonData, Hazard, Npc, Poi } from '../world/types';
@@ -19,7 +19,7 @@ export class Place {
   /** dernier autel touché dans le donjon */
   altar: { x: number; z: number; yaw: number } | null = null;
   opened = new Set<string>();           // coffres de cette visite
-  zone = ''; bossDead = false; trapAt = 0;
+  zone = ''; bossDead = false; trapAt = 0; laveDit = 0;
   npcs: Npc[] = []; villagers = new Map<string, Act>();
   cached: Interaction | null = null; cachedAt = -1;
 }
@@ -34,7 +34,7 @@ export function enter(s: Sim, id: 'monde' | DungeonId, o: { heroic?: boolean; ti
     d = make(id, { heroic: o.heroic, tier: o.tier, seed: id === 'faille' ? Math.floor(s.rand() * 2 ** 31) : 0 });
   }
   if (!s.dungeon) { pl.world.x = a.pos.x; pl.world.y = a.pos.y; pl.world.z = a.pos.z; pl.worldYaw = a.yaw; }
-  dismount(s); s.clearPlace();
+  dismount(s); s.clearPlace(); s.champ.oublie();
   s.dungeon = d; s.space = d ?? s.world; s.heroic = !!o.heroic; s.tier = o.tier ?? 0;
   pl.altar = null; pl.opened.clear(); pl.bossDead = false; pl.zone = ''; pl.cachedAt = -1; pl.villagers.clear();
   if (d) { s.teleport(a, s.groundAt(d.entry.x, d.entry.z)); a.yaw = d.entry.yaw; }
@@ -171,6 +171,7 @@ export function stepPlace(s: Sim, dt: number) {
   st.time += dt; st.playtime += dt;
   s.hour = (st.time / 60) % 24;                                          // un jour dure 24 minutes
   if (s.dungeon) { hazards(s, s.dungeon); return; }
+  if (s.place.zone === 'obsidienne' && !a.dead) brule(s);
   if (s.tick % 20 || a.dead) return;
   const p = a.pos, z = s.world.zoneAt(p.x, p.z);
   if (z !== s.place.zone) { s.place.zone = z; s.emit({ t: 'zone_entre', zone: z }); }
@@ -194,6 +195,34 @@ function villagers(s: Sim) {
       pl.villagers.set(n.id, v);
     } else if (on && d > 130) { s.remove(on.id); pl.villagers.delete(n.id); }
     else if (on) on.targetId = d < 4 ? s.player.id : 0;                  // la vue tourne la tête vers le héros
+  }
+}
+
+/** altitude de la lave à cet endroit, -Infinity s'il n'y en a pas (l'eau du biome volcan) */
+export function lave(s: Sim, x: number, z: number): number {
+  const W = s.world, w = W.waterAt(x, z);
+  return w > W.heightAt(x, z) + 0.05 && (W.biomeAt(x, z).volcan ?? 0) > 0.5 ? w : -Infinity;
+}
+/** La lave prévient à l'approche ; au contact elle brûle (14 % de la vie), démonte, et rejette vers la terre ferme la plus proche. Le dragon n'y craint rien. */
+function brule(s: Sim) {
+  const a = s.player, p = a.pos, pl = s.place;
+  if (s.ctl.mount === 'dragon' || a.elan) return;
+  if (s.tick % 10 === 0 && s.time >= pl.laveDit) {
+    const r = 3.5 + Math.hypot(a.vel.x, a.vel.z) * 0.6;
+    for (let i = 0; i < 8; i++) if (lave(s, p.x + Math.sin((i / 8) * TAU) * r, p.z + Math.cos((i / 8) * TAU) * r) > p.y - 3) { pl.laveDit = s.time + 40; s.emit({ t: 'annonce', text: 'De la lave ! N’y posez pas le pied', tone: 'danger' }); break; }
+  }
+  if (s.time < pl.trapAt || p.y > lave(s, p.x, p.z) + 0.15) return;
+  pl.trapAt = s.time + 0.4;
+  dismount(s);
+  const t = s.trap(s.state.level, p.x, p.z); t.name = 'Lave';
+  hitWith(s, t, a, [{ t: 'degats', coef: 0, pctMax: 14, school: 'feu', noCrit: true }, { t: 'statut', id: 'brulure' }], freeCtx(), { dodgeable: false });
+  if (a.dead) return;
+  dropAction(s);
+  for (let r = 1; r <= 12; r++) for (let i = 0; i < 16; i++) {
+    const x = Math.sin((i / 16) * TAU), z = Math.cos((i / 16) * TAU);
+    if (r < 12 && (lave(s, p.x + x * r, p.z + z * r) > -Infinity || s.world.heightAt(p.x + x * r, p.z + z * r) > p.y + 1 + r * 0.8)) continue;
+    a.elan = { x, z, left: r + 1, speed: 15, ctx: null, hit: null, r: 0, done: [], mul: 1, targetId: 0 };
+    s.playAnim(a, 'touche', 0.4); return;
   }
 }
 

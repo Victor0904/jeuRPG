@@ -261,6 +261,7 @@ function defend(s: Sim, src: Act, dst: Act, o: HitOpts): number {
     return 0;
   }
   if (o.tick) return 1;
+  if (dst === s.player && s.time < s.ctl.graceUntil) return 0;         // un gros coup vient de porter : pas d'enchaînement injuste
   const p = o.from ?? src.pos, front = Math.abs(wrap(yawTo(dst.pos, p) - dst.yaw)) < 75 * DEG || flat(dst.pos, p) < 0.5;
   if (front && ((dst.parryUntil > s.time && o.parryable) || (dst.blocking && s.time - dst.blockAt <= SHIELD_PARRY && (o.parryable || o.melee)))) { parry(s, dst, src); return 0; }
   if (front && dst.blocking) {
@@ -367,7 +368,7 @@ export function hurt(s: Sim, src: Act, dst: Act, raw: number, school: School, o:
     if (!dst.targetId) dst.targetId = src.id;
     if (src.stats.volDeVie > 0) src.leech += (n - absorbed) * src.stats.volDeVie / 100;
   }
-  if (dst === s.player && src !== dst) s.playerHurt(src, n, before);
+  if (dst === s.player && src !== dst) s.playerHurt(src, n, before, o.dot);
   else if (!o.dot && !dst.cast && dst.busyUntil <= s.time && s.time >= dst.flinchAt && dst.rank !== 'boss') { dst.flinchAt = s.time + 0.5; s.playAnim(dst, 'touche', 0.3); }
   if (dst.hp <= 0) kill(s, dst, src);
   return n;

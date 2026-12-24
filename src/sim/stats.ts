@@ -59,7 +59,7 @@ export class Act implements Actor {
   shieldUntil = 0; endAt = Infinity; moved = -1; gone = false; ruptureAt = 0; peelAt = 0;
   dr = 0; drUntil = 0; immuneMsgAt = 0; fearYaw = 0;
   leech = 0; leechAt = 0; flinchAt = 0; stride = 0;
-  steerAt = 0; steerYaw = 0; steerSide = 1;
+  steerAt = 0; steerYaw = 0; steerSide = 1; detour = false;
   every: number[] = [];                 // prochain déclenchement des affixes périodiques
   // grille spatiale
   cell = 0; next = -1; cx = 0; cz = 0;

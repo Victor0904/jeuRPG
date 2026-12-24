@@ -12,7 +12,7 @@ pas et ne vise pas : un bon joueur fait mieux, un débutant moins bien, dans les
 ## Résultat
 
 - Écart entre classes, cible unique, meilleure branche de chacune : **10,3 %** au niveau 10, **9,9 %** au niveau 20, **9,9 %** au niveau 30 (objectif : 12 % au plus).
-- Écart entre classes, moyenne des trois branches : 14,8 % au niveau 10, 11,6 % au niveau 20, 8,8 % au niveau 30.
+- Écart entre classes, moyenne des trois branches : 15,0 % au niveau 10, 11,6 % au niveau 20, 8,8 % au niveau 30.
 - Pire retard d'une branche sur la meilleure de sa classe : **13,9 %** (objectif : 15 % au plus).
 
 | Classe | Branche | Niv. 10 | Niv. 20 | Niv. 30 | 3 cibles (30) | Tenue sans esquive (30) |
@@ -32,7 +32,7 @@ pas et ne vise pas : un bon joueur fait mieux, un débutant moins bien, dans les
 | **Prêtre** | Lumière | 2,87 | 4,30 | 4,51 | 7,91 | 8 s |
 |  | Égide | 2,70 | 3,80 | 4,80 | 9,38 | 14 s |
 |  | Pénombre | 2,88 | 3,97 | 4,66 | 9,37 | 9 s |
-| **Sylvarque** | Tir d’aigle | 2,62 | 3,76 | 4,33 | 7,29 | 10 s |
+| **Sylvarque** | Tir d’aigle | 2,61 | 3,76 | 4,33 | 7,29 | 10 s |
 |  | Meute | 2,55 | 3,83 | 4,89 | 8,28 | 10 s |
 |  | Ronces | 2,95 | 3,98 | 4,76 | 8,46 | 10 s |
 | **Forgerune** | Fournaise | 3,14 | 3,78 | 4,35 | 12,55 | 8 s |

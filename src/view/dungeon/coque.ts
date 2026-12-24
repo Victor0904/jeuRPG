@@ -295,7 +295,7 @@ export class Coque {
       }
       const u8 = (a: number[]) => { const r = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) r[i] = a[i] + 0.5; return r; }, u8n = (a: number[]) => { const r = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) r[i] = a[i] * 255 + 0.5; return r; };
       g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(t.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('uv', new THREE.BufferAttribute(Float32Array.from(t.uv), 2));
-      g.setAttribute('aC', new THREE.BufferAttribute(u8n(t.c), 4, true)); g.setAttribute('aG', new THREE.BufferAttribute(u8(t.g), 4)); g.setAttribute('aB', new THREE.BufferAttribute(u8(t.b), 4, true)); g.setAttribute('aL', new THREE.BufferAttribute(L, 4, true)); g.setAttribute('aD', new THREE.BufferAttribute(D, 4, true));
+      g.setAttribute('aC', new THREE.BufferAttribute(u8n(t.c), 4, true)); g.setAttribute('aG', new THREE.BufferAttribute(u8(t.g), 4, true)); g.setAttribute('aB', new THREE.BufferAttribute(u8(t.b), 4, true)); g.setAttribute('aL', new THREE.BufferAttribute(L, 4, true)); g.setAttribute('aD', new THREE.BufferAttribute(D, 4, true));
       g.setIndex(n > 65535 ? new THREE.BufferAttribute(Uint32Array.from(t.i), 1) : new THREE.BufferAttribute(Uint16Array.from(t.i), 1)); g.computeBoundingSphere();
       const m = new THREE.Mesh(g, mat); m.receiveShadow = true; m.castShadow = false; m.matrixAutoUpdate = false; m.name = 'donjon-coque'; out.push(m);
     }

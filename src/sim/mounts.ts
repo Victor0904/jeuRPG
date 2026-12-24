@@ -15,12 +15,13 @@ export function mount(s: Sim, kind: 'cheval' | 'dragon'): CmdResult {
   if (!s.state.mounts[kind]) return no(kind === 'cheval' ? 'Vous n’avez pas encore de cheval' : 'Vous n’avez pas encore de dragon');
   if (a.dead || stunned(s, a)) return no('Impossible maintenant');
   if (s.dungeon) return no('Pas de monture sous terre');
+  if (c.airborne) return no('Posez d’abord le dragon');
   if (c.swimming) return no('Impossible en nageant');
   if (a.combatUntil > s.time) return no('Impossible en combat');
   if (!c.mount && !a.onGround) return no('Posez d’abord le pied à terre');
   if (busy(s, a)) return no('Occupé');
   dropAction(s);
-  c.mount = kind; c.speed = Math.hypot(a.vel.x, a.vel.z); c.drift = 0; c.airborne = false; c.mountAt = s.time; c.buf = null;
+  c.mount = kind; c.speed = Math.hypot(a.vel.x, a.vel.z); c.drift = 0; c.airborne = false; c.mountAt = s.time; c.buf = c.suite = null;
   a.pitch = 0; a.radius = kind === 'cheval' ? 0.7 : 1.5; a.loco = kind === 'cheval' ? 'cheval' : 'dragon_sol';
   s.state.stats.monture = kind === 'cheval' ? 1 : 2;
   s.playAnim(a, 'invoque', 0.5);
@@ -48,7 +49,7 @@ export function stepMount(s: Sim, dt: number) {
   if (stunned(s, a)) { dismount(s); return; }
   if (c.buf && ATTACKS.has(c.buf)) { dismount(s); return; }              // attaquer fait mettre pied à terre ; l'attaque reste en mémoire
   if (!c.mount) return;
-  const jump = c.buf === 'saut'; c.buf = null;
+  const jump = c.buf === 'saut'; c.buf = c.suite = null;
   let mx = it.mx, mz = it.mz; const m = Math.hypot(mx, mz); if (m > 1) { mx /= m; mz /= m; }
   if (a.root) mx = mz = 0;
   if (c.mount === 'cheval') horse(s, dt, mx, mz, jump);

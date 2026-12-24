@@ -23,6 +23,8 @@ const LAME: Record<WeaponType, [souffle: string, touche: string]> = { epee: ['mo
 export const armeDe = (w: WeaponType | undefined) => LAME[w ?? 'masse'];
 export const PORTE: Record<DungeonTheme, 'porte_pierre' | 'grille' | 'porte_ouvre'> = { mine_cuivre: 'porte_ouvre', crypte: 'grille', mine_ambre: 'porte_ouvre', racines: 'porte_pierre', galeries: 'grille', temple: 'porte_pierre', carriere: 'porte_pierre', tombeau: 'porte_pierre', mine_glace: 'porte_ouvre', citadelle: 'porte_ouvre', forge: 'grille', trone: 'grille', faille: 'porte_pierre' };
 export const casseDe = (asset: string) => (/Vase|urne|Pot/.test(asset) ? 'casse_ceramique' : /cristal/.test(asset) ? 'casse_cristal' : /cocon|champignon/.test(asset) ? 'vfx_spores' : /Barrel|Crate|canope|planche|bois/i.test(asset) ? 'casse_bois' : 'casse_pierre');
+/** ce qu'on entend quand un objet de boss cède (œuf, baril, obélisque) */
+export const DEBRIS: Record<Matiere, string> = { bois: 'casse_bois', pierre: 'casse_pierre', metal: 'casse_pierre', os: 'casse_pierre', carapace: 'casse_ceramique', ether: 'casse_cristal', gelee: 'mat_gelee', chair: 'mat_gelee' };
 const STATUT: Record<string, string> = { brulure: 'brulure', gel: 'gel', transi: 'gel', fige: 'gel', etourdi: 'etourdi', rompu: '', poison: 'poison', plaie_infectee: 'poison', saignement: 'saignement', garrot: 'saignement', silence: 'silence', epine: 'poison' };
 const RANG: Rarity[] = ['commun', 'inhabituel', 'rare', 'epique', 'legendaire', 'relique'];
 /** même son sous un autre nom d'effet : les noms propres à une vue ou à un boss retombent sur une signature existante */
@@ -97,7 +99,7 @@ export class Evenements {
       case 'esquive_parfaite': m.joue('esquive_parfaite'); m.attenue(['musique', 'ambiance'], 9, 0.45, 0.8); return;
       case 'rompu': { const a = A(e.id); if (e.id === J.id) m.joue('garde_rompue_joueur'); else { m.joue('rupture', { pos: a?.pos }); m.attenue(['musique', 'ambiance'], 8, 0.5); } return; }
       case 'ralenti': m.ralenti(e.dur, e.scale); return;
-      case 'mort': { const a = A(e.id); this.arreteTenue(e.id); if (!a || a.kind === 'joueur') return; this.crie(sim, a, 'mort'); const d = this.def(a); if (d && (d.inerte || a.rank !== 'normal' || a.height > 2.6)) m.joue(d.inerte ? 'casse_' + ({ bois: 'bois', metal: 'pierre', pierre: 'pierre', ether: 'cristal' } as Record<string, string>)[matiereDe(d)] : 'impact_sol', { pos: a.pos, delai: d.inerte ? 0 : 0.45, vol: -3 }); return; }
+      case 'mort': { const a = A(e.id); this.arreteTenue(e.id); if (!a || a.kind === 'joueur') return; this.crie(sim, a, 'mort'); const d = this.def(a); if (d && (d.inerte || a.rank !== 'normal' || a.height > 2.6)) m.joue(d.inerte ? DEBRIS[matiereDe(d)] : 'impact_sol', { pos: a.pos, delai: d.inerte ? 0 : 0.45, vol: -3 }); return; }
 
       case 'incante': { const a = A(e.id); if (!a || e.dur < 0.25) return; this.arreteTenue(e.id); const t = m.tient('incante_' + (a.cast?.ability.school ?? 'arcane'), { pos: a.pos, monte: Math.min(0.8, e.dur) }); if (t) this.tenues.set(e.id, { t, debut: sim.time, dur: e.dur }); return; }
       case 'incante_fin': this.arreteTenue(e.id); return;

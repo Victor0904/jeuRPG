@@ -17,12 +17,15 @@ float t_brut(vec2 p) {
   vec4 h = vec4(texelFetch(t_hauteurs, i, 0).r, texelFetch(t_hauteurs, i + ivec2(1, 0), 0).r, texelFetch(t_hauteurs, i + ivec2(0, 1), 0).r, texelFetch(t_hauteurs, i + ivec2(1, 1), 0).r);
   return mix(mix(h.x, h.y, u.x), mix(h.z, h.w, u.x), u.y);
 }
-/** au-delà du bord du monde, le relief se prolonge : la mer reste la mer, la montagne se perd en crêtes */
+/** au-delà du bord du monde, le relief se replie en miroir : de vraies montagnes, sans strie ; la mer, elle, reste la mer */
+vec2 t_repli(vec2 p) { return sign(p) * (t_forme.x - abs(t_forme.x - abs(p))); }
 float t_hauteur(vec2 p) {
-  float h = t_brut(p); vec2 o = max(abs(p) - t_forme.x, 0.); float d = length(o);
-  if (d > 0. && h > 0.) { vec2 q = p / 610.; float r = 1. - abs(sin(q.x * 1.7 + sin(q.y * 1.3 + 1.) * 1.6) * cos(q.y * 1.9 + sin(q.x * 1.1) * 1.4)); r = r * r * .75 + .25 * abs(sin(q.x * 5.3 + q.y * 2.1) * cos(q.y * 4.7 - q.x)); h *= mix(1., .35 + 1.35 * r, smoothstep(0., 700., d)); }
+  float h = t_brut(p);
+  if (max(abs(p.x), abs(p.y)) > t_forme.x && h > 0.) h = mix(h, max(t_brut(t_repli(p)), 1.), smoothstep(0., 40., h));
   return h;
 }
+/** normale (xz), ouverture du ciel et modelé du relief, repliés de la même façon */
+vec4 t_normale(sampler2D t, vec2 p) { vec4 n = texture2D(t, t_repli(p) / (2. * t_forme.x) + .5); n.xy *= 1. - 2. * step(t_forme.x, abs(p)); return n; }
 /** x = niveau de l'eau la plus proche, y = distance à l'eau (m) */
 vec2 t_eauLisse(vec2 p) {
   vec2 u = (clamp(p, -t_forme.x, t_forme.x) + t_forme.x) * t_forme.w, f = floor(min(u, 2. * t_forme.x * t_forme.w - .001)); ivec2 i = ivec2(f); u -= f;
@@ -31,7 +34,7 @@ vec2 t_eauLisse(vec2 p) {
 /** courant (m/s environ), lave, lit */
 vec4 t_courant(vec2 p) { return textureLod(t_eauNature, clamp(p / (2. * t_forme.x) + .5, 0., 1.), 0.); }
 /** surface visible : la nappe épouse la pente dans les cascades et plonge sous terre hors du lit */
-float t_nappe(float niveau, float sol, vec4 cour) { return min(niveau, sol + mix(-.5, mix(60., .7, smoothstep(.5, .8, length(cour.rg * 2. - 1.004))), smoothstep(.02, .95, cour.a))); }
+float t_nappe(float niveau, float sol, vec4 cour) { float vif = smoothstep(.5, .8, length(cour.rg * 2. - 1.004)); return min(niveau, sol + mix(-.5, mix(60., .55, vif), smoothstep(mix(.02, .5, vif), mix(.95, 1., vif), cour.a))); }
 `;
 /** GLSL de sommet : place la maille `position` (0..16) du carreau `aCarreau` (x, z, maille) avec fondu entre niveaux. */
 export const GLSL_CARREAU = /* glsl */`

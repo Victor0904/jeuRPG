@@ -1,7 +1,7 @@
 // Calculs des fenêtres, sans DOM : tri et filtres du sac, statistiques expliquées, état des talents, chances de butin d'un boss, difficulté.
 import { CLASSES } from '../../data/classes';
 import { BOSSES, type BossDef } from '../../data/bosses';
-import { CLASS_GEAR, rarityRank, SECONDARY, SLOTS, TWO_HAND } from '../../data/items';
+import { CLASS_GEAR, modelOf, rarityRank, SECONDARY, SLOTS, TWO_HAND, type Kind } from '../../data/items';
 import { HEROIC_UPGRADE, LOOT, odds } from '../../data/loot';
 import { POWERS, type PowerDef } from '../../data/powers';
 import { armorReduction, basePower, heroHp, MAX_LEVEL, ZERO } from '../../sim/curves';
@@ -33,12 +33,18 @@ export function trie(st: PlayerState, tri: Tri): string[] {
   return st.bag.map((it) => ({ it, k: suite.map((f) => f(it)) })).sort((a, b) => { for (let i = 0; i < suite.length; i++) if (a.k[i] !== b.k[i]) return a.k[i] - b.k[i]; return a.it.name.localeCompare(b.it.name, 'fr'); }).map((x) => x.it.uid);
 }
 /** Ce que vend « vendre le rebut » : jamais un objet verrouillé, amélioré, d'ensemble ou à pouvoir. garde : laisse de côté ce qui améliorerait le héros. */
-export const rebut = (st: PlayerState, max: Rarity, garde = true) => junk(st, max).filter((it) => !it.verrou && !(garde && (gain(st, it) ?? 0) >= 0.15));
+export const rebut = (st: PlayerState, max: Rarity, garde = true) => junk(st, max).filter((it) => !(garde && (gain(st, it) ?? 0) >= 0.15));
 /** Niveau d'objet moyen ; une arme à deux mains compte pour les deux mains. */
 export function niveauObjet(st: PlayerState): number {
   const deux = !!st.equip.arme?.weapon && TWO_HAND.has(st.equip.arme.weapon), sansGauche = deux || !CLASS_GEAR[st.cls].offhands.length;
   let s = 0; for (const k of SLOTS) s += (k === 'gauche' && sansGauche ? st.equip.arme : st.equip[k])?.ilvl ?? 0;
   return Math.round(s / SLOTS.length);
+}
+
+/** Où trouver une apparence : niveau d'objet à partir duquel un rare, puis un épique, la porte (0 : jamais). null : réservée aux légendaires. */
+export function origineLook(model: string, slot: Slot, k: Kind): { rare: number; epique: number } | null {
+  const des = (r: Rarity) => { for (let n = 1; n <= MAX_LEVEL; n++) if (modelOf(slot, n, r, k).model === model) return n; return 0; }, rare = des('rare'), epique = des('epique');
+  return rare || epique ? { rare, epique } : null;
 }
 
 // ───────────── Statistiques expliquées

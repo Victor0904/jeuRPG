@@ -59,11 +59,12 @@ export function personnage(ctx: Ctx): Vue {
   const stats = h('section.stats', null, h('div.ilvl', { tabIndex: 0 }, moyenne, h('span', null, 'Niveau d’objet', h('br'), 'moyen')), ligne('puissance', true), ligne('vie', true), ligne('armure', true), gainEl,
     h('div.stats-liste.defile', null, ...GROUPES.flatMap((g) => [h('h4', null, g.titre), ...g.stats.map((k) => ligne(k))])));
   infobulle(stats.firstElementChild as HTMLElement, () => 'La moyenne de vos quinze emplacements. Une arme à deux mains compte double. C’est le meilleur repère avant un donjon.');
+  const ton = (v: number) => (v > 0 ? 'plus' : v < 0 ? 'moins' : 'doux');
   /** écarts si l'objet survolé était porté */
   const survol = (it: Item | null) => {
     const ok = it && canEquip(st(), { ...it, reqLevel: 1 }).ok, c = ok ? compare(st(), it) : null;
     for (const [k, l] of lignes) { const d = c?.stats.find((x) => x.stat === k)?.diff ?? 0; l.d.textContent = d ? valeurStat(k, d) : ''; l.d.className = 'stat-d ' + (d > 0 ? 'plus' : 'moins'); }
-    gainEl.replaceChildren(...(c ? [h('span', { className: c.degats >= 0 ? 'plus' : 'moins' }, `Dégâts ${valeurStat('critique', c.degats)}`), h('span', { className: c.survie >= 0 ? 'plus' : 'moins' }, `Survie ${valeurStat('critique', c.survie)}`)] : []));
+    gainEl.replaceChildren(...(c ? [h('span', { className: ton(c.degats) }, `Dégâts ${valeurStat('critique', c.degats)}`), h('span', { className: ton(c.survie) }, `Survie ${valeurStat('critique', c.survie)}`)] : []));
     for (const [s, p] of places) p.c.classList.toggle('compare', c?.slot === s);
   };
 
@@ -72,7 +73,7 @@ export function personnage(ctx: Ctx): Vue {
     premier: { texte: 'Équiper', icone: 'ui/equiper', fait: (it) => equipe(it), non: (it) => canEquip(st(), it).why },
     second: { texte: 'Vendre', icone: 'ui/or', fait: (it) => { cacheBulle(); ctx.ordre({ t: 'vendre', uid: it.uid }, 'or'); }, non: (it) => (it.verrou ? 'Objet verrouillé.' : undefined) } });
 
-  let habit = '';
+  let habit = '', portait: PlayerState['equip'] = {};
   function maj() {
     const s = st(), c = sim.player.stats;
     nom.textContent = s.name; sous.textContent = etatCivil(s); niveau.textContent = String(s.level); moyenne.textContent = String(niveauObjet(s));
@@ -83,7 +84,7 @@ export function personnage(ctx: Ctx): Vue {
     pouvoirs.replaceChildren(...pw.map((x) => { const p = POWERS[x.power!], b = h('div.pouvoir', { tabIndex: 0, 'data-r': x.rarity, 'aria-label': p.name }, icon(itemKey(x))); infobulle(b, () => bulle(p.name, h('p', null, p.desc), x.name !== p.name && h('p.bulle-bloc.doux', null, x.name))); return b; }),
       ...ens.map(({ set, pieces }) => { const b = h('div.pouvoir.ens', { tabIndex: 0, 'data-r': 'inhabituel', 'aria-label': `Ensemble ${set.name}` }, h('i.pieces', null, ...[0, 1, 2, 3].map((i) => h('i', { className: i < pieces ? 'on' : '' })))); infobulle(b, () => bulle(`Ensemble ${set.name}`, h('p', { className: pieces >= 2 ? 'plus' : 'doux' }, `2 pièces : ${set.two.desc}`), h('p', { className: pieces >= 4 ? 'plus' : 'doux' }, `4 pièces : ${set.four.desc}`))); return b; }));
     survol(null); sac.maj();
-    if (ctx.theatre) { const l = lookJoueur(s), k = JSON.stringify(l); if (k !== habit) { habit = k; void ctx.theatre.montreHeros(l); } }
+    if (ctx.theatre) { const l = lookJoueur(s), k = JSON.stringify(l); if (k !== habit) { const t = ctx.theatre, neuve = habit && (Object.keys(s.equip) as Slot[]).find((x) => s.equip[x]?.uid !== portait[x]?.uid); habit = k; void t.montreHeros(l).then(() => { if (neuve && k === habit) t.presente(neuve, s.equip.arme?.weapon); }); } portait = { ...s.equip }; }
   }
   maj();
   const quel = (el: HTMLElement) => [...places].find(([, p]) => p.c === el)?.[0];
