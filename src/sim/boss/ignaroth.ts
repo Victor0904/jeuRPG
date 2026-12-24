@@ -105,9 +105,9 @@ const reaction: Meca = function* (b) { if (Math.abs(ecart(cap(b.a.pos, b.p.pos),
 export const ignaroth: Fiche = {
   portee: 5.5,
   phases: [
-    { at: 1, pause: 1, suite: [griffes, souffle, queue, meteores, reaction, verbe] },
-    { at: 0.76, texte: '« Lève les yeux, petite flamme. »', entree: envol, pause: 0.9, suite: [reaction, souffle, nova, griffes, couvee, ailes, verbe, envol] },
-    { at: 0.5, texte: '« Mes enfants auront ton nom pour jouet. »', entree: couvee, pause: 0.75, suite: [spirale, griffes, nova, reaction, meteores, envol, souffle, verbe, ailes] },
-    { at: 0.24, texte: '« QUE TOUT REDEVIENNE BRAISE. »', entree: apocalypse, pause: 0.55, suite: [griffes, nova, souffle, verbe, reaction, meteores, envol, spirale] },
+    { at: 1, pause: 0.85, suite: [griffes, souffle, queue, meteores, reaction, verbe] },
+    { at: 0.76, texte: '« Lève les yeux, petite flamme. »', entree: envol, pause: 0.75, suite: [reaction, souffle, nova, griffes, couvee, ailes, verbe, envol] },
+    { at: 0.5, texte: '« Mes enfants auront ton nom pour jouet. »', entree: couvee, pause: 0.65, suite: [spirale, griffes, nova, reaction, meteores, envol, souffle, verbe, ailes] },
+    { at: 0.24, texte: '« QUE TOUT REDEVIENNE BRAISE. »', entree: apocalypse, pause: 0.35, suite: [griffes, nova, souffle, verbe, reaction, meteores, envol, spirale] },
   ],
 };

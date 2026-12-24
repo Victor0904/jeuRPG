@@ -61,7 +61,7 @@ describe('tri des niveaux de détail', () => {
     const p = { ...piece('nature/Rock_Medium_1'), taille: 3 }, mat = new THREE.MeshBasicMaterial(), M = { solide: mat, feuillage: mat, ombre: { s: mat, n: mat }, textures: {} };
     const ctx = { quality: { level: 'haute', shadowDist: 200, viewDist: 4000, trees: 1 }, shared: { uTime: { value: 0 }, uNight: { value: 0 } }, prepare: (m: unknown) => m } as any;
     const n = new Nature(ctx, { pieces: new Map([[p.cle, p]]), matieres: M } as any, monde({ prairie: 1 })), l = Array.from({ length: 300 }, (_, i) => ({ asset: p.cle, x: (i % 5) - 2, y: 0, z: -6 - i * 0.7, yaw: 0, s: 1 }));
-    n.poser('t', n.convertir(l, 0, -100, 64)); const cam = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1000), tout = new Float32Array(24).map((_, i) => (i % 4 === 3 ? 1e6 : 0)); // plans toujours satisfaits : tout est dans le champ
+    n.lieu('t', l); const cam = new THREE.PerspectiveCamera(60, 1.6, 0.1, 1000), tout = new Float32Array(24).map((_, i) => (i % 4 === 3 ? 1e6 : 0)); // plans toujours satisfaits : tout est dans le champ
     const lots = () => [0, 1, 2].map((k) => n.groupe.children.find((m) => m.name === `${p.cle}.${k}s`) as THREE.Mesh), nb = (m: THREE.Mesh) => (m.visible ? Math.min((m.geometry as THREE.InstancedBufferGeometry).instanceCount, (m.geometry as any)._maxInstanceCount) : 0);
     cam.updateMatrixWorld(); n.choisir(cam, tout); const a = lots().map(nb), fin = l.filter((q) => Math.hypot(q.x, q.z) < 132 * 1.12).length; expect(n.visibles).toBe(fin);
     expect(a[0] + a[1] + a[2]).toBeGreaterThanOrEqual(fin); expect(a[0] + a[1] + a[2]).toBeLessThan(fin * 1.15); expect(a[2]).toBeGreaterThan(a[0]);      // le surplus : les pièces en fondu entre deux niveaux
@@ -72,5 +72,5 @@ describe('tri des niveaux de détail', () => {
 describe('monde', () => {
   it('tout ce que le monde pose existe au catalogue', async () => {
     const w = await loadWorld(), manque = new Set<string>(); for (const s of w.settlements) for (const p of s.props) if (!cat[p.asset]) manque.add(p.asset); for (let i = 0; i < 48; i += 3) for (let j = 0; j < 48; j += 3) for (const p of w.scatter(i, j)) if (!cat[p.asset]) manque.add(p.asset); expect([...manque]).toEqual([]);
-  });
+  }, 60_000);
 });

@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { Sim } from '../src/sim/index';
 import { MONSTERS } from '../src/data/monsters';
+import { memoire } from '../src/sim/ai/memoire';
 import { joueur, mondePlat } from '../src/labs/ia-monde';
 import { equiper, Robot } from '../src/labs/ia-robot';
 import type { ClassId, Rank } from '../src/sim/types';
@@ -9,7 +10,8 @@ import type { ClassId, Rank } from '../src/sim/types';
 const combat = (ids: string[], o: { rank?: Rank; adresse?: number; graine: number; cls?: ClassId }) => {
   const sim = new Sim({ world: mondePlat({ rochers: [{ x: 9, z: 4, r: 1.6 }, { x: -7, z: 9, r: 2.2 }] }), state: joueur(10, o.cls), seed: o.graine }); equiper(sim);
   const bot = new Robot(sim, o.adresse ?? 0.7); let pris = 0, t = 0;
-  ids.forEach((id, i) => sim.spawn(id, { x: (i - ids.length / 2) * 2, y: 0, z: 10 }, { level: 10, rank: i ? 'normal' : o.rank ?? 'normal', affixes: [], yaw: Math.PI }));
+  // une même bande, comme dans le monde : qui frappe l'un réveille les autres, momie endormie comprise
+  ids.forEach((id, i) => { memoire(sim, sim.spawn(id, { x: (i - ids.length / 2) * 2, y: 0, z: 10 }, { level: 10, rank: i ? 'normal' : o.rank ?? 'normal', affixes: [], yaw: Math.PI })).bande = 1; });
   for (; t < 120 && !sim.player.dead; t += 1 / 60) {
     sim.step(1 / 60, bot.intention());
     for (const e of sim.events) { bot.voir(e); if (e.t === 'degats' && e.dst === sim.player.id) pris += e.amount; }

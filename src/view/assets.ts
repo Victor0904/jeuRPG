@@ -108,7 +108,11 @@ export class Prechauffe {
   ombres(dessiner: (l: any[], s: THREE.Object3D, c: THREE.Camera) => void) { if (this.sujet) dessiner(this.lampes, this.sujet, this.camera); }
 
   /** vrai s'il reste quelque chose à préparer */
-  froid(o: THREE.Object3D) { let f = false; o.traverse((x) => { const m = (x as THREE.Mesh).material; if (m && !f) f = [m].flat().some((y) => !(this.r.properties.get(y) as any).currentProgram?.isReady()); }); return f; }
+  froid(o: THREE.Object3D) {
+    const pret = (m: THREE.Material) => (this.r.properties.get(m) as any).currentProgram?.isReady(); let f = false;
+    o.traverse((x) => { const m = x as Maille; if (f || !m.material) return; const d = m.castShadow && m.customDepthMaterial; f = [m.material].flat().some((y) => !pret(y)) || !!d && !pret(d); });
+    return f;
+  }
 
   /** programmes de couleur et d'ombre de ces objets, compilés en parallèle par le pilote. scene : celle dont les lumières comptent */
   async programmes(l: Maille[], scene: THREE.Scene, camera: THREE.Camera) {

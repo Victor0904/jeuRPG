@@ -19,11 +19,11 @@ export function creeSuivi() {
     image(sim: SimApi, dt: number) {
       if ((tic += dt) < 0.25) return; tic = 0;
       const st = sim.state, id = st.tracked, q = id ? QUESTS[id] : null, l = q ? questLines(sim, q.id).filter((x) => x.done || x.open) : [], reste = q ? timeLeft(st, q.id) : null, suite = q ? null : nextMain(st);
-      const k = q ? q.id + l.map((x) => x.text + x.count + x.done).join() + (reste === null ? '' : Math.ceil(reste)) : suite ? suite.id + (st.level >= suite.min) : '';
+      const k = q ? q.id + l.map((x) => x.text + x.count + x.done).join() + (reste === null ? '' : Math.ceil(reste)) : suite ? suite.id + (st.level >= suite.min) + !!sim.dungeon : '';
       if (k !== cle) {
         cle = k; el.classList.toggle('vu', !!k);
         if (q) { titre.textContent = q.name; sur.textContent = q.chapter ? `Chapitre ${q.chapter}` : 'Quête secondaire'; lignes.replaceChildren(...l.map((x) => h(x.done ? 'li.fait' : 'li', null, x.done ? icon('ui/coche') : h('i.hud-puce'), h('span', null, x.text), x.need > 1 && !x.done ? h('b', null, `${nombre(x.count)} / ${nombre(x.need)}`) : null)), ...(reste === null ? [] : [h('li.temps', null, icon('ui/temps'), h('span', null, 'Temps restant'), h('b', null, duree(reste)))])); }
-        else if (suite) { titre.textContent = CHAPTERS[(suite.chapter ?? 1) - 1].name; sur.textContent = `Chapitre ${suite.chapter}`; lignes.replaceChildren(h('li', null, h('i.hud-puce'), h('span', null, st.level >= suite.min ? 'Suivez l’exclamation sur la boussole' : `La suite de l’histoire s’ouvre au niveau ${suite.min}`))); }
+        else if (suite) { titre.textContent = CHAPTERS[(suite.chapter ?? 1) - 1].name; sur.textContent = `Chapitre ${suite.chapter}`; lignes.replaceChildren(h('li', null, h('i.hud-puce'), h('span', null, sim.dungeon ? 'La suite vous attend dehors' : st.level >= suite.min ? 'Suivez l’exclamation sur la boussole' : `La suite de l’histoire s’ouvre au niveau ${suite.min}`))); }
       }
     } };
 }

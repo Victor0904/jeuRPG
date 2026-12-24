@@ -63,8 +63,8 @@ const glas: Meca = function* (b) {
 export const ossevain: Fiche = {
   portee: 3.2,
   phases: [
-    { at: 1, pause: 1.3, suite: [taille, taille, serment, garde, croix, taille, jugement] },
-    { at: 0.65, texte: '« Debout, compagnie ! On nous attaque ! »', entree: levee, pause: 1.1, suite: [serment, croix, garde, taille, jugement, levee] },
-    { at: 0.35, texte: '« Que sonne le dernier glas. »', entree: glas, pause: 0.9, suite: [serment, jugement, croix, glas, garde, taille] },
+    { at: 1, pause: 1.1, suite: [taille, taille, serment, garde, croix, taille, jugement] },
+    { at: 0.65, texte: '« Debout, compagnie ! On nous attaque ! »', entree: levee, pause: 0.95, suite: [serment, croix, garde, taille, jugement, levee] },
+    { at: 0.35, texte: '« Que sonne le dernier glas. »', entree: glas, pause: 0.6, suite: [serment, jugement, croix, glas, garde, taille] },
   ],
 };

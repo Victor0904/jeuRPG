@@ -25,6 +25,6 @@ describe('données livrées par les autres modules', () => {
         for (const a of L) { if (sim.time - a.spawnedAt > 0.3) continue; expect(w.waterAt(a.pos.x, a.pos.z), a.defId).toBeLessThan(a.pos.y + 0.7); expect(villes.every((v) => Math.hypot(v.x - a.pos.x, v.z - a.pos.z) > v.r), a.defId).toBe(true); }
       }
     }
-    console.log(`routes : ${((vide / n) * 100).toFixed(0)} % des arrêts sans monstre à 60 m, ${max} actifs au plus`); expect(vide / n).toBeLessThan(0.5); expect(max).toBeLessThanOrEqual(MAX_ACTIFS);
+    console.log(`routes : ${((vide / n) * 100).toFixed(0)} % des arrêts sans monstre à 60 m, ${max} actifs au plus`); expect(vide / n).toBeLessThan(0.2); expect(max).toBeLessThanOrEqual(MAX_ACTIFS);
   }, 60000);
 });

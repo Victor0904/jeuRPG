@@ -20,20 +20,20 @@ const poings: Meca = function* (b) {
   const r2 = yield* b.frappe({ anim: 'attaque2', f: cone(5.8, 110), d: 0.75, c: 2.4, k: 'parade', repos: 0.6 });
   if (r1 === 'pare' && r2 === 'pare') yield* b.sonne(2, 12);
 };
-/** Le rayon balaie l'arène à vitesse constante : courir avec lui, le traverser d'une roulade, ou s'abriter derrière un obélisque. */
+/** Le rayon balaie l'arène à vitesse constante : courir avec lui (6 m/s à 12 m), le traverser d'une roulade, ou s'abriter derrière un obélisque. */
 const rayon: Meca = function* (b) {
   yield* b.tourne(0.4); const s = b.sim.chance(0.5) ? 1 : -1, double = b.phase === 2; let y = b.a.yaw - s * 1.2, touche = 0;
   b.anim('canalise', 6); b.dit(double ? 'Deux rayons balaient l’arène !' : 'Un rayon balaie l’arène !');
   for (const k of double ? [0, Math.PI] : [0]) b.zone({ f: ligne(b.R * 2, 1.8), yaw: y + k, d: 1.3, e: 'feu', vfx: 'rayon' });
   yield 1.3;
   for (let t = 0, n = 0; t < 4.6; t += b.dt) {
-    y += s * 0.62 * b.dt; b.a.yaw = y;
+    y += s * 0.52 * b.dt; b.a.yaw = y;
     for (const k of double ? [0, Math.PI] : [0]) {
       const yk = y + k, fin = b.devant(b.R * 2, yk);
       if (t >= n) b.sim.emit({ t: 'eclair', from: { ...b.a.pos, y: b.a.pos.y + 2.4 }, to: { ...fin, y: fin.y + 0.6 }, school: 'feu', vfx: 'rayon' });
       const d = dist(b.a.pos, b.p.pos), e = Math.abs(Math.sin(cap(b.a.pos, b.p.pos) - yk)) * d;
       const cache = obelisques(b).some(o => { const od = dist(b.a.pos, o.pos); return od < d && Math.abs(Math.sin(cap(b.a.pos, o.pos) - cap(b.a.pos, b.p.pos))) * od < o.radius + 0.3 && Math.cos(cap(b.a.pos, o.pos) - cap(b.a.pos, b.p.pos)) > 0; });
-      if (touche <= 0 && !cache && e < 1 && d > 1 && Math.cos(cap(b.a.pos, b.p.pos) - yk) > 0) { b.sim.apply(b.a, b.p, [{ t: 'degats', coef: 2.4, school: 'feu' }, { t: 'statut', id: 'brulure' }], { dodgeable: true }); touche = 1.2; }
+      if (touche <= 0 && !cache && e < 1 && d > 1 && Math.cos(cap(b.a.pos, b.p.pos) - yk) > 0) { b.blesse(2.1, 'feu', [{ t: 'statut', id: 'brulure' }]); touche = 1.2; }
     }
     if (t >= n) n += 0.1; touche -= b.dt; yield 0;
   }
@@ -50,7 +50,7 @@ const jugement: Meca = function* (b) {
   yield 2.2;
 };
 const eclats: Meca = function* (b) {
-  for (let i = 0; i < (b.phase ? 3 : 2); i++) { yield* b.couronne({ n: 26, trou: 0.85, v: 8.5, c: 2.2, e: 'feu', vfx: 'eclat_gres', vers: cap(b.a.pos, b.p.pos) + b.hasard(-1.2, 1.2), d: i ? 1 : 1.2 }); yield 0.35; }
+  for (let i = 0; i < (b.phase ? 3 : 2); i++) { yield* b.couronne({ n: 26, trou: 0.85, v: 8.5, c: 2.2, e: 'feu', vfx: 'eclat_gres', vers: cap(b.a.pos, b.p.pos) + b.hasard(-0.8, 0.8), d: i ? 1 : 1.2 }); yield 0.35; }
   yield 1.4;
 };
 const astre: Meca = function* (b) {
@@ -81,8 +81,8 @@ const eclipse: Meca = function* (b) {
 export const kharzul: Fiche = {
   portee: 3.8,
   phases: [
-    { at: 1, entree: dresse, pause: 1.2, suite: [zenith, poings, rayon, jugement, eclats, puits], heroique: eclipse },
-    { at: 0.66, texte: 'Les fissures de Kharzul s’illuminent.', entree: dresse, pause: 1, suite: [astre, poings, rayon, zenith, jugement, eclats, dresse, puits], heroique: eclipse },
-    { at: 0.33, texte: 'Midi. L’ombre n’existe presque plus.', entree: jugement, pause: 0.75, suite: [rayon, zenith, astre, dresse, jugement, poings, eclats, puits], heroique: eclipse },
+    { at: 1, entree: dresse, pause: 1, suite: [zenith, poings, rayon, jugement, eclats, puits], heroique: eclipse },
+    { at: 0.66, texte: 'Les fissures de Kharzul s’illuminent.', entree: dresse, pause: 0.85, suite: [astre, poings, rayon, zenith, jugement, eclats, dresse, puits], heroique: eclipse },
+    { at: 0.33, texte: 'Midi. L’ombre n’existe presque plus.', entree: jugement, pause: 0.5, suite: [rayon, zenith, astre, dresse, jugement, poings, eclats, puits], heroique: eclipse },
   ],
 };

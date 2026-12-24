@@ -33,7 +33,7 @@ const traque: Meca = function* (b) {
       y += b.hasard(1.4, 2.6); const de = b.point(y, 0.93), yaw = cap(de, b.p.pos), len = b.bord(de, yaw), dernier = i === n - 1;
       b.pose(de); b.a.yaw = yaw; yield i ? 0.3 : 0.9;
       if (dernier) b.sim.removeStatus(b.a, 'boss_absent');
-      b.anim('charge', 1); b.zone({ f: ligne(len, 3), p: de, yaw, d: dernier ? 1.05 : 1, c: dernier ? 4 : 2.8, k: dernier ? 'parade' : 'esquive', vfx: 'trace_griffes', gain: 3 });
+      b.anim('charge', dernier ? 1.15 : 1); b.zone({ f: ligne(len, 3), p: de, yaw, d: dernier ? 1.05 : 1, c: dernier ? 4 : 2.8, k: dernier ? 'parade' : 'esquive', vfx: 'trace_griffes', gain: 3 });
       yield dernier ? 0.85 : 0.75;
       for (let s = 0; s < len; s += 34 * b.dt) { b.sim.move(b.a, Math.sin(yaw) * 34, Math.cos(yaw) * 34, b.dt); yield 0; }
     }
@@ -74,8 +74,8 @@ const saignee: Meca = function* (b) {
 export const fenrath: Fiche = {
   portee: 3,
   phases: [
-    { at: 1, pause: 0.95, suite: [laceration, bonds, saignee, hurlement, laceration, traque] },
-    { at: 0.7, texte: 'La lune perce le toit de la citadelle.', entree: lune, pause: 0.8, suite: [bonds, laceration, meute, saignee, lune, traque, hurlement] },
-    { at: 0.35, texte: '« PLUS DE CHAÎNE. PLUS D’HOMME. »', entree: meute, pause: 0.55, suite: [laceration, saignee, bonds, lune, laceration, traque, meute, hurlement] },
+    { at: 1, pause: 0.8, suite: [laceration, bonds, saignee, hurlement, laceration, traque] },
+    { at: 0.7, texte: 'La lune perce le toit de la citadelle.', entree: lune, pause: 0.7, suite: [bonds, laceration, meute, saignee, lune, traque, hurlement] },
+    { at: 0.35, texte: '« PLUS DE CHAÎNE. PLUS D’HOMME. »', entree: meute, pause: 0.35, suite: [laceration, saignee, bonds, lune, laceration, traque, meute, hurlement] },
   ],
 };

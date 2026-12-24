@@ -147,12 +147,25 @@ export class CarteDonjon {
     for (let j = j0 - 4; j <= j0 + 4; j++) for (let i = i0 - 4; i <= i0 + 4; i++) if (i >= 0 && j >= 0 && i < w && j < h && bon(this.s[j * w + i])) { const e = Math.hypot(i - i0, j - j0); if (e < bd) { bd = e; best = j * w + i; } }
     return best;
   }
+  private bords = new Int8Array(0);
+  /** au ras d'un obstacle, le héros passe-t-il vraiment d'une case à sa voisine ? On le fait glisser de l'une à l'autre. */
+  private franchit(k: number, q: number): boolean {
+    const { w, ox, oz, cell } = this.d; if (!this.bords.length) this.bords = new Int8Array(this.s.length * 9).fill(-1);
+    const i = k * 9 + ((q % w) - (k % w) + 1) * 3 + Math.floor(q / w) - Math.floor(k / w) + 1;
+    if (this.bords[i] < 0) {
+      const x = ox + ((q % w) + 0.5) * cell, z = oz + (Math.floor(q / w) + 0.5) * cell, p: Vec3 = { x: ox + ((k % w) + 0.5) * cell, y: this.y[k], z: oz + (Math.floor(k / w) + 0.5) * cell }; this.d.collide(p, 0.42, 1.8);
+      for (let n = 0; n < 10; n++) { const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz) || 1, v = Math.min(0.2, d); p.x += (dx / d) * v; p.z += (dz / d) * v; this.d.collide(p, 0.42, 1.8); }
+      this.bords[i] = Math.hypot(p.x - x, p.z - z) < 0.45 ? 1 : 0;
+    }
+    return this.bords[i] === 1;
+  }
   private cherche(a: number, b: number) {
     const { w, openDoors, doors } = this.d, S = this.s, Y = this.y, close = doors.map((q) => !openDoors?.has(q.id));
     const passe = (k: number) => S[k] > 0 && (S[k] < 10 || !close[S[k] - 10]);
     const l = this.G.chemin(a, b, (q, k, diag) => {
       if (!passe(q) || Math.abs(Y[q] - Y[k]) > (diag ? 1.5 : 1.05)) return Infinity;
       if (diag && (!passe(Math.floor(q / w) * w + (k % w)) || !passe(Math.floor(k / w) * w + (q % w)))) return Infinity;
+      if ((S[q] === 2 || S[k] === 2) && S[q] < 10 && S[k] < 10 && !this.franchit(k, q)) return Infinity;
       return (diag ? 1.414 : 1) * (S[q] === 2 ? 1.8 : 1);
     });
     return l && tendre(l, w, (k, d) => (S[k] === 1 || (S[k] >= 10 && !close[S[k] - 10])) && Math.abs(Y[k] - Y[d]) <= 1.05);

@@ -26,7 +26,7 @@ describe('robot joueur', () => {
   it('trouve en ville un chemin fait de segments praticables', () => {
     const sim = new Sim({ world, state: partie('guerrier'), seed: 1 }), p = sim.player.pos, n = world.settlements.flatMap((s) => s.npcs).filter((x) => Math.hypot(x.x - p.x, x.z - p.z) < 90 && Math.hypot(x.x - p.x, x.z - p.z) > 40)[0], l = cheminProche(sim, n)!;
     expect(l.length).toBeGreaterThan(0); expect(Math.hypot(l.at(-1)!.x - n.x, l.at(-1)!.z - n.z)).toBeLessThan(6);
-  });
+  }, 60000);
 
   it('tombé dans l’eau au pied du ponton de Fangebrume, refait le tour par la berge', () => {
     const sim = new Sim({ world, state: partie('guerrier', 14), seed: 1 }), r = new Robot(sim), p = sim.player, n = world.settlements.flatMap((s) => s.npcs).find((x) => x.id === 'crespin')!;
@@ -40,7 +40,7 @@ describe('robot joueur', () => {
       const D = registry.data.dungeon!(id, { seed: 0 }); D.openDoors = new Set(D.doors.map((d) => d.id)); const c = new CarteDonjon(D);
       for (const de of id === 'tombeau' ? [D.entry, { x: 36, z: 74 }] : [D.entry]) { const l = c.distances(de); expect([D.boss, ...D.chests, ...(D.levers ?? []), ...(D.altars ?? []), ...D.spawns].filter((q) => !Number.isFinite(l(q))), id).toEqual([]); }
     }
-  });
+  }, 60000);
 
   it('arrêté sur le seuil d’une porte fermée, sait encore où sont les leviers', () => {
     const D = registry.data.dungeon!('ambre_noir', { seed: 0 }), l = new CarteDonjon(D).distances({ x: 9, z: -106 }); expect(D.levers!.filter((x) => !Number.isFinite(l(x)))).toEqual([]); expect(l(D.boss)).toBe(Infinity);

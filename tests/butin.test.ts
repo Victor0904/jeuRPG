@@ -198,7 +198,7 @@ describe('ordres, boutique, niveaux', () => {
     expect(price).toBeGreaterThan(it_.value * 3); expect(b.sim.cmd({ t: 'vendre', uid: it_.uid }).ok).toBe(true); expect(st.gold).toBe(1e6 - price + it_.value); expect(st.bag.length).toBe(0);
     const back = st.shop!.stock.findIndex((x) => x.rachat); expect(b.sim.cmd({ t: 'acheter', index: back }).ok).toBe(true); expect(st.gold).toBe(1e6 - price); expect(st.bag[0].uid).toBe(it_.uid); expect(st.shop!.stock.some((x) => x.rachat)).toBe(false);
     st.playtime += 800; expect(shopOf(b.sim)).not.toBe(s);
-    st.bag = ['commun', 'inhabituel', 'rare', 'epique'].map((r, k) => makeItem(dice(k + 40), { cls: 'pretre', ilvl: 10, rarity: r as Rarity, slot: 'cape' })); expect(b.sim.cmd({ t: 'vendre_rebut', max: 'inhabituel' }).ok).toBe(true); expect(st.bag.map((x) => x.rarity)).toEqual(['rare', 'epique']);
+    st.bag = ['commun', 'inhabituel', 'rare', 'epique'].map((r, k) => makeItem(dice(k + 40), { cls: 'pretre', ilvl: 10, rarity: r as Rarity, slot: 'cape' })); expect(b.sim.cmd({ t: 'vendre_rebut', max: 'inhabituel' }).ok).toBe(true); expect(st.bag.map((x) => x.rarity)).toEqual(['rare', 'epique']); const garde = st.bag[0]; garde.verrou = true; b.sim.cmd({ t: 'vendre_rebut', max: 'rare' }); expect(st.bag).toContain(garde); delete garde.verrou; b.sim.cmd({ t: 'vendre_rebut', max: 'rare' }); expect(st.bag).not.toContain(garde);
   });
   it('monter de niveau : reste conservé, soin complet, sorts annoncés, arrêt à 30', () => {
     const b = banc({ cls: 'magicien', etat: { ...hero('magicien'), pos: { x: 0, y: 0, z: 0 } } }), st = b.sim.state; b.j.hp = 5;

@@ -6,14 +6,14 @@ import { memoire, scene, type Memoire } from './memoire';
 
 export const MAX_CONTACT = 3;
 const M = (a: Actor) => a.ai.m as Memoire;
-const rangs: Actor[] = [], tenants: Actor[] = [], attente: Actor[] = [];
+const corps: Actor[] = [], rangs: Actor[] = [], tenants: Actor[] = [], attente: Actor[] = [];
 const parAngle = (a: Actor, b: Actor) => M(a).angle - M(b).angle;
 
 /** Appelé dix fois par seconde. */
 export function foule(sim: SimApi) {
-  const S = scene(sim), L = S.actifs, now = sim.time;
-  L.length = 0;
-  for (const a of sim.actors.values()) if (a.kind === 'monstre' && !a.dead && a.faction === 'ennemi') { memoire(sim, a); L.push(a); }
+  const S = scene(sim), L = corps, now = sim.time;
+  S.actifs.length = L.length = 0;
+  for (const a of sim.actors.values()) if (a.kind === 'monstre' && !a.dead && a.faction !== 'neutre') { memoire(sim, a); L.push(a); if (a.faction === 'ennemi') S.actifs.push(a); }   // les alliés de rencontre se placent aussi, sans compter parmi les ennemis
   // écart entre voisins : chacun prend la moitié du chemin
   for (let i = 0; i < L.length; i++) { const m = M(L[i]); m.sx = 0; m.sz = 0; }
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {

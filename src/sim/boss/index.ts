@@ -6,6 +6,7 @@ import { dropAt, makeItem } from '../loot';
 import type { Actor } from '../types';
 import { Combat, enCours, type Fiche } from './combat';
 import { modifieFaille } from './faille';
+import { defiHeroique, etendard } from './heroique';
 import { amenkhar } from './amenkhar';
 import { fenrath } from './fenrath';
 import { goulbrak } from './goulbrak';
@@ -35,7 +36,7 @@ function tresors(sim: SimApi, a: Actor) {
 
 const actif = new WeakMap<object, Combat>();                          // clé : l'acteur
 for (const [id, f] of Object.entries(fiches)) registry.bosses[id] = {
-  init(sim, a) { const c = new Combat(sim, a, f); c.surEngage = () => modifieFaille(c); actif.set(a, c); },
+  init(sim, a) { const c = new Combat(sim, a, f); c.surEngage = () => { modifieFaille(c); defiHeroique(c); }; c.surPhase = () => etendard(c); actif.set(a, c); },
   update(sim, a, dt) { if (!actif.has(a)) this.init(sim, a); actif.get(a)!.pas(dt); },
   end(sim, a, win) { actif.get(a)?.termine(win); if (win) tresors(sim, a); },
 };

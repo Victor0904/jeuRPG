@@ -128,7 +128,7 @@ const D = (fond: string, ciel: string, sol: string, cle: string, force: number, 
   ({ fond, ciel, sol, cle, force, densite, ombres, lumieres, saturation, braises, poussiere });
 export const DONJONS: Record<DungeonTheme, AmbianceDonjon> = {
   mine_cuivre: D('#12161a', '#4a5a68', '#40301f', '#8fa4b4', 0.5, 0.014),
-  crypte: D('#0c1218', '#3d5068', '#23262c', '#86a4c8', 0.55, 0.016),
+  crypte: D('#0d1514', '#465a5e', '#24282a', '#9ab4b8', 0.5, 0.018, '#e0ece8', '#f4f0de', 0.86),
   mine_ambre: D('#181208', '#5c5444', '#54391a', '#c0a070', 0.45, 0.015),
   racines: D('#0e1712', '#465f50', '#3c3a20', '#9cc08c', 0.55, 0.014),
   galeries: D('#0b1716', '#3c5c5a', '#232e26', '#84b4ac', 0.5, 0.018),

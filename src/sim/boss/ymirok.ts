@@ -84,8 +84,8 @@ const tombe: Meca = function* (b) {
 export const ymirok: Fiche = {
   portee: 4.4,
   phases: [
-    { at: 1, entree: reveil, pause: 1.1, suite: [balayages, hache, pietine, souffle, hache, boules], heroique: tombe },
-    { at: 0.66, texte: '« PETIT FEU. PETIT CŒUR. »', entree: blizzard, pause: 0.95, suite: [hache, balayages, boules, pietine, blizzard, souffle, hache], heroique: tombe },
-    { at: 0.33, texte: '« L’HIVER NE FINIT PAS. »', entree: allume, pause: 0.7, suite: [pietine, hache, boules, balayages, souffle, hache, blizzard], heroique: tombe },
+    { at: 1, entree: reveil, pause: 0.95, suite: [balayages, hache, pietine, souffle, hache, boules], heroique: tombe },
+    { at: 0.66, texte: '« PETIT FEU. PETIT CŒUR. »', entree: blizzard, pause: 0.8, suite: [hache, balayages, boules, pietine, blizzard, souffle, hache], heroique: tombe },
+    { at: 0.33, texte: '« L’HIVER NE FINIT PAS. »', entree: allume, pause: 0.45, suite: [pietine, hache, boules, balayages, souffle, hache, blizzard], heroique: tombe },
   ],
 };

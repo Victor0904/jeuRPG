@@ -123,7 +123,7 @@ describe('obstacles', () => {
       p.image(dt); t += dt; n++; const { x, y, z } = c.position; expect(Number.isFinite(x + y + z)).toBe(true);
       if (E) { if (E.bil(E.c.S, x, z) <= 0 || y > E.bil(E.c.H, x, z)) murs++; if (E.libre(x, z)) sous = Math.max(sous, E.hauteur(x, z) - y); continue; }   // murs et voûtes ; les gouffres et les piliers fins ne comptent pas
       sous = Math.max(sous, p.sim.space.heightAt(x, z) - y); 
-      for (const k of p.sim.world.collidersNear(x, z, 12)) { const w = k.k === 'b' ? k.yaw : 0, s = Math.sin(w), q = Math.cos(w), X = x - k.x, Z = z - k.z; if (y > k.y && y < k.y + k.h && (k.k === 'c' ? k.r > 1 && Math.hypot(X, Z) < k.r : Math.abs(X * q - Z * s) < k.hx && Math.abs(X * s + Z * q) < k.hz)) { murs++; break; } }   // rayon ≤ 1 m : ignoré par Space.ray
+      for (const k of p.sim.world.collidersNear(x, z, 12)) { const w = k.k === 'b' ? k.yaw : 0, s = Math.sin(w), q = Math.cos(w), X = x - k.x, Z = z - k.z; if (y > k.y && y < k.y + k.h && (k.k === 'c' ? Math.hypot(X, Z) < k.r : Math.abs(X * q - Z * s) < k.hx && Math.abs(X * s + Z * q) < k.hz)) { murs++; break; } }
     }
     return { murs: murs / n, sous };
   };
@@ -132,11 +132,20 @@ describe('obstacles', () => {
     const c = oeil(), p = partie(vrai, joueur(20), c); p.sim.enter('crypte'); p.cam.enter(null, null, p.sim); for (const d of p.sim.dungeon!.doors) p.sim.dungeon!.openDoors!.add(d.id); for (const a of [...p.sim.actors.values()]) if (a !== p.sim.player) p.sim.remove(a.id);
     const r = promene(p, c, 60, 99); expect(r.murs).toBe(0); expect(r.sous).toBeLessThan(0.02);
   }, 30_000);
-  it('vrai relief : jamais sous terre, dans quatre régions', () => {
-    for (const [x, z] of [[-1655, 1590], [1900, -430], [-1600, -1400], [200, 1700]]) {
+  it('vrai relief : jamais sous terre ni dans un tronc, dans six régions', () => {
+    for (const [x, z] of [[-1655, 1590], [1900, -430], [-1600, -1400], [200, 1700], [-300, 700], [-1160, 1010]]) {
       const st = joueur(20), c = oeil(); st.pos = { x, y: vrai.heightAt(x, z), z }; const p = partie(vrai, st, c); p.cam.enter(null, null, p.sim); const r = promene(p, c, 25, Math.abs(x) + 3); expect(r.sous, `${x},${z}`).toBeLessThan(0); expect(r.murs, `${x},${z}`).toBeLessThan(0.002);
     }
   }, 60_000);
+  it('un tronc entre la caméra et le héros : la vue passe à côté, en douceur, puis revient', () => {
+    for (const x of [-0.3, 0, 0.35]) {
+      const w = terrainEssai(), c = oeil(), l: ReturnType<WorldData['collidersNear']> = []; w.collidersNear = () => l; const st = joueur(20); st.pos = { x: 60, y: w.heightAt(60, 60), z: 60 }; const p = partie(w, st, c); p.cam.enter(null, null, p.sim);
+      const T = { k: 'c' as const, x: 60 + x, z: 57.4, y: st.pos.y - 1, r: 0.4, h: 9 }; l.push(T); let a = c.position.clone(), pire = 0;
+      for (let i = 0; i < 90; i++) { p.image(1 / 60); if (i > 1) pire = Math.max(pire, c.position.distanceTo(a) * 60); a = c.position.clone(); }
+      const j = p.sim.player.pos, dx = j.x - a.x, dz = j.z - a.z, L = Math.hypot(dx, dz); expect(Math.abs((T.x - a.x) * dz - (T.z - a.z) * dx) / L, `tronc à ${x}`).toBeGreaterThan(T.r + 0.05); expect(pire).toBeLessThan(9);
+      p.jeu.touche('KeyW', true); for (let i = 0; i < 180; i++) p.image(1 / 60); p.jeu.touche('KeyW', false); const h = p.sim.player.pos, R = p.profil.reglages; expect(Math.hypot(c.position.x - h.x, c.position.z - h.z)).toBeGreaterThan(R.distance * 0.6);
+    }
+  });
   it('coûte moins de 0,15 ms par image dans un donjon', () => {
     const c = oeil(), p = partie(vrai, joueur(20), c); p.sim.enter('crypte'); p.cam.enter(null, null, p.sim); p.image(1 / 60); const t = performance.now(); for (let i = 0; i < 2000; i++) p.cam.update(1 / 60, p.sim, 0.5); const ms = (performance.now() - t) / 2000; console.info(`caméra : ${ms.toFixed(4)} ms`); expect(ms).toBeLessThan(0.15);
   });

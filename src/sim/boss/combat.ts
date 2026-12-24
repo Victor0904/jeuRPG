@@ -3,6 +3,7 @@
 import { BOSSES, type BossDef } from '../../data/bosses';
 import { chemin } from '../ai/chemin';
 import type { SimApi } from '../api';
+import { heroHp, levelFactor } from '../curves';
 import type { Actor, AnimTag, Effect, School, Shape, SimEvent, TelegraphKind, Vec3 } from '../types';
 
 export type Suite<T = void> = Generator<number, T, void>;
@@ -34,8 +35,10 @@ export const ecart = (a: number, b: number) => { const d = (a - b) % TAU; return
 export const dist = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.z - b.z);
 export const cap = (de: Vec3, vers: Vec3) => Math.atan2(vers.x - de.x, vers.z - de.z);
 
-/** Dégâts d'un coup de boss. Le court sursis qui suit évite que deux zones ou dix projectiles superposés tuent d'un seul coup. */
-export const coup = (c: number, e: School = 'physique', plus: Effect[] = []): Effect[] => [{ t: 'degats', coef: c * (c >= 1 ? +((globalThis as any).process?.env.K ?? 1) : 1), school: e }, ...(c >= 1 ? [{ t: 'statut', id: 'sursis' } as Effect] : []), ...plus];
+/** Poids d'un coup annoncé (coefficient ≥ 1) : une erreur sur cinq doit pouvoir coûter le combat. Les flaques et traînées (< 1) gardent leur prix. */
+const FORCE = 1.6;
+/** Part de vie arrachée par point de Rupture d'une grande mécanique réussie (%) : bien jouer raccourcit le combat, même cinq niveaux trop bas. */
+const RECOMPENSE = 0.2;
 
 /** combat en cours, un par simulation : reçoit les événements (voir index.ts) */
 export const enCours = new WeakMap<SimApi, Combat>();
@@ -120,12 +123,13 @@ export class Combat {
     this.principal = { t: 0, tenace: false, g: (function* () { yield* b.souffle(b.def.arrivee); if (e) yield* e(b); })() };   // aucun coup avant la fin de l'animation d'entrée
     this.surEngage?.();
   }
-  surEngage?: () => void;
+  surEngage?: () => void; surPhase?: () => void;
   private changePhase(ph: Phase) {
     this.coupe(); this.phase++; this.rang = 0; this.entrant = true;
     this.sim.emit({ t: 'phase', id: this.a.id, phase: this.phase + 1, text: ph.texte });
     const b = this;
     this.principal = { t: 0, tenace: false, g: (function* () { b.anim('rugit', 1.5); yield 1.5; if (ph.entree) yield* ph.entree(b); })() };
+    this.surPhase?.();
   }
   /** Arrête l'attaque en cours : fil principal, fils non tenaces, coups annoncés pas encore partis. */
   coupe() {
@@ -146,7 +150,7 @@ export class Combat {
     if (!this.actif) return;
     const { sim, a } = this;
     this.coupeTout(); this.actif = false; this.fini = win; enCours.delete(sim);
-    for (const id of ['boss_garde', 'boss_absent', 'boss_fissure', 'boss_rage']) sim.removeStatus(a, id);
+    for (const id of ['boss_garde', 'boss_absent', 'boss_fissure', 'boss_rage', 'boss_ralliement']) sim.removeStatus(a, id);
     sim.emit({ t: 'boss_fin', id: a.id, win, first: win && this.premier, underlevel: Math.max(0, a.level - sim.state.level) });
     if (win) { this.dit(this.def.victoire, 'succes'); return; }
     for (const x of [...a.statuses]) sim.removeStatus(a, x.def.id);                       // saignements et poisons du héros compris
@@ -169,7 +173,7 @@ export class Combat {
   statut(id: string, dur?: number, qui = this.a) { this.sim.addStatus(this.a, qui, id, { dur }); }
   /** Mécanique réussie : remplit la Rupture de n %. Les grandes (n ≥ 10) arrachent aussi une part de vie maximale, quel que soit le niveau du héros. */
   reussite(n: number) {
-    if (n >= 10) this.sim.apply(this.p, this.a, [{ t: 'degats', coef: 0, pctMax: n * 0.13, school: 'physique', noCrit: true }]);
+    if (n >= 10) this.sim.apply(this.p, this.a, [{ t: 'degats', coef: 0, pctMax: n * RECOMPENSE, school: 'physique', noCrit: true }]);
     this.sim.addRupture(this.a, this.a.maxRupture * n / 100);
   }
   hasard(a: number, b: number) { return this.sim.range(a, b); }
@@ -223,7 +227,7 @@ export class Combat {
       sim.move(a, Math.sin(o.yaw) * o.v, Math.cos(o.yaw) * o.v, this.dt); a.loco = 'sprint'; this.bouge = true; fait += pas;
       if (!touche && sim.dist(a, p) < 0.4) {
         const pv = p.hp + p.shield; touche = true;
-        sim.apply(a, p, coup(o.c, o.e, o.plus), { dodgeable: true });
+        this.blesse(o.c, o.e, o.plus);
         if (p.hp + p.shield < pv && !o.traverse) return 'touche';
       }
       if (o.surPas?.()) return 'stop';
@@ -247,9 +251,20 @@ export class Combat {
   entraine(vers: Vec3, v: number) { const y = cap(this.p.pos, vers); if (dist(this.p.pos, vers) > 1.5 || v < 0) this.sim.move(this.p, Math.sin(y) * v, Math.cos(y) * v, this.dt); }
 
   // ───────────── Attaques
+  /** Dégâts d'un coup de boss. L'écart de niveau joue déjà par levelFactor : la vie plus courte d'un héros plus jeune ne compte pas une seconde fois,
+   *  et chaque coup pèse un dixième de moins à cinq niveaux d'écart, car le combat dure bien plus longtemps.
+   *  En héroïque, la difficulté vient des épreuves ajoutées (heroique.ts) : les coups y sont un peu moins lourds ; en Faille, des paliers
+   *  (+6 % de dégâts chacun) et de leurs modificateurs, dont l'écho qui double chaque grand coup.
+   *  Le court sursis qui suit évite que deux zones ou dix projectiles superposés tuent d'un seul coup. */
+  degats(c: number, e: School = 'physique', plus: Effect[] = []): Effect[] {
+    const coef = c * (c >= 1 ? FORCE : 1) * (this.heroique ? 0.9 : this.sim.dungeon?.id === 'faille' ? 0.55 : 1) * Math.min(1, heroHp(this.p.level) / heroHp(this.a.level) / levelFactor(this.a.level, this.p.level) ** 1.5);
+    return [{ t: 'degats', coef, school: e }, ...(c >= 1 ? [{ t: 'statut', id: 'sursis' } as Effect] : []), ...plus];
+  }
+  /** touche le joueur tout de suite (rayon, charge, mécanique manquée) ; esquivable : une roulade passe au travers */
+  blesse(c: number, e?: School, plus?: Effect[], esquivable = true) { this.sim.apply(this.a, this.p, this.degats(c, e, plus), { dodgeable: esquivable }); }
   zone(o: Zone): number {
     const { sim, a, p } = this, dur = o.dur ?? 0, pos = o.p ?? { ...a.pos }, yaw = o.yaw ?? a.yaw;
-    const effects = o.c ? coup(o.c, o.e, o.plus) : o.plus ?? [];
+    const effects = o.c ? this.degats(o.c, o.e, o.plus) : o.plus ?? [];
     const zid = sim.telegraph(a, {
       shape: o.f, pos, yaw, delay: o.d, kind: o.k ?? 'esquive', school: o.e ?? 'physique', effects, follow: o.suit, dur: o.dur, tick: o.tick, vfx: o.vfx,
       onFire: !o.gain && !o.fait && !(this.modifs.has('echo') && o.c) ? undefined : hit => {
@@ -280,7 +295,7 @@ export class Combat {
   tire(o: { yaw: number; v: number; r: number; portee: number; c: number; e: School; vfx?: string; p?: Vec3; guide?: number; perce?: number; explose?: Shape; plus?: Effect[] }) {
     const a = this.a, p = o.p ?? a.pos;
     return this.sim.shoot(a, { pos: { x: p.x, y: p.y + 1.1, z: p.z }, yaw: o.yaw, speed: o.v, radius: o.r, range: o.portee, homing: o.guide, targetId: o.guide ? this.p.id : undefined, pierce: o.perce, explode: o.explose,
-      effects: coup(o.c, o.e, o.plus), school: o.e, vfx: o.vfx });
+      effects: this.degats(o.c, o.e, o.plus), school: o.e, vfx: o.vfx });
   }
   /** Couronne de n projectiles avec une brèche de `trou` radians, annoncée par un cercle au contact. */
   *couronne(o: { n: number; trou: number; vers?: number; v: number; c: number; e: School; vfx?: string; r?: number; d?: number }): Suite {
@@ -308,13 +323,13 @@ export class Combat {
   }
   /** Toute l'arène explose sauf les refuges : la roulade ne sauve pas. Vrai si le joueur s'est abrité. */
   *cataclysme(o: { refuges: Vec3[]; r: number; d: number; c: number; e: School; gain: number; anim?: AnimTag; vfx?: string; plus?: Effect[]; dehors?: (p: Vec3) => boolean }): Suite<boolean> {
-    const { sim, a, p } = this;
+    const { p } = this;
     this.anim(o.anim ?? 'charge', o.d + 0.4);
     this.zone({ f: cercle(this.R + 6), p: this.centre, d: o.d, e: o.e, vfx: o.vfx });
     for (const r of o.refuges) this.zone({ f: cercle(o.r), p: r, d: o.d, k: 'refuge', e: o.e });
     yield o.d;
     const sauf = o.refuges.some(r => dist(r, p.pos) < o.r + 0.15);
-    if (sauf) this.reussite(o.gain); else sim.apply(a, p, coup(o.c, o.e, o.plus), { dodgeable: false });
+    if (sauf) this.reussite(o.gain); else this.blesse(o.c, o.e, o.plus, false);
     return sauf;
   }
   /** Station à occuper `tient` s (cercle bleu) avant `dur` s. */

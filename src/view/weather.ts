@@ -6,7 +6,6 @@ import * as THREE from 'three';
 import type { Vec3 } from '../sim/types';
 import type { Quality, SharedUniforms } from './types';
 import { GLSL_BRUME, type Ciel } from './sky';
-import { FEU } from './palette';
 
 // ───────────── Abri : profondeur vue du ciel autour de la caméra. Même interface « shadow » que les cascades.
 const DEMI = 26, PORTEE = 160;
@@ -167,48 +166,9 @@ class Nuee {
   }
 }
 
-// ───────────── Foudre : ruban brisé, recalculé à chaque impact
-const SEG = 420;
-class Eclair {
-  mesh: THREE.Mesh; vie = 0; private pos = new Float32Array(SEG * 4 * 3); private cote = new Float32Array(SEG * 4 * 4); private geo = new THREE.BufferGeometry(); private u = { uK: { value: 0 }, uC: { value: new THREE.Color(FEU.eclair) } }; private n = 0;
-  constructor() {
-    const idx = new Uint16Array(SEG * 6);
-    for (let i = 0; i < SEG; i++) idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3], i * 6);
-    this.geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3)); this.geo.setAttribute('cote', new THREE.BufferAttribute(this.cote, 4)); this.geo.setIndex(new THREE.BufferAttribute(idx, 1));
-    this.mesh = new THREE.Mesh(this.geo, new THREE.ShaderMaterial({
-      uniforms: this.u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      vertexShader: `attribute vec4 cote; varying float vX; varying float vF; void main() { vec3 a = normalize(cote.xyz), s = normalize(cross(a, position - cameraPosition)); float w = abs(cote.w), d = length(position - cameraPosition);
-        vX = sign(cote.w); vF = w; gl_Position = projectionMatrix * viewMatrix * vec4(position + s * vX * w * (1. + d * .006), 1.); }`,
-      fragmentShader: `varying float vX; varying float vF; uniform float uK; uniform vec3 uC; void main() { float x = abs(vX); gl_FragColor = vec4(uC * uK * (16. * smoothstep(.17, .03, x) + .9 * pow(1. - x, 3.)) * min(1., vF * 1.4 + .25), 1.); }`,
-    }));
-    this.mesh.frustumCulled = false; this.mesh.visible = false; this.mesh.renderOrder = 60;
-  }
-  private segment(a: THREE.Vector3, b: THREE.Vector3, w: number) {
-    if (this.n >= SEG) return;
-    const i = this.n++ * 4, dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
-    for (let k = 0; k < 4; k++) { const p = k < 2 ? a : b; p.toArray(this.pos, (i + k) * 3); this.cote.set([dx, dy, dz, k % 2 ? w : -w], (i + k) * 4); }
-  }
-  private branche(a: THREE.Vector3, b: THREE.Vector3, w: number, pas: number, prof: number) {
-    const d = new THREE.Vector3().subVectors(b, a), l = d.length(), p = a.clone(), q = new THREE.Vector3();
-    for (let i = 1; i <= pas; i++) {
-      const j = i === pas ? 0 : l / pas * 0.36;
-      q.copy(a).addScaledVector(d, i / pas).add(new THREE.Vector3((Math.random() - 0.5) * 2 * j, (Math.random() - 0.5) * j, (Math.random() - 0.5) * 2 * j));
-      this.segment(p, q, w * (prof ? 1 - i / pas * 0.8 : 1));
-      if (prof < 2 && i < pas - 1 && Math.random() < (prof ? 0.05 : 0.13)) this.branche(q, q.clone().add(new THREE.Vector3((Math.random() - 0.5) * l * 0.35, -l * (0.12 + Math.random() * 0.16), (Math.random() - 0.5) * l * 0.35)), w * 0.42, prof ? 9 : 16, prof + 1);
-      p.copy(q);
-    }
-  }
-  frappe(p: Vec3) {
-    this.n = 0; const bas = new THREE.Vector3(p.x, p.y, p.z), h = new THREE.Vector3(p.x + (Math.random() - 0.5) * 130, p.y + 330, p.z + (Math.random() - 0.5) * 130);
-    this.branche(h, bas, 0.55, 62, 0);
-    this.geo.setDrawRange(0, this.n * 6); this.geo.getAttribute('position').needsUpdate = this.geo.getAttribute('cote').needsUpdate = true; this.vie = 0.42; this.mesh.visible = true;
-  }
-  maj(dt: number) { if (this.vie <= 0) return; this.vie -= dt; this.mesh.visible = this.vie > 0; const t = 1 - this.vie / 0.42; this.u.uK.value = t < 0.18 ? 1 : (0.75 * (1 - t)) * (0.55 + 0.45 * Math.sign(Math.sin(t * 46))); }
-}
-
 /** Relie les conditions du ciel aux particules, à l'humidité du sol et à la foudre. */
 export class Intemperies {
-  readonly groupe = new THREE.Group(); readonly abri: Abri; private nuees: Record<Genre, Nuee>; private eclair = new Eclair(); private ciel: Ciel; private shared: SharedUniforms; private part = 1; private prochain = 4; private angle = 0.7; private t = 0; private rebond = 0;
+  readonly groupe = new THREE.Group(); readonly abri: Abri; private nuees: Record<Genre, Nuee>; private ciel: Ciel; private shared: SharedUniforms; private part = 1; private prochain = 4; private angle = 0.7; private t = 0; private rebond = 0;
   private commun: Record<string, THREE.IUniform>; private secousse: (a: number, d?: number) => void;
   /** profondeur demi-résolution fournie par post.ts : adoucit les voiles contre le décor */
   readonly profondeur = { uProf: { value: null as THREE.Texture | null }, uProfForme: { value: new THREE.Vector4() } };
@@ -217,19 +177,22 @@ export class Intemperies {
     this.commun = { ...ciel.uniforms, ...this.abri.uniforms, ...this.profondeur, uBruit: { value: ciel.bruit }, uT: shared.uTime, uPixel: { value: 0.001 }, uCiel: { value: new THREE.Color() }, uSoleil: { value: new THREE.Color() } };
     this.nuees = Object.fromEntries((Object.keys(GENRES) as Genre[]).map((g) => [g, new Nuee(g, this.commun, this.abri, renderer.capabilities.reversedDepthBuffer)])) as Record<Genre, Nuee>;
     for (const n of Object.values(this.nuees)) this.groupe.add(n.mesh);
-    this.groupe.add(this.eclair.mesh); this.groupe.name = 'meteo'; scene.add(this.groupe);
+    this.groupe.name = 'meteo'; scene.add(this.groupe);
   }
   regler(q: Quality) { this.part = q.particles; }
   /** à l'arrivée dans un lieu : le sol a déjà l'état que la météo lui aurait donné */
   installer(mouille: number, blanc: number) { this.shared.uWet.value = mouille; this.shared.uSnow.value = blanc; }
   get precipite() { const t = this.ciel.temps; return Math.max(t.pluie, t.neige, t.cendres, this.ciel.particules.feuilles, this.ciel.particules.neige) > 0.01; }
 
+  /** éclairs adoucis (joueurs photosensibles) : une lueur faible et lente, sans rebond */
+  doux = false;
+  /** lumière et secousse d'un impact ; le tracé de l'éclair appartient aux effets (src/view/vfx) */
   foudre(p: Vec3, cam: THREE.Vector3) {
-    this.eclair.frappe(p); const d = Math.hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z);
+    const d = Math.hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z);
     this.flash(Math.min(1, 0.45 + 90 / (d + 60)), p.x - cam.x, 120, p.z - cam.z);
     this.secousse(Math.min(0.9, 26 / (d + 12)), 0.5);
   }
-  private flash(f: number, x: number, y: number, z: number) { this.ciel.eclair = Math.max(this.ciel.eclair, f); this.ciel.eclairDir.set(x, y, z).normalize(); }
+  private flash(f: number, x: number, y: number, z: number) { this.ciel.eclair = Math.max(this.ciel.eclair, this.doux ? f * 0.16 : f); this.ciel.eclairDir.set(x, y, z).normalize(); }
 
   maj(dt: number, cam: THREE.PerspectiveCamera, solY: number, hauteurPx: number) {
     const s = this.shared, t = this.ciel.temps, a = this.ciel.particules, n = this.nuees, p = cam.position, dehors = !this.ciel.donjon;
@@ -254,11 +217,10 @@ export class Intemperies {
     const u3 = n.sable.maj(dt, t.sable, q, p, y, vx * 19, -0.6, vz * 19); if (u3) (u3.uTeinte.value as THREE.Color).copy(this.ciel.uniforms.r_brume.value).multiplyScalar(1.12);
     const voile = Math.min(1, t.sable + Math.max(0, t.voile - 0.5) * 1.6 + (dehors ? 0 : a.poussiere * 0.35)), vv = dehors ? 9 : 0.5, u4 = n.voile.maj(dt, voile, Math.max(0.35, q), p, solY + 4.5, vx * vv + 0.1, 0, vz * vv);
     if (u4) (u4.uTeinte.value as THREE.Color).setRGB(0.34 * voile, 0, 0);
-    this.eclair.maj(dt);
     // éclairs lointains dans les nuages, purement visuels ; un second flash suit souvent le premier
     if (t.eclairs > 0.4) {
       this.prochain -= dt;
-      if (this.rebond > 0 && (this.rebond -= dt) <= 0) this.ciel.eclair = Math.max(this.ciel.eclair, 0.35);
+      if (this.rebond > 0 && (this.rebond -= dt) <= 0 && !this.doux) this.ciel.eclair = Math.max(this.ciel.eclair, 0.35);
       if (this.prochain <= 0) { this.prochain = 3 + Math.random() * 9; const x = Math.random() * 6.283; this.flash(0.22 + Math.random() * 0.25, Math.cos(x), 0.35, Math.sin(x)); this.rebond = 0.09 + Math.random() * 0.08; }
     }
   }

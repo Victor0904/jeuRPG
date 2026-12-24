@@ -48,7 +48,7 @@ const malediction: Meca = function* (b) {
   yield* b.tourne(0.3); b.anim('lance_sort', 1.2); b.dit('Vous êtes maudit : purifiez-vous sur l’autel solaire !');
   yield 0.8; b.sim.addStatus(b.a, b.p, 'malediction_royale', { dur: 9 });
   b.station({ p: b.point(cap(b.centre, b.p.pos) + Math.PI + b.hasard(-0.7, 0.7), 0.7), r: 2.4, dur: 8.6, tient: 0.8, vfx: 'autel_solaire', fait: () => { b.sim.removeStatus(b.p, 'malediction_royale'); b.reussite(16); b.dit('Malédiction levée.', 'succes'); },
-    rate: () => { b.sim.removeStatus(b.p, 'malediction_royale'); b.sim.apply(b.a, b.p, [{ t: 'degats', coef: 5, school: 'ombre' }], { dodgeable: false }); } });
+    rate: () => { b.sim.removeStatus(b.p, 'malediction_royale'); b.blesse(5, 'ombre', [], false); } });
   yield 0.6;
 };
 const tempete: Meca = function* (b) {
@@ -77,8 +77,8 @@ const dalles = damier(3, 1.5), decret = damier(6, 1.1);
 export const amenkhar: Fiche = {
   portee: 3.6,
   phases: [
-    { at: 1, pause: 1.1, suite: [crosse, bandelettes, dalles, crosse, scarabees, malediction, tempete] },
-    { at: 0.72, texte: '« Trouve-moi, pillard. »', entree: sarcophages, pause: 0.95, suite: [crosse, sablier, malediction, tempete, crosse, bandelettes, sarcophages], heroique: decret },
-    { at: 0.36, texte: '« Ton temps coule plus vite que le mien. »', entree: sablier, pause: 0.7, suite: [malediction, dalles, crosse, tempete, sarcophages, bandelettes, scarabees, sablier], heroique: decret },
+    { at: 1, pause: 0.95, suite: [crosse, bandelettes, dalles, crosse, scarabees, malediction, tempete] },
+    { at: 0.72, texte: '« Trouve-moi, pillard. »', entree: sarcophages, pause: 0.8, suite: [crosse, sablier, malediction, tempete, crosse, bandelettes, sarcophages], heroique: decret },
+    { at: 0.36, texte: '« Ton temps coule plus vite que le mien. »', entree: sablier, pause: 0.45, suite: [malediction, dalles, crosse, tempete, sarcophages, bandelettes, scarabees, sablier], heroique: decret },
   ],
 };

@@ -38,7 +38,7 @@ export function creerDecor(terrain?: { relief: Relief }): Decor {
     },
     update(dt, sim) {
       if (!dehors) return; const p = ctx.camera.position, v = ctx.shared.uWind.value.z;
-      const reste = d.villages.maj(p.x, p.y, p.z, 1.6); d.nature.avancer(reste ? 0.6 : 1.8, p.x, p.z);
+      const reste = d.villages.maj(p.x, p.y, p.z, 1); d.nature.avancer(reste ? 0.3 : 1.2, p.x, p.z);      // au plus 1,5 ms de construction par image
       d.villages.animer(dt, v, p.x, p.z); d.vie.maj(dt, sim);
     },
     onEvent(e) { if (e.t === 'coffre') d.villages.ouvrir(e.id); },

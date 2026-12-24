@@ -57,3 +57,75 @@ BANC : `npx tsx tools/partie.ts magicien --habilete 0.6 --secondaires 0.5 --grai
 
 ## Crédits
 
+
+
+# Corrections, vague A
+
+Les dix points sont faits, sauf la fluidité et le démarrage. Le démarrage visé (moins de 8 s) n'est pas atteint : 19 à 20 s jusqu'au jeu si l'on clique « Continuer » tout de suite, machine à 100 % de charge. tools/controle.mjs sort encore en échec, uniquement pour des images de plus de 50 ms.
+
+1. Dialogue : la caméra cadre l'habitant et rend la vue à la fermeture. Le plan est pris plus de côté (une grosse armure ne cache plus l'interlocuteur), avec un plan de l'habitant seul quand le héros est adossé à un mur.
+2. Portrait : image du héros au départ, renouvelée au changement d'équipement.
+3. Audio : la musique joue dès le titre. La préparation du jeu derrière l'écran titre la coupait ; corrigé.
+4. Version publiée : lab.html en est retiré. Icône d'onglet neuve (public/favicon.png, fichier ajouté hors de ma liste), description et balises de partage.
+5. Démarrage : pour une première partie, le héros de la création est préparé avant le monde. Pour « Continuer », les créatures se préparent pendant que le décor se décode.
+6. Caméra :
+   - elle contourne troncs, poteaux et étals en gardant le héros dans le cadre ;
+   - garde au sol relevée dans l'herbe, léger recul en combat, vue plus haute sur le dragon, plan d'ouverture ;
+   - pendant une ruée en donjon, elle passait 2 à 4 images dans le mur ; corrigé.
+7. Carte : KeyM et la touche marquée M en AZERTY l'ouvrent toutes les deux. Les menus se parcourent à la manette (simulée).
+8. Perte de la carte graphique : panneau, puis reprise au même endroit avec le même or et le même niveau. Onglet caché : le menu pause s'ouvre.
+9. Robot pendant 10 minutes : pas de fuite mémoire, mais une exception, dont la cause est dans src/sim/sim.ts (voir pour_les_autres).
+10. tools/controle.mjs : écrit, 68 à 81 s sous charge. L'option --minutes N fait l'endurance.
+
+Dans src/main.ts, __jeu.teleporter restait bloqué dans un donjon en plein combat : corrigé. Ma première épreuve d'endurance était faussée par ce défaut, je l'ai refaite.
+
+Entorse : j'ai effacé sans les relire trois copies du prédécesseur dans captures/assemblage/tmp (camera.avant.ts, game.avant.ts, main.avant.ts) et deux dossiers compilés. La version d'avant ces modifications reste dans Git.
+
+## Vérifié
+Toutes les mesures ont été prises avec le processeur entre 88 et 100 % de charge (autres agents) : les durées et la fluidité sont indicatives.
+
+TESTS : npx tsc --noEmit sans erreur ; tests/entrees* 49 sur 49. Le test des troncs est plus strict qu'avant. Un test a été ajouté pour la touche M, un autre pour le tronc entre caméra et héros. Cinq promenades simulées de 60 s dans la crypte : aucune image dans un mur.
+
+CONTRÔLE FINAL (version compilée, 11:13, état courant de tous) : 68 s, console muette, aucune ressource absente, aucun système en panne. ÉCHEC pour 17 images de plus de 50 ms.
+- Clairmoulin 98 i/s, crypte 136, Ambrelune 57, Hautebrise 70.
+- Pire image : 1,7 s à Ambrelune (rendu 1401 ms, décor 289 ms). Un relevé fait juste après ne l'a pas reproduite, sa cause est inconnue.
+- Essai négatif : une icône retirée exprès est bien signalée.
+
+ENDURANCE (703 s, robot, 15 lieux visités) : entre le deuxième et le troisième passage, tas 89 puis 90 Mo, géométries 1476 puis 1481, textures 437 puis 441, programmes 99, DOM 650. Une exception. Les pointes attribuées à la simulation venaient surtout du robot (jusqu'à 186 ms) ; il est maintenant compté à part et retiré du contrôle.
+
+DÉMARRAGE (version compilée, 1080p) :
+- Écran titre en 1 à 2,5 s.
+- Héros de la création visible 5,6 à 7 s après l'ouverture (environ 9,5 s avant).
+- « Commencer » jusqu'au jeu : 1,9 à 2,8 s si le chargement a pu finir derrière le titre et la création.
+- « Continuer » cliqué d'emblée : 18,7 s à froid et 19,6 s à chaud, contre 14,5 à 30 s avant la dernière modification. L'écart entre essais dépasse le gain ; seul est net que l'entrée des créatures (2 à 4 s) n'attend plus la fin du décor.
+
+CHANGEMENT DE LIEU : 1,5 à 5,2 s. La cible de 2,5 s n'est tenue qu'une partie du temps ; la première entrée en donjon prend 4,2 à 5,2 s.
+
+VU EN JEU, captures relues dans C:/Users/rescue123/Claude/Projects/jeuRPG/captures/assemblage/cam/ :
+- p1 à p4 : ouverture, dialogues, herbe, cheval, dragon
+- p5 : portrait, tronc, herbe, combat en crypte
+- p6 : dialogues après correction
+- manette.jpg : menus à la manette simulée
+- divers.jpg : création, perte de la carte graphique, reprise
+La musique au titre a été vérifiée par l'état du moteur audio, pas à l'oreille.
+
+## Reste
+- Remesurer au calme le démarrage, les changements de lieu et la fluidité : captures/assemblage/tmp/mesure.sh b, captures/assemblage/tmp/retour.mjs (à lancer par tools/shot.mjs --steps), puis tools/controle.mjs. Tant que ce n'est pas fait, on ne peut dire ni que les 60 i/s sans à-coup sont tenus, ni qu'ils ne le sont pas.
+- Démarrage sous 8 s non atteint. Ce qui bloque : la compression des textures du décor (4 à 9 s d'attente sous charge), puis la compilation des nuanceurs (2 à 5 s).
+- Image isolée de 1,7 s à Ambrelune : cause non trouvée.
+- Le plan de dialogue « habitant seul » (héros adossé à un mur) n'a pas été revu en jeu : les dialogues recapturés passent tous par le plan normal.
+- Le recul de caméra face à plusieurs ennemis n'a été vu qu'en crypte contre un seul ennemi à la fois.
+- Jamais essayés : vraie manette, vrai clavier français (seuls les codes de touches ont été simulés), Firefox, Safari, petite carte graphique.
+- docs/modules/assemblage.md et docs/modules/entrees.md décrivent encore la première vague ; je n'y ai pas touché, ils ne sont pas dans ma liste.
+
+## Demandé aux autres
+- noyau (priorité 1) : src/sim/sim.ts l.88, la liste des acteurs est tassée en fin de pas sans invalider la grille ; un near() appelé par la vue entre deux pas lit alors un index périmé (« Cannot read properties of undefined (reading 'cx') », vu une fois en 10 min). Remplacer « list.length = k; this.swept = false; » par « list.length = k; this.swept = false; this.dirty = true; ».
+- acteurs : src/view/actors/hero.ts l.54 (chargeArme), le bouclier légendaire « Porte de Hautebrise » (bouclier_4) est un aplat jaune : son modèle n'a pas de texture de lueur, donc toute la surface émet. Remplacer « if (p.glow && s.emissive) » par « if (p.glow && s.emissiveMap) ». Capture : captures/assemblage/cam/bouclier.jpg. Autre solution, côté données : src/data/powers.ts l.143, prendre un modèle qui a une texture de lueur (bouclier_leg).
+- acteurs : src/view/actors/garderobe.ts l.90 (envoie), les couches de texture partent par paquets en pleine partie (createImageBitmap et texSubImage3D, tâches de 150 à 190 ms relevées sous charge). Étaler : une couche à la fois, par ctx.tache.
+- acteurs : src/view/actors/vitrine.ts l.23 et l.26, partager la carte d'environnement PMREM entre les Vitrine au lieu de la recalculer à chaque création ; dans montre(), appeler compileAsync(scene, cam) avec this.brut comme cible avant le premier rend().
+- acteurs : src/view/actors/index.ts, enter() devrait remettre monture à null quand la simulation change : le dragon d'une partie d'essai restait affiché dans la suivante.
+- fenêtres : src/ui/panels/theatre.ts l.73 (chauffe), this.v.rend(0.016) compile en bloquant (environ 2 s relevées sur la frise du démarrage). Attendre d'abord un compileAsync de la scène avec la cible de la Vitrine.
+- décor (démarrage) : src/view/decor/bibliotheque.ts l.20 et textures.worker.ts, la compression S3TC est refaite à chaque lancement et c'est le chemin critique. Garder les niveaux compressés dans l'API Cache du navigateur (clé : nom, taille et version du lot), et essayer plus de 6 workers quand la machine a 12 fils ou plus. Gain à mesurer.
+- monde : src/world/world.ts l.58, un étal de demi-largeur 0,92 m compte comme gros obstacle et colle la caméra au héros. Passer le seuil des boîtes de « Math.max(c.hx, c.hz) > 0.9 » à « > 1.2 ».
+- monde : src/world/settlements.ts l.510, 526 et 533, Aldric, Gerbaude et Rodric regardent le mur de leur propre bâtiment, à 1,00 m, 1,70 m et 0,55 m. Les tourner de 180° : 160 devient 340, 200 devient 20, 190 devient 10.
+- robot : src/bot, la construction de CarteMonde (carteDe) bloque 160 à 400 ms la première fois ; sans effet pour un joueur, mais elle gêne les mesures. La préparer au démarrage du robot.

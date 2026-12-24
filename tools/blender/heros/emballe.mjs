@@ -52,9 +52,19 @@ async function anims() {
   console.log('ual.glb', root.listAnimations().length, 'clips', ko(f));
 }
 
+/** aucun sommet n'est tenu par la racine ni laissé sans poids (il resterait planté au sol) : il prend les poids de son voisin le plus proche */
+function poids(doc) {
+  const root = doc.getRoot().listSkins()[0]?.listJoints().findIndex((j) => j.getName() === 'root') ?? -1;
+  for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) {
+    const P = p.getAttribute('POSITION'), J = p.getAttribute('JOINTS_0'), W = p.getAttribute('WEIGHTS_0'); if (!J) continue; const n = P.getCount(), nus = [], bons = [];
+    for (let i = 0; i < n; i++) { const j = J.getElement(i, []), w = W.getElement(i, []).map((x, k) => (j[k] !== root && x > 0 ? x : 0)), s = w.reduce((a, b) => a + b, 0); if (s < 0.2) nus.push(i); else { bons.push(i); W.setElement(i, w.map((x) => x / s)); J.setElement(i, j.map((x, k) => (w[k] ? x : 0))); } }
+    for (const i of nus) { const a = P.getElement(i, []); let d = 1e9, v = bons[0]; for (const b of bons) { const q = P.getElement(b, []), e = (q[0] - a[0]) ** 2 + (q[1] - a[1]) ** 2 + (q[2] - a[2]) ** 2; if (e < d) { d = e; v = b; } } J.setElement(i, J.getElement(v, [])); W.setElement(i, W.getElement(v, [])); }
+    if (nus.length) console.log('  ', m.getName(), nus.length, 'sommets sans poids rattachés');
+  }
+}
 /** GLB sans matériau : positions exactes, le reste quantifié, Meshopt */
 async function modele(src, dst) {
-  const doc = await io.read(src), e = [0, 0];
+  const doc = await io.read(src), e = [0, 0]; poids(doc);
   // corps : la planche 2:1 devient deux couches carrées (tête à gauche, corps à droite)
   if (/corps_/.test(path.basename(src))) for (const m of doc.getRoot().listMeshes()) { const a = m.listPrimitives()[0].getAttribute('TEXCOORD_0'); for (let i = 0; i < a.getCount(); i++) { a.getElement(i, e); a.setElement(i, [['tete', 'oreilles', 'yeux'].includes(m.getName()) ? e[0] * 2 : e[0] * 2 - 1, e[1]]); } }
   for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) for (const s of p.listSemantics()) if (/^(COLOR|TANGENT|TEXCOORD_[1-9])/.test(s)) p.setAttribute(s, null);

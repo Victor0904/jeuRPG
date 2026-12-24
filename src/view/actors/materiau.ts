@@ -6,11 +6,13 @@ import type { ViewCtx } from '../types';
 /** uImpact : point touché (repère monde) et rayon de l'éclat ; rayon nul = éclat sur tout le corps, en liseré */
 export interface Effets { uFlash: { value: THREE.Vector4 }; uImpact: { value: THREE.Vector4 }; uDiss: { value: number }; uAura: { value: THREE.Vector4 }; uTemps: { value: number }; uOpac: { value: number } }
 export const nouveauxEffets = (uTemps: { value: number }): Effets => ({ uFlash: { value: new THREE.Vector4(1, 1, 1, 0) }, uImpact: { value: new THREE.Vector4() }, uDiss: { value: 0 }, uAura: { value: new THREE.Vector4(0, 0, 0, 0) }, uTemps, uOpac: { value: 1 } });
+/** lumière de lisibilité, commune à tous les corps : appoint et liseré teintés par l'ambiance du lieu, pour qu'une armure noire se détache dans une crypte ou la nuit */
+export const LISIBLE = { value: new THREE.Color(0, 0, 0) };
 const COUL = new THREE.Color(), PARTOUT = new THREE.Vector4();
 export function eclaire(e: Effets, couleur: string, impact = PARTOUT) { COUL.set(couleur); e.uFlash.value.set(COUL.r, COUL.g, COUL.b, 1); e.uImpact.value.copy(impact); }
 
 const BRUIT = /* glsl */`
-uniform vec4 uFlash; uniform vec4 uImpact; uniform float uDiss; uniform vec4 uAura; uniform float uTemps; uniform float uOpac; varying vec3 vRepos;
+uniform vec3 uLisible; uniform vec4 uFlash; uniform vec4 uImpact; uniform float uDiss; uniform vec4 uAura; uniform float uTemps; uniform float uOpac; varying vec3 vRepos;
 float hA(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float bA(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(hA(i),hA(i+vec3(1,0,0)),f.x),mix(hA(i+vec3(0,1,0)),hA(i+vec3(1,1,0)),f.x),f.y),mix(mix(hA(i+vec3(0,0,1)),hA(i+vec3(1,0,1)),f.x),mix(hA(i+vec3(0,1,1)),hA(i+vec3(1,1,1)),f.x),f.y),f.z); }
 `;
@@ -21,6 +23,7 @@ if(uOpac<.995){ vec2 pD=mod(gl_FragCoord.xy,4.); float dD=fract(dot(floor(pD),ve
 `;
 const FIN = /* glsl */`
 { float fr=pow(1.-saturate(dot(nonPerturbedNormal,normalize(vViewPosition))),3.);
+  vec3 baseL=diffuseColor.rgb+.035; totalEmissiveRadiance+=uLisible*(baseL*(.55+.45*normal.y)+fr*(.08+baseL*1.6));
   totalEmissiveRadiance+=uAura.rgb*uAura.a*fr*(.75+.25*sin(uTemps*3.+vRepos.y*4.));
   totalEmissiveRadiance+=vec3(1.,.42,.1)*dissB*4.;
   diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.04,.03,.03),dissB*.8);
@@ -34,13 +37,13 @@ function greffe<M extends THREE.Material>(m: M, cle: string, f: (s: THREE.WebGLP
   m.customProgramCacheKey = () => k + '|' + cle; return m;
 }
 const coeur = (s: THREE.WebGLProgramParametersWithUniforms, e: Effets) => {
-  Object.assign(s.uniforms, e);
+  Object.assign(s.uniforms, e); s.uniforms.uLisible = LISIBLE;
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRepos;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRepos=position;');
   s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + BRUIT).replace('#include <map_fragment>', COUPE + '#include <map_fragment>').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + FIN);
 };
 /** matière de monstre, monture, arme : copie propre à l'acteur, même programme pour tous */
 export function matiereActeur(ctx: ViewCtx, src: THREE.Material, e: Effets): THREE.Material {
-  const m = src.clone(); m.onBeforeCompile = () => {}; if (m.name === 'voile') translucide(m); ctx.prepare(m); return greffe(m, 'acteur2', (s) => coeur(s, e));
+  const m = src.clone(); m.onBeforeCompile = () => {}; if (m.name === 'voile') translucide(m); ctx.prepare(m); return greffe(m, 'acteur3', (s) => coeur(s, e));
 }
 
 /** membrane d'aile : le soleil vu de l'autre côté colore la peau */
@@ -54,7 +57,7 @@ export interface Piles { coul: THREE.DataArrayTexture; rel: THREE.DataArrayTextu
 /** matière commune des héros : échantillonne les piles à la couche du sommet, applique les deux teintes et la lueur */
 export function matiereHeros(ctx: ViewCtx, piles: Piles, e: Effets): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide }); ctx.prepare(m);
-  return greffe(m, 'heros2', (s) => {
+  return greffe(m, 'heros3', (s) => {
     coeur(s, e); s.uniforms.pCoul = { value: piles.coul }; s.uniforms.pRel = { value: piles.rel }; s.uniforms.pMat = { value: piles.mat };
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 attribute vec2 aUv; attribute float aCouche; attribute vec4 aT1; attribute vec4 aT2; attribute vec4 aLueur; varying vec3 vP; flat varying vec3 vT1; flat varying vec3 vT2; flat varying vec4 vLu; flat varying float vPeau;`)

@@ -45,9 +45,8 @@ const geysers: Meca = function* (b) {
 const maree: Meca = function* (b) {
   b.anim('invoque', 1.4); b.dit('La marée monte : passez par la brèche !');
   const yaw = b.hasard(0, TAU), n = 7, w = b.R * 2 / n, lat = yaw + Math.PI / 2, dep = b.point(yaw + Math.PI, 1);
-  let trou = 3;
   for (let v = 0; v < 3; v++) {
-    trou = Math.max(1, Math.min(n - 2, trou + b.sim.pick([-2, 2, -1, 1])));
+    const ici = ((b.p.pos.x - dep.x) * Math.sin(lat) + (b.p.pos.z - dep.z) * Math.cos(lat)) / w + (n - 1) / 2, trou = Math.max(1, Math.min(n - 2, Math.round(ici + b.sim.pick([-1.4, 1.4]))));   // une brèche voisine : il faut bouger, jamais l'impossible
     for (let i = 0; i < n; i++) {
       const o = (i - (n - 1) / 2) * w, p = b.sol(dep.x + Math.sin(lat) * o, dep.z + Math.cos(lat) * o);
       b.zone({ f: ligne(b.R * 2, w), p, yaw, d: 1.9, k: i === trou ? 'refuge' : 'esquive', c: i === trou ? 0 : 3.2, e: 'nature', vfx: 'vague', gain: i === (trou + 3) % n ? 5 : 0 });
@@ -75,8 +74,8 @@ const bulles: Meca = function* (b) {
 export const goulbrak: Fiche = {
   portee: 3.6,
   phases: [
-    { at: 1, pause: 1.3, suite: [poing, engloutir, geysers, poing, vannes, maree], heroique: bulles },
-    { at: 0.66, texte: 'La vase bouillonne et se fend en morceaux vivants.', entree: division, pause: 1.1, suite: [maree, poing, vannes, engloutir, geysers, poing], heroique: bulles },
-    { at: 0.33, texte: 'Les galeries débordent.', entree: division, pause: 0.8, suite: [geysers, maree, engloutir, vannes, poing, geysers], heroique: bulles },
+    { at: 1, pause: 1.1, suite: [poing, engloutir, geysers, poing, vannes, maree], heroique: bulles },
+    { at: 0.66, texte: 'La vase bouillonne et se fend en morceaux vivants.', entree: division, pause: 0.95, suite: [maree, poing, vannes, engloutir, geysers, poing], heroique: bulles },
+    { at: 0.33, texte: 'Les galeries débordent.', entree: division, pause: 0.5, suite: [geysers, maree, engloutir, vannes, poing, geysers], heroique: bulles },
   ],
 };

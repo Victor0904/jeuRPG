@@ -26,7 +26,7 @@ async function ou(nom: string | { x: number; z: number }) {
   if (typeof nom !== 'string') return nom;
   const w = await loadWorld(), P = w.pois, bourg = (id: string) => { const q = P.find((x) => (x.kind === 'village' || x.kind === 'capitale') && (x.id === id || w.zoneAt(x.x, x.z) === id)); return q && w.settlements.flatMap((s) => s.npcs).filter((n) => Math.hypot(n.x - q.x, n.z - q.z) < q.r).sort((a, b) => Math.hypot(a.x - q.x, a.z - q.z) - Math.hypot(b.x - q.x, b.z - q.z))[0]; };
   const h = w.settlements.flatMap((s) => s.npcs).find((n) => n.id === nom) ?? bourg(nom);                // au milieu d'une place, il y a une fontaine : on arrive devant l'habitant le plus proche
-  const p = h ? { x: h.x + Math.sin(h.yaw) * 2.6, z: h.z + Math.cos(h.yaw) * 2.6 } : P.find((q) => q.id === nom || q.dungeon === nom) ?? P.find((q) => w.zoneAt(q.x, q.z) === nom);
+  const devant = h && [2.6, 3.6, 4.6].map((d) => ({ x: h.x + Math.sin(h.yaw) * d, z: h.z + Math.cos(h.yaw) * d })), p = devant ? devant.find((q) => !w.collidersNear(q.x, q.z, 1).length) ?? devant[0] /* un marchand est derrière son étal */ : P.find((q) => q.id === nom || q.dungeon === nom) ?? P.find((q) => w.zoneAt(q.x, q.z) === nom);
   if (!p) throw new Error(`Lieu inconnu : ${nom}. Lieux : ${P.map((q) => q.id).join(', ')}`);
   return p;
 }
@@ -47,7 +47,7 @@ export const api = {
     return api.etat();
   },
   async continuer(place: SaveSlot = 1) { const l = loadSlot(place); if (!l.ok) throw new Error(l.why); await jeu.lance(l.state, place); return api.etat(); },
-  async teleporter(but: string | { x: number; z: number }) { const s = sim(); if (s.dungeon) { s.cmd({ t: 'sortir' }); await jeu.saute(); } const p = await ou(but); await jeu.pose({ x: p.x, y: 0, z: p.z }); return api.etat(); },
+  async teleporter(but: string | { x: number; z: number }) { const s = sim(); if (s.dungeon) { s.player.combatUntil = 0; s.cmd({ t: 'sortir' }); await jeu.saute(); } const p = await ou(but); await jeu.pose({ x: p.x, y: 0, z: p.z }); return api.etat(); },
   niveau(n: number) { const s = sim(); s.state.level = s.player.level = Math.max(1, Math.min(30, n)); s.state.xp = 0; s.recompute(s.player); s.player.hp = s.player.maxHp; apprend(s, 0); regleBarre(s); return s.state.level; },
   /** 'or', un consommable (« potion_vie »), 'cheval_blanc', 'dragon_vert', ou un emplacement d'équipement avec sa rareté */
   donner(quoi: string, n = 1, rarete: Rarity = 'epique') {

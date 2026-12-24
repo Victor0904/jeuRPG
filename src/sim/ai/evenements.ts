@@ -15,7 +15,7 @@ const etat = (sim: SimApi) => { let e = etats.get(sim); if (!e) etats.set(sim, (
 
 const vivant = (sim: SimApi, id: number) => { const a = sim.actors.get(id); return !!a && !a.dead; };
 const enVille = (sim: SimApi, p: Vec3, marge: number) => sim.world.pois.some((q) => (q.kind === 'village' || q.kind === 'capitale') && Math.hypot(q.x - p.x, q.z - p.z) < q.r + marge);
-const niveau = (sim: SimApi, p: Vec3) => {
+export const niveau = (sim: SimApi, p: Vec3) => {
   let l = sim.state.level, dm = Infinity;
   for (const s of sim.world.spawns) { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < dm) { dm = d; l = Math.round((s.level[0] + s.level[1]) / 2); } }
   return Math.min(l, sim.state.level + 3);                                                                // l'aire voisine donne le ton, sans écraser un nouveau venu

@@ -60,8 +60,8 @@ const feuilles: Meca = function* (b) {
 };
 /** Trois ondes concentriques : franchir chaque anneau juste après son éclat. */
 const colere: Meca = function* (b) {
-  yield* b.approche(6); b.anim('frappe_sol', 1.2); const p = { ...b.a.pos };
-  for (let i = 0; i < 3; i++) { b.zone({ f: i ? anneau(i * 5.5, i * 5.5 + 5.5) : cercle(5.5), p, d: 1.3, c: 3, vfx: 'onde_terre', gain: 4 }); yield 0.85; if (i < 2) b.anim('frappe_sol', 0.8); }
+  yield* b.approche(6); b.anim('frappe_sol', 1.6); const p = { ...b.a.pos };
+  for (let i = 0; i < 3; i++) { b.zone({ f: i ? anneau(i * 5.5, i * 5.5 + 5.5) : cercle(5.5), p, d: 1.3, c: 3, vfx: 'onde_terre', gain: 4 }); yield 0.85; }
   yield 1.9;
 };
 const spores: Meca = function* (b) {
@@ -76,8 +76,8 @@ const spores: Meca = function* (b) {
 export const sylvain: Fiche = {
   portee: 4.5,
   phases: [
-    { at: 1, pause: 1.3, suite: [balayage, racines, etreinte, balayage, seve, colere] },
-    { at: 0.7, texte: '« Mes enfants, nourrissez-moi. »', entree: pousses, pause: 1.1, suite: [racines, feuilles, balayage, seve, colere, etreinte, pousses], heroique: spores },
-    { at: 0.35, texte: '« Alors que l’hiver vienne pour tous ! »', entree: feuilles, pause: 0.8, suite: [racines, colere, feuilles, balayage, seve, etreinte, pousses], heroique: spores },
+    { at: 1, pause: 1.1, suite: [balayage, racines, etreinte, balayage, seve, colere] },
+    { at: 0.7, texte: '« Mes enfants, nourrissez-moi. »', entree: pousses, pause: 0.95, suite: [racines, feuilles, balayage, seve, colere, etreinte, pousses], heroique: spores },
+    { at: 0.35, texte: '« Alors que l’hiver vienne pour tous ! »', entree: feuilles, pause: 0.5, suite: [racines, colere, feuilles, balayage, seve, etreinte, pousses], heroique: spores },
   ],
 };

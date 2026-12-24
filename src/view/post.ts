@@ -141,9 +141,12 @@ export class Post {
 
   // ── effets de jeu
   frapper(f: number) { this.coup = Math.min(1, Math.max(this.coup, f)); }
-  eblouir(f: number) { this.eclat = Math.min(1, Math.max(this.eclat, f)); }
+  doux = false;       // éblouissements réduits (stage.eclairsDoux)
+  eblouir(f: number) { this.eclat = Math.min(1, Math.max(this.eclat, this.doux ? f * 0.2 : f)); }
   ralentir(dur: number) { this.ralentiFin = Math.max(this.ralentiFin, this.temps + dur); }
 
+  /** compile ce qui n'apparaît que sous conditions (rayons : quand l'astre entre dans l'image) */
+  chauffer() { if (this.q.godrays) { this.mRayons.uniforms.t.value = this.masque.texture; this.passe(this.mMasque, this.masque); this.passe(this.mRayons, this.rayonsA); } }
   /** À appeler avec renderer.autoClear = false. */
   rendre(scene: THREE.Scene, camera: THREE.PerspectiveCamera, dt: number) {
     const r = this.renderer, c = this.chrono, f = this.final.uniforms, e = this.ciel.etalonnage; this.temps += dt;

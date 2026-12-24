@@ -1,6 +1,6 @@
 // Monstres, boss, montures et objets d'arène : un modèle chargé une fois (géométries, textures, clips), un corps léger par acteur.
 import * as THREE from 'three';
-import type { Actor, MonsterDef } from '../../sim/types';
+import type { Actor, AnimTag, MonsterDef } from '../../sim/types';
 import type { Body, ViewCtx } from '../types';
 import { Anime, Gestuelle, Squelette, conduit, conduite, type Conduite } from './anime';
 import { AnimeBete } from './bete';
@@ -8,7 +8,7 @@ import type { Fonds } from './bibliotheques';
 import { eclaire, matiereActeur, nouveauxEffets, type Effets } from './materiau';
 import { Bibliotheque, Rig, type Tache } from './rig';
 import type { Demande, Reponse } from './allege.worker';
-import type { Style } from './gestes';
+import { LONGUES, type Style } from './gestes';
 
 type Point = Parameters<Body['point']>[0];
 export interface Fiche { file: string; rig: 'ual' | 'propre'; teinte?: string; tex?: Record<string, string>; emissif?: Record<string, string>; clips: Record<string, string>; height: number; attach?: Partial<Record<string, string>>; allures?: Record<string, number>; selle?: string; dossier: string; /** boss au squelette commun : gestes et allures livrés dans leur GLB */ maison?: Record<string, string>; /** clip joué quand le combat s'engage */ entree?: string }
@@ -73,6 +73,7 @@ export class MonsterBody implements Body {
     const f = modele.fiche, clips = { ...f.clips, ...f.maison }; this.effets = nouveauxEffets(ctx.shared.uTime); this.sk = new Squelette(modele.rig.joints.length);
     if (f.rig === 'ual') { const zombie = clips.repos !== 'Idle_Loop'; this.ual = new Anime(modele.rig, modele.bib, zombie || styleDe(f.clips) === 'nu' ? { ...clips, garde: clips.garde ?? clips.repos } : clips, f.allures); this.ual.style = styleDe(f.clips); }
     else this.bete = new AnimeBete(modele.rig, modele.bib, f.clips, f.allures ?? {});
+    if (this.ual && f.entree) this.arrivee = (dur, av) => { const e = modele.bib.clip(f.entree!); if (e) this.ual!.joue({ clip: e.nom, plein: true, boucle: true }, Math.min(dur, e.dur - 0.04), av); };
     for (const p of modele.morceaux) { const m = new THREE.SkinnedMesh(p.geos[0], matiereActeur(ctx, p.mat, this.effets)); m.bindMode = THREE.DetachedBindMode; m.bind(this.sk, ID); m.castShadow = m.receiveShadow = !vitre(p.mat); m.boundingSphere = modele.sphere; m.name = 'monstre'; this.meshes.push(m); this.root.add(m); }
   }
   get anime(): Anime | AnimeBete { return (this.ual ?? this.bete)!; }
@@ -88,19 +89,35 @@ export class MonsterBody implements Body {
   /** matrice monde de l'os de selle */
   selle(out: THREE.Matrix4) { return this.bete!.matrice(Math.max(0, this.modele.rig.os(this.modele.fiche.selle ?? 'selle')), out).premultiply(this.root.matrix); }
   flash(color: string, dur: number, impact?: THREE.Vector4) { eclaire(this.effets, color, impact); this.eclat = this.eclatDur = Math.max(0.05, dur); }
-  update(dt: number, a: Actor, now: number) { conduit(this.c, a, now, this.root.scale.x); if (this.modele.fiche.rig === 'propre' || a.kind === 'monstre' && a.vel.y === 0) this.c.auSol = true; this.gestes.suit(this.anime, a, now); this.anim(dt); }
+  /** un coup de cet acteur est annoncé : sa frappe tombera avec les dégâts */
+  annonce(at: number, dans: number) { this.gestes.annonce(at, dans); }
+  update(dt: number, a: Actor, now: number) {
+    const { c, modele: { fiche } } = this, vol = a.loco === 'dragon_vol' && !!this.bete; conduit(c, a, now, this.root.scale.x); if (fiche.rig === 'propre' || a.kind === 'monstre' && a.vel.y === 0) c.auSol = true;
+    c.tas = a.ai.m?.etat === 'tas' ? now - a.anim.at > 0.7 : a.dead && fiche.file.startsWith('squelette') && now - a.diedAt > 0.8;
+    // un boss attend dans la première pose de son entrée ; Ignaroth plane au-dessus de l'arène, puis se pose
+    const arrive = a.anim.tag === 'apparait' && a.anim.dur > 2; if (arrive || a.dead || a.combatUntil > now || a.hp < a.maxHp) this.entre = true;
+    const t = now - a.anim.at, D = a.anim.dur * 0.55, dort = a.kind === 'boss' && !this.entre, plonge = !!this.bete && !fiche.entree && !!fiche.clips.surplace && (dort || (arrive && t < D)); c.attente = dort ? fiche.entree : undefined; this.descente = !plonge ? 0 : dort ? 15 : 15 * (1 - t / D) ** 1.6;
+    if (vol !== this.enVol) { this.bete!.joue((vol ? 'decollage' : 'atterrissage') as AnimTag, vol ? 1.2 : 0.8); this.enVol = vol; }
+    if (vol) { const v = Math.hypot(a.pos.x - a.prev.x, a.pos.z - a.prev.z) * 60; this.clip = v > 24 ? (a.ai.vol < 7 ? 'souffle_vol' : 'plane') : v > 5 ? 'vol' : 'surplace'; } else if (a.kind === 'boss') this.clip = plonge ? 'surplace' : undefined;
+    if (!vol && !plonge) this.gestes.suit(this.anime, a, now, this.arrivee); this.anim(dt);
+  }
+  private enVol = false; private entre = false; /** hauteur ajoutée par la vue */ descente = 0;
+  /** entrée en scène d'un boss au squelette commun : son clip à vitesse réelle */
+  private arrivee: ((dur: number, avance: number) => void) | undefined;
   anim(dt: number) {
     if (this.eclat > 0) { this.eclat -= dt; this.effets.uFlash.value.w = Math.max(0, this.eclat / this.eclatDur); }
     this.reste += dt; if (!this.anime_) return; const d = Math.min(this.reste, 0.12), M = this.sk.boneMatrices!; this.reste = 0;
-    if (this.ual) { this.ual.update(d, this.c); this.ual.palette(M, this.modele.rig.joints, this.modele.rig.inv); } else { this.bete!.update(d, this.c, this.clip); this.bete!.palette(M); }
+    if (this.ual) { this.ual.update(d, this.c); if (LONGUES.has(this.ual.style) && !this.c.mort) this.manche(d); this.ual.palette(M, this.modele.rig.joints, this.modele.rig.inv); } else { this.bete!.update(d, this.c, this.clip); this.bete!.palette(M); }
     this.sk.envoie();
   }
+  /** armes longues sculptées avec le corps : le manche passe dans la paume droite, le long de l'axe z de la main */
+  private manche(d: number) { const an = this.ual!, i = an.rig.os('hand_r'), T = this.modele.fiche.height / 1.8; q1.fromArray(an.wq, i * 4); an.empoigne(d, v1.set(-0.026, 0.104, -0.005).multiplyScalar(T).applyQuaternion(q1).add(v2.fromArray(an.wp, i * 3)), v2.set(0, 0, 1).applyQuaternion(q1), -0.75 * T, 0.75 * T); }
   /** faux : cette image garde la pose précédente (acteurs lointains) */
   anime_ = true;
   detail(niveau: number, ombre: boolean) { this.modele.morceaux.forEach((p, i) => { const m = this.meshes[i]; m.geometry = p.geos[Math.min(niveau, p.geos.length - 1)]; m.castShadow = ombre && !vitre(p.mat); }); }
   dissout(k: number) { this.effets.uDiss.value = k; }
   /** remet à neuf un corps rangé, avant de le confier à un autre acteur */
-  rajeunit() { this.effets.uDiss.value = 0; this.effets.uOpac.value = 1; this.effets.uFlash.value.w = 0; this.effets.uAura.value.set(0, 0, 0, 0); this.eclat = 0; this.gestes = new Gestuelle(); this.clip = undefined; this.root.rotation.set(0, 0, 0); this.c = conduite(); }
+  rajeunit() { this.effets.uDiss.value = 0; this.effets.uOpac.value = 1; this.effets.uFlash.value.w = 0; this.effets.uAura.value.set(0, 0, 0, 0); this.eclat = 0; this.gestes = new Gestuelle(); this.clip = undefined; this.enVol = this.entre = false; this.root.rotation.set(0, 0, 0); this.c = conduite(); }
   dispose() { for (const m of this.meshes) (m.material as THREE.Material).dispose(); this.sk.dispose(); this.root.removeFromParent(); }
 }
 
@@ -132,4 +149,4 @@ export class ObjetBody implements Body {
   dissout(k: number) { this.effets.uDiss.value = k; }
   dispose() { this.root.traverse((o) => { const m = (o as THREE.Mesh).material; for (const x of Array.isArray(m) ? m : m ? [m] : []) x.dispose(); }); this.root.removeFromParent(); }
 }
-const ID = new THREE.Matrix4(), v1 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
+const ID = new THREE.Matrix4(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();

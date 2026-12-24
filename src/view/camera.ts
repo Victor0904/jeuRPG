@@ -11,6 +11,7 @@ import type { SimApi } from '../sim/api';
 import { clamp, lerp, wrap } from '../sim/math';
 import type { Sim } from '../sim/sim';
 import type { Actor, SimEvent, Vec3 } from '../sim/types';
+import type { Collider } from '../world/types';
 import type { ViewCtx, ViewSystem } from './types';
 
 const { abs, atan2, cos, exp, hypot, max, min, sin } = Math;
@@ -33,7 +34,7 @@ const hache = (n: number) => { const s = sin(n * 127.1) * 43758.5453; return (s 
 export const bruit = (t: number, k: number) => { const i = Math.floor(t), f = t - i, u = f * f * f * (f * (f * 6 - 15) + 10); return lerp(hache(i + k * 57), hache(i + 1 + k * 57), u); };
 
 type Mode = 'pied' | 'cheval' | 'dragon' | 'vol' | 'mort';
-interface Plan { genre: 'boss' | 'dialogue' | 'ouverture'; a: Actor; t: number; dur: number; k: number; cote: number; sort: boolean; cri?: boolean }
+interface Plan { genre: 'boss' | 'dialogue' | 'ouverture'; a: Actor; t: number; dur: number; k: number; cote: number; sort: boolean; cri?: boolean; seul?: boolean }
 
 export class CameraJeu implements ViewSystem, Oeil {
   readonly name = 'camera';
@@ -63,7 +64,7 @@ export class CameraJeu implements ViewSystem, Oeil {
 
   constructor(private R: Reglages) {}
   init(ctx: Pick<ViewCtx, 'camera'>) { this.cam = ctx.camera; }
-  enter(_e: unknown, _d: unknown, sim: Sim) { this.boss = 0; this.plan = null; this.derriere(sim); }
+  enter(_e: unknown, _d: unknown, sim: Sim) { this.finsX = Infinity; this.boss = 0; this.plan = null; this.derriere(sim); }
   /** replace la caméra derrière le héros sans transition (téléportation, réapparition) */
   derriere(sim: SimApi) { this.yaw = sim.player.yaw; this.pitch = REPOS; this.instantane(); }
   /** prochaine image sans amorti */
@@ -177,12 +178,12 @@ export class CameraJeu implements ViewSystem, Oeil {
     if (b && pied) { grand = max(grand, b.height * 0.85); ecart ||= hypot(b.pos.x - s.x, b.pos.z - s.z); }
     const combat = p.combatUntil > sim.time, allure = p.loco === 'sprint' ? 1 : 0, zr = R.distance;
     let D: number, H: number, L = 0, F = R.champ;
-    if (vol) { const q = sat((v - 14) / 51); D = zr * 1.7 + 4 + 3 * q; H = 3.3; F += (4 + 17 * q ** 1.4) * M; }
-    else if (mode === 'dragon') { D = zr * 1.6 + 3; H = 3.1; }
+    if (vol) { const q = sat((v - 14) / 51); D = zr * 1.7 + 4.5 + 3 * q; H = 5; F += (4 + 17 * q ** 1.4) * M; }
+    else if (mode === 'dragon') { D = zr * 1.6 + 3.4; H = 4; }
     else if (mode === 'cheval') { const q = sat((vh - 6) / 10); D = zr * 1.3 + 0.7 + 0.8 * q; H = 2.3; L = 0.25; F += 8 * q * M; }
     else if (mode === 'mort') { D = max(5.5, zr * 1.15); H = 0.9; F -= 4 * M; }
     else {
-      D = zr * (1 + (combat ? 0.06 + 0.07 * min(3, max(0, this.foule - 1)) : 0)) + clamp(grand - 2, 0, 5) * 0.3 + (grand > 2 ? clamp(grand * 1.75 - ecart, 0, 7) * 0.3 : 0) + min(ecart, 12) * 0.07 + 0.25 * allure;
+      D = zr * (1 + (combat ? 0.12 + 0.07 * min(3, max(0, this.foule - 1)) : 0)) + clamp(grand - 2, 0, 5) * 0.3 + (grand > 2 ? clamp(grand * 1.75 - ecart, 0, 7) * 0.3 : 0) + min(ecart, 12) * 0.07 + 0.25 * allure;
       if (sim.weapon.ranged && combat && !verrou) D *= 0.93;
       H = 1.62 + clamp(grand - 2, 0, 5) * 0.06; L = lerp(0.5, 0.2, sat((zr - 2.6) / 5.9)) * (verrou ? 1.8 : sim.weapon.ranged ? 1.35 : 1);
       F += (4 * allure + (b ? 3 : 0)) * M;
@@ -252,14 +253,14 @@ export class CameraJeu implements ViewSystem, Oeil {
     const { h, s } = this, sp = sim.space, H = this.haut.x, vol = mode === 'vol';
     // de la tête du héros au pivot en retard : jamais de l'autre côté d'un mur après un dash
     let px = s.x, py = s.y + H, pz = s.z; const ty = h.y + H * 0.94; let vx = px - h.x, vy = py - ty, vz = pz - h.z, l = hypot(vx, vy, vz);
-    if (l > 0.03) { const q = this.rayon(sim, h.x, ty, h.z, vx / l, vy / l, vz / l, l + 0.2); if (q < l + 0.2) { const c = max(0, q - 0.2) / l; px = h.x + vx * c; py = ty + vy * c; pz = h.z + vz * c; } }
+    if (l > 0.03) { const q = this.rayon(sim, h.x, ty, h.z, vx / l, vy / l, vz / l, l + 0.35); if (q < l + 0.35) { const c = max(0, q - 0.35) / l; px = h.x + vx * c; py = ty + vy * c; pz = h.z + vz * c; } }
     const S = sin(this.yaw), C = cos(this.yaw), sp_ = sin(this.pitch), cp = cos(this.pitch);
     // épaule : rentre vite si un mur la gêne, ressort lentement ; collée au héros, la vue passe par-dessus l'épaule et non dans sa nuque
     const pres = vol ? 0 : 1 - doux((this.distance - 0.4) / 1.3), sg = this.lat.x < 0 ? -1 : 1, lat = this.lat.x + sg * pres * 0.2, al = abs(lat);
-    if (al > 0.02) { const q = max(0, this.rayon(sim, px, py, pz, -C * sg, 0, S * sg, al + 0.32) - 0.32) / al; this.latLibre = q < this.latLibre ? max(q, this.latLibre - dt * 9) : min(q, this.latLibre + dt * 1.6); }
+    if (al > 0.02) { const r = this.rayon(sim, px, py, pz, -C * sg, 0, S * sg, al + 0.32), q = max(0, r - 0.32) / al; this.latLibre = q < this.latLibre ? min(max(q, this.latLibre - dt * 9), max(0, r - 0.08) / al) /* en douceur, mais jamais à travers le mur (dash) */ : min(q, this.latLibre + dt * 1.6); }
     px -= C * lat * this.latLibre; pz += S * lat * this.latLibre;
     // relief : la caméra monte par-dessus la pente qui la gênerait, en regardant un peu plus bas
-    const D = this.dist.x * (1 + this.zoom.x * 0.011), reel = min(D, D * this.ouvert.x + 0.3), qx = px - S * cp * reel, qz = pz - C * cp * reel, sol = max(sp.heightAt(qx, qz), sp.waterAt(qx, qz)) + (vol ? 1.6 : 0.42), manque = max(0, sol - (py - sp_ * reel));
+    const D = this.dist.x * (1 + this.zoom.x * 0.011), reel = min(D, D * this.ouvert.x + 0.3), qx = px - S * cp * reel, qz = pz - C * cp * reel, sol = max(sp.heightAt(qx, qz), sp.waterAt(qx, qz)) + (vol ? 1.6 : sim.dungeon ? 0.42 : 0.66), manque = max(0, sol - (py - sp_ * reel));
     if (neuf) this.leve.pose(manque); else this.leve.vers(manque, manque > this.leve.x ? 0.12 : 0.55, dt);
     this.vueY = this.pitch - atan2(this.leve.x, reel) * 0.6;
     vx = -S * cp * D; vy = -sp_ * D + this.leve.x * (D / max(0.5, reel)); vz = -C * cp * D; l = hypot(vx, vy, vz); vx /= l; vy /= l; vz /= l;
@@ -275,13 +276,29 @@ export class CameraJeu implements ViewSystem, Oeil {
     } else this.souple.vers(1, 0.6, dt);
     const g = this.boss ? sim.actors.get(this.boss) : undefined; if (g && !g.dead && !vol) libre = min(libre, this.corps(g, px, py, pz, vx, vy, vz, l + MARGE));
     // butée : immédiate (on ne voit jamais l'intérieur d'un mur) ; retour lent, après une courte attente
-    const butee = clamp((libre - MARGE) / l, 0.05 / l, 1), but = min(butee, this.souple.x);
+    const butee = clamp((libre - MARGE) / l, 0, 1), but = min(butee, this.souple.x);
     if (neuf) this.ouvert.pose(but);
     else if (butee < this.ouvert.x) { this.ouvert.pose(butee); this.colle = 0.25; }
     else if ((this.colle -= dt) <= 0 || but < this.ouvert.x) { this.ouvert.vers(but, but < this.ouvert.x ? 0.1 : 0.55, dt); if (this.ouvert.x > butee) this.ouvert.pose(butee); }
     const d = (this.distance = l * this.ouvert.x);
     this.pos.set(px + vx * d, py + vy * d + pres * 0.32, pz + vz * d);
-    const bas = max(sp.heightAt(this.pos.x, this.pos.z), sp.waterAt(this.pos.x, this.pos.z)) + 0.22; if (this.pos.y < bas && !sim.dungeon) this.pos.y = bas;
+    if (!vol) this.contourne(dt, sim, px, py, pz, d, neuf);
+    const bas = max(sp.heightAt(this.pos.x, this.pos.z), sp.waterAt(this.pos.x, this.pos.z)) + 0.45; if (this.pos.y < bas && !sim.dungeon) this.pos.y = bas;
+  }
+  private fins: Collider[] = []; private finsX = Infinity; private finsZ = 0; private ecart = new Ressort();
+  /** Troncs, poteaux et étals ne coupent pas le rayon (la caméra sauterait à chaque arbre dépassé) : elle passe à côté, comme on penche la tête. En donjon, ils s'effacent. */
+  private contourne(dt: number, sim: SimApi, px: number, py: number, pz: number, d: number, neuf: boolean) {
+    const { h, pos: o } = this; if (sim.dungeon) return;
+    if (hypot(h.x - this.finsX, h.z - this.finsZ) > 4) { this.finsX = h.x; this.finsZ = h.z; this.fins = sim.world.collidersNear(h.x, h.z, 14).filter((c) => c.h > 1.6 && (c.k === 'c' || max(c.hx, c.hz) < 1)); }
+    const vx = o.x - px, vz = o.z - pz, L = hypot(vx, vz), S = vx / (L || 1), C = vz / (L || 1); let droite = 0, gauche = 0;
+    if (L > 1) for (const c of this.fins) {
+      const x = c.x - px, z = c.z - pz, t = x * S + z * C, e = x * C - z * S, r = c.k === 'c' ? c.r : max(c.hx, c.hz), Y = lerp(py, o.y, min(1, t / L)); if (Y < c.y || Y > c.y + c.h) continue;
+      const f = t / L, b = ((r + 0.45 - abs(e)) / clamp(f, 0.5, 1)) * doux((f - 0.22) / 0.25) * doux((L + r + 1 - t) / 0.8); if (b <= 0) continue;      // plus l'obstacle est près du héros, plus il faut s'écarter pour le voir
+      if (abs(e) < 0.06 ? this.ecart.x < 0 : e > 0) gauche = max(gauche, b); else droite = max(droite, b);
+    }
+    const lat = this.lat.x * this.latLibre, but = clamp(droite - gauche, -min(1.4, max(0, L * 0.45 + lat)), min(1.4, max(0, L * 0.45 - lat))) /* le héros reste dans le cadre */; if (neuf) this.ecart.pose(but); else this.ecart.vers(but, 0.24, dt);
+    const g = this.ecart.x < 0 ? -1 : 1, q = min(abs(this.ecart.x), max(0, this.rayon(sim, o.x, o.y, o.z, C * g, 0, -S * g, abs(this.ecart.x) + 0.3) - 0.3)) * g; if (abs(q) > 0.001) { o.x += C * q; o.z -= S * q; }
+    for (const c of this.fins) if (c.k === 'c' && o.y > c.y && o.y < c.y + c.h) { const x = o.x - c.x, z = o.z - c.z, l = hypot(x, z), R = c.r + 0.2; if (l < R && l > 1e-4) { o.x = c.x + (x / l) * R; o.z = c.z + (z / l) * R; } }     // jamais dans l'écorce
   }
   /** distance d'entrée du rayon dans le corps d'un boss */
   private corps(b: Actor, x: number, y: number, z: number, dx: number, dy: number, dz: number, m: number) {
@@ -336,9 +353,12 @@ export class CameraJeu implements ViewSystem, Oeil {
       vx = q.x + S * 40; vy = q.y - 40 * lerp(0.13, 0.2, u); vz = q.z + C * 40;
     } else {
       const D = max(1.6, hypot(ax - h.x, az - h.z)), fx = (ax - h.x) / D, fz = (az - h.z) / D, y = h.y + 1.68, balance = sin(p.t * 0.35) * 0.04;
-      const place = (c: number) => { const ex = -fx * 0.8 - fz * 0.78 * c, ez = -fz * 0.8 + fx * 0.78 * c, l = hypot(ex, ez), r = this.rayon(sim, h.x, y, h.z, ex / l, 0, ez / l, l + 0.25); q.set(h.x + (ex / l) * min(l, max(0.35, r - 0.25)), y, h.z + (ez / l) * min(l, max(0.35, r - 0.25))); return r; };
-      if (!p.cote) p.cote = place(this.R.epaule) >= 1.6 || place(this.R.epaule) >= place(-this.R.epaule) ? this.R.epaule : -this.R.epaule;
-      place(p.cote); q.x += -fz * balance; q.z += fx * balance; q.y += balance * 0.4; F = 36;
+      const place = (c: number) => { const ex = -fx * 0.65 - fz * c, ez = -fz * 0.65 + fx * c /* assez de côté pour qu'une grosse armure ne cache pas l'habitant */, l = hypot(ex, ez), r = this.rayon(sim, h.x, y, h.z, ex / l, 0, ez / l, l + 0.25); q.set(h.x + (ex / l) * min(l, max(0.35, r - 0.25)), y, h.z + (ez / l) * min(l, max(0.35, r - 0.25))); return r; };
+      /** place libre de ce côté ; un poteau devant l'habitant le disqualifie presque */
+      const note = (c: number) => { const r = min(1.6, place(c)); return this.fins.some((o) => { const x = ax - q.x, z = az - q.z, l = hypot(x, z), X = o.x - q.x, Z = o.z - q.z, t = (X * x + Z * z) / l; return t > 0 && t < l && abs(X * z - Z * x) / l < (o.k === 'c' ? o.r : max(o.hx, o.hz)) + 0.35; }) ? r * 0.3 : r; };
+      if (!p.cote) { const a = note(this.R.epaule), b = note(-this.R.epaule); p.cote = a >= b ? this.R.epaule : -this.R.epaule; p.seul = max(a, b) < 1; }
+      if (p.seul) q.set(h.x + fx * 0.5 + fz * 0.3 * p.cote, y, h.z + fz * 0.5 - fx * 0.3 * p.cote); else place(p.cote);      // adossé à un mur : l'habitant seul, vu par les yeux du héros
+      q.x += -fz * balance; q.z += fx * balance; q.y += balance * 0.4; F = 36;
       vx = ax; vy = ay + a.height * 0.75; vz = az;                              // le visage dans le tiers haut : la feuille du dialogue tient le bas de l'écran
     }
     const dx = vx - q.x, dy = vy - q.y, dz = vz - q.z; this.e.set(atan2(dy, hypot(dx, dz)), atan2(dx, dz) + Math.PI, bruit(this.t * 0.4, 7) * 0.006); this.q2.setFromEuler(this.e);

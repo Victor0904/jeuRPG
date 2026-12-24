@@ -3,9 +3,11 @@ import type { Shape } from '../src/sim/types';
 import { BOSSES } from '../src/data/bosses';
 import { seuils } from '../src/ui/hud/cible';
 import { bord } from '../src/ui/hud/combat';
-import { conseil } from '../src/ui/hud/fins';
+import { conseil, coupFatal } from '../src/ui/hud/fins';
+import { makeItem } from '../src/sim/loot';
+import { newState } from '../src/sim/progress';
 import { cap, ecart } from '../src/ui/hud/reperes';
-import { duree, nombre, signe, voisin, type Rect } from '../src/ui/widgets';
+import { duree, nombre, signe, verdict, voisin, type Rect } from '../src/ui/widgets';
 
 describe('boussole', () => {
   it('donne le cap : nord 0, est +90°, sud 180°, ouest −90°', () => {
@@ -41,6 +43,29 @@ describe('boss', () => {
       for (let n = 0; n < 9; n++) for (const x of b.mecaniques) if (x.heroique) expect(conseil(id, '', n)).not.toContain(x.desc);
     }
     expect(conseil(undefined, '', 3).length).toBeGreaterThan(20);
+  });
+});
+
+describe('cause de la mort', () => {
+  const coup = (x: object) => ({ t: 'degats', src: 1, dst: 1, amount: 80, crit: false, school: 'physique', pos: { x: 0, y: 0, z: 0 }, ...x }) as Parameters<typeof coupFatal>[0];
+  it('une chute s’appelle « Chute », jamais du nom du héros', () => {
+    expect(coupFatal(coup({}), 1, { name: 'Essai', defId: 'guerrier' }, '', false)).toEqual({ nom: 'Chute', def: 'guerrier', capacite: '', degats: 80 });
+    expect(conseil(undefined, 'Chute', 0)).toContain('chute');
+  });
+  it('un monstre garde son nom et sa capacité, un danger sans auteur dit ce qu’il est', () => {
+    expect(coupFatal(coup({ src: 7, ability: 'x' }), 1, { name: 'Loup', defId: 'loup' }, 'Morsure', false)).toMatchObject({ nom: 'Loup', capacite: 'Morsure' });
+    expect(coupFatal(coup({ src: 9, school: 'foudre' }), 1, { name: 'Piège', defId: 'piege' }, '', false).nom).toBe('Foudre');
+    expect(coupFatal(coup({ src: 9, school: 'feu' }), 1, { name: 'Piège', defId: 'piege' }, '', true).nom).toBe('Piège');
+  });
+});
+
+describe('flèche de comparaison', () => {
+  const st = newState({ name: 'Essai', cls: 'guerrier', race: 'humain', sex: 'f', look: { skin: 1, hair: 1, hairColor: '#7a3b1f', eyes: '#4f7a5a' } }, 1); st.level = 20;
+  const torse = (ilvl: number) => { const it = makeItem(() => 0.4, { cls: 'guerrier', ilvl, rarity: 'rare', slot: 'torse' }); it.reqLevel = 1; return it; };
+  it('monte pour un meilleur objet, descend pour un moins bon, se tait pour le même ou l’interdit', () => {
+    const porte = torse(12); st.equip.torse = porte;
+    expect(verdict(st, torse(20))).toBe('mieux'); expect(verdict(st, torse(4))).toBe('pire'); expect(verdict(st, porte)).toBeNull();
+    expect(verdict(st, { ...torse(20), reqLevel: 25 })).toBeNull();
   });
 });
 

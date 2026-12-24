@@ -136,17 +136,19 @@ export class Robot {
     if (!c) { if (s.lockId) this.it.pressed.add('verrou'); return false; }
     this.dit = `combat : ${c.name}`;
     if (enSelle) { if (s.ctl.airborne) return false; this.presse('monture'); return true; }
-    const d = s.dist(p, c); let route: Pt | null = null;
+    const d = s.dist(p, c), duel = c.kind === 'boss' && c.combatUntil > s.time; let route: Pt | null = null;
     // cible qu'on n'arrive pas à toucher (perchée, derrière un mur ou une grille) : on se replace, puis on l'oublie une minute
-    if (c.id !== this.gainId || c.kind === 'boss' || d < this.gainD - 1) { this.gainId = c.id; this.gainD = d; this.gainA = s.time; }
+    if (c.id !== this.gainId || d < this.gainD - 1) { this.gainId = c.id; this.gainD = d; this.gainA = s.time; }
     const vain = s.time - this.gainA;
     // combat qui n'avance plus (il se soigne, il rentre chez lui et revient) : on passe son chemin
     if (c.id !== this.duelId || c.hp < this.duelHp - c.maxHp * 0.02) { this.duelId = c.id; this.duelHp = c.hp; this.duelA = s.time; }
     if (s.time - this.duelA > 100 && c.kind !== 'boss') { this.combat.ignore.set(c.id, s.time + 180); this.duelId = 0; this.bloque(`combat sans fin : ${c.name}`); return true; }
-    if (vain > 20) { this.combat.ignore.set(c.id, s.time + 60); this.gainId = 0; this.bloque(`cible hors d'atteinte : ${c.name}`); return true; }
-    if ((d > 9 && c.combatUntil < s.time) || !s.sees(p, c) || vain > 8) { this.mene(c.pos, 2); route = this.route[this.etape] ?? c.pos; if (d > 24 || !s.sees(p, c) || vain > 8) { this.marche(true); return true; } }
+    if (vain > 20 && c.kind !== 'boss') { this.combat.ignore.set(c.id, s.time + 60); this.gainId = 0; this.bloque(`cible hors d'atteinte : ${c.name}`); return true; }
+    if ((d > 9 && c.combatUntil < s.time) || !s.sees(p, c) || vain > 8) { this.mene(c.pos, 2); route = this.route[this.etape] ?? c.pos; if (!duel && (d > 24 || !s.sees(p, c) || vain > 8)) { this.marche(true); return true; } }
+    // un objet de quête au sol se ramasse en marchant dessus, même au milieu du combat
+    if (c.kind !== 'boss') route ??= s.drops.filter((x) => x.quest && dist(x.pos, p.pos) < 16).sort((a, b) => dist(a.pos, p.pos) - dist(b.pos, p.pos))[0]?.pos ?? null;
     this.combat.agit(this.it, route);
-    if (!this.it.mx && !this.it.mz) { this.ref.x = p.pos.x; this.ref.z = p.pos.z; this.refA = s.time; }
+    this.ref.x = p.pos.x; this.ref.z = p.pos.z; this.refA = this.gagneA = s.time; this.reste = Infinity; this.coince = 0;      // danser n'est pas être coincé
     return true;
   }
   private duelId = 0; private duelHp = 0; private duelA = 0; private gainId = 0; private gainA = 0; private gainD = 0;
@@ -288,7 +290,7 @@ export class Robot {
     for (const q of Object.values(QUESTS)) if (available(st, q) && this.veut(q) && (q.chapter || M_MONTURES.has(q.id) || (actives < 6 && st.level <= q.level + 3))) {
       const n = this.npcs.get(q.giver); if (!n) continue;
       const loin = !q.chapter && !M_MONTURES.has(q.id) && q.zone !== zone && dist(n, p) > 500; if (loin) continue;
-      note({ q, faire: 'accepte', npc: q.giver }, n, q.chapter ? 300 : M_MONTURES.has(q.id) ? 1200 : 150);
+      note({ q, faire: 'accepte', npc: q.giver }, n, q.chapter ? 300 : M_MONTURES.has(q.id) ? 400 : 150);
     }
     void poi; this.but = best ?? { faire: 'chasse' };
   }

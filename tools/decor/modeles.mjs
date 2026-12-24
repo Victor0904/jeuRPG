@@ -101,7 +101,7 @@ function vent(res, cle, [y0, y1]) {
 }
 
 /** Réduit un maillage : cartes de feuilles raréfiées et agrandies, le reste simplifié par Meshopt. */
-function reduire(g, part, erreur, genreFam, libre = false) {
+function reduire(g, part, erreur, genreFam, libre = false, relache = [1, 2.2, 5]) {
   const nv = g.pos.length / 3, comp = genreFam === 'n' ? composantes(g) : null;
   if (comp && comp.length > 40 && comp.length > g.idx.length / 3 / 12) {
     const garde = new Set(), k = 1 / Math.sqrt(part) * 0.86, h = { ...g, pos: g.pos.slice() };
@@ -117,7 +117,7 @@ function reduire(g, part, erreur, genreFam, libre = false) {
   const cible = Math.max(12, Math.floor(idx.length * part / 3) * 3);
   let [r] = MeshoptSimplifier.simplifyWithAttributes(idx, pos, 3, at, 6, [0.35, 0.35, 0.35, 0.15, 0.15, 1], null, cible, erreur, ['Prune']);
   // coutures de texture et arêtes vives bloquent la réduction : sur demande (arbres, ou constructions vues de loin), on les franchit de plus en plus librement ; de près cela ouvrirait des fentes
-  for (const [poids, e] of [[0.2, erreur], [0.08, erreur * 2.2], [0.02, erreur * 5]]) if (libre && r.length > cible * 1.25) { const [q] = MeshoptSimplifier.simplifyWithAttributes(idx, pos, 3, at, 6, [poids, poids, poids, poids * 0.4, poids * 0.4, 1], null, cible, e, ['Prune', 'Permissive']); if (q.length < r.length) r = q; }
+  for (const [poids, e] of [[0.2, erreur * relache[0]], [0.08, erreur * relache[1]], [0.02, erreur * relache[2]]]) if (libre && r.length > cible * 1.25) { const [q] = MeshoptSimplifier.simplifyWithAttributes(idx, pos, 3, at, 6, [poids, poids, poids, poids * 0.4, poids * 0.4, 1], null, cible, e, ['Prune', 'Permissive']); if (q.length < r.length) r = q; }
   return compacter({ ...g, idx: Array.from(r) });
 }
 function compacter(g) {
@@ -145,10 +145,11 @@ for (const grp of groupes) {
     const taille = Math.max(...hi.map((v, i) => v - lo[i]));
     let t0 = 0;
     for (const [fam, g0] of Object.entries(res)) {
-      let g = compacter(g0); const n = g.idx.length / 3, dense = fam !== 's' ? 1 : n / taille > 900 ? 0.55 : grp === 'nature' && n > 1500 ? 0.5 : 1; // pièces inutilement denses (clous de porte, troncs…)
-      if (dense < 1) g = reduire(g, dense, 0.004, fam);
+      let g = compacter(g0); const n = g.idx.length / 3, kit = fam === 's' && grp !== 'nature', dense = fam !== 's' || /statue/.test(nom) ? 1 : n / taille > 900 ? 0.4 : grp === 'nature' ? (n > 1500 ? 0.5 : 1) : grp !== 'perso' && n / taille > 350 ? 0.5 : 1; // pièces inutilement denses (clous de porte, chaînes de briques, troncs…)
+      if (dense < 1) g = grp === 'nature' ? reduire(g, dense, 0.004, fam) : reduire(g, dense, 0.008 / taille, fam, true, [1, 1.2, 1.5]);
       t0 += g.idx.length / 3;
-      const nature = grp === 'nature' || fam === 'n', niveaux = [g, reduire(g, nature ? 0.42 : 0.4, 0.02, fam, nature), reduire(g, 0.14, 0.09, fam, true)];
+      // une construction passe au niveau 1 à 70 m et au 2 à 210 m (villages.ts) : un pixel y couvre 5 puis 16 cm, l'écart permis se compte donc en mètres
+      const niveaux = kit ? [g, reduire(g, 0.2, 0.025 / taille, fam, true, [1, 1.5, 2]), reduire(g, 0.05, 0.08 / taille, fam, true, [1, 2, 3])] : [g, reduire(g, 0.42, 0.02, fam, true), reduire(g, 0.14, 0.09, fam, true)];
       niveaux.forEach((h, l) => {
         if (l && h.idx.length > 0.9 * niveaux[l - 1].idx.length && l === 2) h = niveaux[2] = niveaux[1];
         const nv = h.pos.length / 3; if (!nv) return;

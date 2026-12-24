@@ -56,7 +56,17 @@ vec3 r_brumeCouleur(vec3 d) { float s = max(dot(d, r_soleilDir), 0.); float s2 =
 float r_brumeForce(vec3 rel, float camY) {
   float d = length(rel), k = r_brumeForme.y, y = rel.y * k, ty = abs(y) < .001 ? 1. - y * .5 : (1. - exp(-clamp(y, -30., 30.))) / y;
   float e = r_brumeForme.x * (d - 14. * (1. - exp(-d / 14.))) * (exp(-clamp((camY - r_brumeForme.z) * k, -2., 30.)) * ty + .1);
-  return max(1. - exp(-e), smoothstep(.72, 1., d / r_brumeForme.w));
+  return max(1. - exp(-e), .86 * smoothstep(.72, 1., d / r_brumeForme.w));       // jamais tout à fait : une montagne au-delà de la distance de vue garde son relief
+}
+`;
+/** Lointains : passé une certaine épaisseur d'air, un objet prend la couleur du ciel qu'il cache, pas celle du brouillard à ses pieds. d : direction, l : distance. */
+export const GLSL_LOINTAIN = /* glsl */`
+uniform vec3 r_zenith, r_horizon; uniform float r_voile; // r_voile < 0 : pas de ciel (donjon)
+vec3 r_airCouleur(vec3 d, float l) {
+  vec3 b = r_brumeCouleur(d); float t = smoothstep(.3, .9, l / min(r_brumeForme.w, 2.5 / r_brumeForme.x));
+  if (t <= 0. || r_voile < 0.) return b;
+  float h = max(d.y, 0.), bas = 1. - smoothstep(0., .1 + .5 * r_voile, h); vec3 c = mix(r_horizon, r_zenith, 1. - pow(1. - min(h * 1.15, 1.), 2.6));
+  return mix(b, mix(c, b, max(bas * bas * (.55 + .45 * r_voile), r_voile)), t);
 }
 `;
 /** direction (haut) ↔ carré [0,1]² : octaèdre, l'horizon est le bord du carré */
@@ -105,17 +115,17 @@ float densite(vec3 p, bool fin) {
   float h = (alt(p) - BAS) / EPAIS;
   if (h < 0. || h > 1.) return 0.;
   vec2 q = p.xz - uDerive;
-  float g = texture2D(uBruit, q / 21000.).r, g2 = texture2D(uBruit, q / 9000. + .37).r;
+  float g = textureLod(uBruit, q / 21000., 0.).r, g2 = textureLod(uBruit, q / 9000. + .37, 0.).r;
   float c = clamp(uP.x * 1.05 + (g - .5) * 1.1 * (1. - uP.x * .75), 0., 1.);
   float haut = mix(.3, 1., clamp(g2 * .75 + c * .4, 0., 1.));
   float prof = smoothstep(0., .09, h) * (1. - smoothstep(haut * .45, haut, h));
-  vec4 n = texture(uVol, vec3(q.x, h * EPAIS * 1.15 + uP.z * 40., q.y) / 3100.);
+  vec4 n = textureLod(uVol, vec3(q.x, h * EPAIS * 1.15 + uP.z * 40., q.y) / 3100., 0.);
   float d = n.r * prof - (1. - c) * .92;
   if (d <= 0.) return 0.;
   d /= max(c, .12);
   if (fin) {
     vec3 f = vec3(q.x, h * EPAIS - uP.z * 90., q.y);
-    d -= (texture(uVol, f / 830.).g * .3 + texture(uVol, f / 310.).g * .13) * (1. - d) * mix(1.1, .55, h);
+    d -= (textureLod(uVol, f / 830., 0.).g * .3 + textureLod(uVol, f / 310., 0.).g * .13) * (1. - d) * mix(1.1, .55, h);
   }
   return clamp(d * 2.4, 0., 1.);
 }
@@ -163,7 +173,7 @@ void main() {
 }`;
 
 const FRAG_VOUTE = /* glsl */`
-varying vec3 vDir; uniform float uTemps, uNuit, uAurore; uniform vec3 uAstre, uLune, uDisque; uniform mat3 uEtoiles;
+varying vec3 vDir; uniform float uTemps, uNuit, uAurore; uniform vec2 uVent; uniform vec3 uAstre, uLune, uDisque; uniform mat3 uEtoiles;
 ${GLSL_BRUME}${GLSL_OCTA}${GLSL_CIEL}
 float h1(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 vec3 etoiles(vec3 d) {
@@ -193,10 +203,15 @@ vec3 aurore(vec3 d) {
   return c * .17 * smoothstep(.05, .3, d.y);
 }
 void main() {
-  vec3 d = normalize(vDir), c = fond(d); vec4 n = d.y > 0. ? nuages(d) : vec4(0.);
-  // contour repris à pleine finesse : la carte est plus grossière que l'écran
-  vec2 q = d.xz / (d.y + .05); float grain = texture2D(uBruit, q * 1.7 - uDecal.zw * .0007).g * .6 + texture2D(uBruit, q * 4.3).b * .4;
-  float a2 = clamp(n.a + (grain - .5) * 1.5 * n.a * (1. - n.a), 0., 1.); n = vec4(n.rgb * (a2 / max(n.a, .001)), a2);
+  vec3 d = normalize(vDir), c = fond(d); vec4 n = vec4(0.);
+  if (d.y > 0.) {
+    // la carte est plus grossière que l'écran : on y ajoute des bourgeons, en déviant la lecture d'un degré ou deux, et leur modelé face au soleil
+    vec2 m = d.xz / (d.y + .35) - uVent / 1900., l = normalize(r_soleilDir.xz + 1e-4); vec4 b1 = texture2D(uBruit, m * .9), b2 = texture2D(uBruit, m * 2.6 + .3);
+    vec3 dr = normalize(vec3(-d.z, 0., d.x) + 1e-5), ha = cross(d, dr); vec2 w = (vec2(b1.g, texture2D(uBruit, m * .9 + .37).g) - .55) * .055 + (vec2(b2.g, texture2D(uBruit, m * 2.6 + .71).g) - .55) * .028;
+    n = nuages(normalize(d + dr * w.x + ha * w.y * .7 + vec3(0., .001, 0.)));
+    float g = b1.g * .55 + b2.g * .45, a = clamp(n.a + (g - .5) * 1.3 * n.a * (1. - n.a), 0., 1.), jour = g - texture2D(uBruit, (m + l * .05) * .9).g * .55 - texture2D(uBruit, (m + l * .03) * 2.6 + .3).g * .45;
+    n = vec4(n.r * (1. + clamp(jour * .9, -.3, .35)), n.g * (.88 + .24 * g), n.b, 1.) * vec4(vec3(a / max(n.a, .001)), a);
+  }
   if (uNuit > .01) {
     c += etoiles(d) * uNuit * smoothstep(.02, .3, d.y);
     if (uAurore > .01) c += aurore(d) * uAurore * uNuit;
@@ -310,6 +325,7 @@ export class Ciel {
   /** uniformes du brouillard et des ombres de nuages, branchés par ctx.prepare() */
   readonly uniforms = {
     r_brume: { value: new C() }, r_brumeSoleil: { value: new C() }, r_soleilDir: { value: new THREE.Vector3(0, 1, 0) }, r_brumeForme: { value: new V4(0.001, 0.01, 0, 6000) },
+    r_zenith: { value: new C() }, r_horizon: { value: new C() }, r_voile: { value: 0 },
     r_bruit: { value: null as THREE.Texture | null }, r_ombreNuage: { value: new V4() },      // décalage x, z, seuil, force
   };
   private u: Record<string, THREE.IUniform>;
@@ -327,8 +343,8 @@ export class Ciel {
     this.uniforms.r_bruit.value = this.bruit;
     const c = () => ({ value: new C() });
     this.u = {
-      ...this.uniforms, uZenith: c(), uHorizon: c(), uLueur: c(), uNuageJour: c(), uNuageOmbre: c(), uCielForme: { value: new V4() }, uCarteA: { value: null }, uCarteB: { value: null }, uBruit: { value: this.bruit },
-      uDecal: { value: new V4() }, uFondu: { value: 1 }, uEclairDir: { value: this.eclairDir }, uTemps: shared.uTime, uNuit: { value: 0 }, uAurore: { value: 0 }, uAstre: { value: new THREE.Vector3() }, uLune: { value: this.dirLune },
+      ...this.uniforms, uZenith: this.uniforms.r_zenith, uHorizon: this.uniforms.r_horizon, uLueur: c(), uNuageJour: c(), uNuageOmbre: c(), uCielForme: { value: new V4() }, uCarteA: { value: null }, uCarteB: { value: null }, uBruit: { value: this.bruit },
+      uDecal: { value: new V4() }, uFondu: { value: 1 }, uEclairDir: { value: this.eclairDir }, uTemps: shared.uTime, uNuit: { value: 0 }, uAurore: { value: 0 }, uVent: { value: this.derive }, uAstre: { value: new THREE.Vector3() }, uLune: { value: this.dirLune },
       uDisque: c(), uEtoiles: { value: new THREE.Matrix3() }, uFace: { value: 0 }, uSolCol: c(), uPlancher: c(), uDonjon: { value: new V4() }, uFeu: { value: new C('#ff9a48') },
     };
     const inverse = renderer.capabilities.reversedDepthBuffer;
@@ -382,8 +398,8 @@ export class Ciel {
     return out.setRGB(r, g, b);
   }
 
-  /** solY : altitude du sol sous le joueur (le brouillard s'y accroche). k : intensité de la météo, 0..1. */
-  maj(dt: number, heure: number, kind: MeteoKind, k: number, zone: ZoneId, solY: number) {
+  /** solY : altitude du sol sous le joueur (le brouillard s'y accroche). camY : altitude de l'œil ; vue d'en haut, la brume devient une nappe basse au lieu de tout blanchir. k : intensité de la météo, 0..1. */
+  maj(dt: number, heure: number, kind: MeteoKind, k: number, zone: ZoneId, solY: number, camY = solY) {
     const s = this.shared, u = this.u, tps = this.temps, neuf = this.age === 0, fz = neuf ? 1 : 1 - Math.exp(-dt / 2.2), fm = neuf ? 1 : 1 - Math.exp(-dt / 3.5);
     this.age += dt;
     const z = this.zone, cz = PLAT_ZONES[zone], m = this.meteo, cm = PLAT_METEO[kind], c0 = PLAT_METEO.clair;
@@ -394,7 +410,7 @@ export class Ciel {
     const sc = (i: number) => z[NT + 6 + i];
     s.uWind.value.z = tps.vent;
     this.eclair *= Math.exp(-dt * 7);
-    this.donjon ? this.majDonjon(this.donjon) : this.majDehors(dt, heure, sc);
+    this.donjon ? this.majDonjon(this.donjon) : this.majDehors(dt, heure, sc, THREE.MathUtils.smoothstep(camY - this.solY, 14, 110));
     s.uFogColor.value.copy(this.uniforms.r_brume.value); s.uFogDensity.value = this.uniforms.r_brumeForme.value.x;
     s.uSunDir.value.copy(this.dirLumiere); s.uSunColor.value.copy(this.soleil.color).multiplyScalar(this.soleil.intensity);
     s.uAmbient.value.copy(this.ambiance.color).lerp(this.ambiance.groundColor, 0.35).multiplyScalar(this.ambiance.intensity / Math.PI);
@@ -409,7 +425,7 @@ export class Ciel {
   }
 
   private a = new C(); private b = new C();
-  private majDehors(dt: number, heure: number, sc: (i: number) => number) {
+  private majDehors(dt: number, heure: number, sc: (i: number) => number, vol: number) {
     const u = this.u, s = this.shared, t = this.temps, w = phases(heure, this.ph), g = this.uniforms, a = this.a, b = this.b;
     directionSoleil(heure, this.dirSoleil); directionLune(heure, this.dirLune);
     const jour = THREE.MathUtils.smoothstep(this.dirSoleil.y, -0.06, 0.16), nuit = 1 - THREE.MathUtils.smoothstep(this.dirSoleil.y, -0.14, 0.05), deJour = this.dirSoleil.y > 0;
@@ -439,11 +455,11 @@ export class Ciel {
     const soleil = a.copy(this.soleil.color).multiplyScalar(deJour ? 0.45 + 0.17 * this.soleil.intensity : 0.12);
     g.r_brumeSoleil.value.copy(g.r_brume.value).lerp(soleil, (deJour ? 0.75 : 0.35) * t.soleil);
     g.r_soleilDir.value.copy(deJour ? this.dirSoleil : this.dirLune);
-    const f = g.r_brumeForme.value; f.x = sc(0) * t.brume * (1 + 0.55 * w[1] + 0.25 * w[3] + 0.3 * w[0]); f.y = 1 / (sc(1) * (1 + 2.5 * t.voile)); f.z = this.solY;
+    const voile = t.voile * (1 - 0.65 * vol), nappe = vol * Math.min(1, t.voile * 1.7), f = g.r_brumeForme.value; f.x = sc(0) * t.brume * (1 + 0.55 * w[1] + 0.25 * w[3] + 0.3 * w[0]); f.y = 1 / (sc(1) * (1 + 2.5 * t.voile * (1 - vol)) * (1 - 0.55 * nappe)); f.z = this.solY; f.x *= 1 - 0.5 * nappe; g.r_voile.value = voile;
     // ── ciel
     u.uLueur.value.copy(this.soleil.color).multiplyScalar(deJour ? 0.75 + 0.35 * w[2] : 0.14);
     const cirrus = 0.5 * (1 - gris) * (1 - nuit * 0.6);
-    u.uCielForme.value.set(t.voile, (deJour ? 0.35 + 0.65 * (w[1] + w[3]) : 0.4) * t.soleil * THREE.MathUtils.smoothstep(deJour ? this.dirSoleil.y : this.dirLune.y, -0.1, 0.06), cirrus, this.eclair * 2.2);
+    u.uCielForme.value.set(voile, (deJour ? 0.35 + 0.65 * (w[1] + w[3]) : 0.4) * t.soleil * THREE.MathUtils.smoothstep(deJour ? this.dirSoleil.y : this.dirLune.y, -0.1, 0.06), cirrus, this.eclair * 2.2);
     u.uNuageJour.value.copy(this.soleil.color).multiplyScalar((deJour ? 0.34 + 0.3 * force : 0.16) * (0.35 + 0.65 * t.soleil) * (1 - 0.35 * t.sombre));
     u.uNuageOmbre.value.copy(u.uZenith.value).lerp(u.uHorizon.value, 0.45).lerp(a.copy(this.ambiance.color), 0.35).multiplyScalar(0.78 * (1 - 0.5 * t.sombre));
     u.uNuit.value = nuit * (1 - 0.9 * gris); u.uAurore.value = t.aurore;
@@ -468,7 +484,7 @@ export class Ciel {
     this.soleil.color.set(d.cle); this.soleil.intensity = d.force; this.dirLumiere.set(0.32, 0.9, 0.29).normalize();
     this.ambiance.color.set(d.ciel); this.ambiance.groundColor.set(d.sol); this.ambiance.intensity = 2; e.exposition = 1.25;
     g.r_brume.value.set(d.fond); g.r_brumeSoleil.value.copy(g.r_brume.value); g.r_soleilDir.value.copy(this.dirLumiere);
-    g.r_brumeForme.value.x = d.densite; g.r_brumeForme.value.y = 1 / 60; g.r_brumeForme.value.z = this.solY; g.r_ombreNuage.value.w = 0;
+    g.r_brumeForme.value.x = d.densite; g.r_brumeForme.value.y = 1 / 60; g.r_brumeForme.value.z = this.solY; g.r_ombreNuage.value.w = 0; g.r_voile.value = -1;
     u.uHorizon.value.set(d.ciel); u.uSolCol.value.set(d.sol); u.uDonjon.value.x = 1;
     e.saturation = d.saturation; e.contraste = 1.06; e.ombres.set(d.ombres); e.lumieres.set(d.lumieres); e.rayons = 0;
     p.feuilles = p.pollen = p.lucioles = p.cendres = p.neige = 0; p.braises = d.braises; p.poussiere = d.poussiere;

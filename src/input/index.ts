@@ -86,8 +86,9 @@ export class Entrees {
   /** montre à l'interface les touches choisies et les lettres gravées sur ce clavier */
   private publie() {
     if (typeof document === 'undefined') return;
-    const une = (l: Liaisons) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, v[0] ?? []])) as typeof commandes.clavier;
-    brancheCommandes({ clavier: une(this.profil.clavier), manette: une(this.profil.manette), lettre: (c) => (/^Digit/.test(c) ? undefined : this.lettres.get(c)?.toUpperCase()) ?? LETTRE(c) });
+    const une = (l: Liaisons) => Object.fromEntries(Object.entries(l).map(([k, v]) => [k, v[0] ?? []])) as typeof commandes.clavier, lettre = (c: string) => (/^Digit/.test(c) ? undefined : this.lettres.get(c)?.toUpperCase()) ?? LETTRE(c);
+    const clavier = une(this.profil.clavier); if (clavier.carte[0] === 'KeyM' && lettre('Semicolon') === 'M') clavier.carte = ['Semicolon'];      // KeyM et la touche marquée M ouvrent la carte : on montre celle qui porte le M
+    brancheCommandes({ clavier, manette: une(this.profil.manette), lettre });
   }
 
   // ───────────── Contexte

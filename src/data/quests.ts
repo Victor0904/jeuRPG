@@ -62,17 +62,17 @@ const defs: Record<string, Q> = {
     progress: 'Je les entends d’ici. Et la soupe refroidit.',
     done: 'Voilà. On entend de nouveau la soupe. Assieds-toi. Non, pas là : c’est la place de Perrin. Il ne vient plus, mais c’est sa place. Prends plutôt son manteau. Il l’a laissé au clou l’automne dernier, et toi, tu grelottes.',
     objectives: [{ k: 'tuer', ids: ['loup', 'slime', 'puglin'], n: 5, zone: 'valdore', label: 'Bêtes et maraudeurs autour de Clairmoulin' }],
-    reward: main({ consumables: [['potion_vie', 3]], don: { slot: 'cape', rarity: 'inhabituel', name: 'Manteau de Perrin', flavor: 'Il sent la cire et la pluie. Dans la poche, une allumette et un papier : « Penser à revenir. »', tint: ['#8f3a1c', '#e0a548'] } }),
+    reward: main({ xp: 0.25, consumables: [['potion_vie', 3]], don: { slot: 'cape', rarity: 'inhabituel', name: 'Manteau de Perrin', flavor: 'Il sent la cire et la pluie. Dans la poche, une allumette et un papier : « Penser à revenir. »', tint: ['#8f3a1c', '#e0a548'] } }),
   },
   p1_autel: {
     name: 'L’autel froid', chapter: 1, zone: 'valdore', level: 2, giver: 'odeline', requires: ['p1_feu'],
     offer: 'Perrin, c’est l’allumeur. Chaque automne, il passait avec son escabeau et ses histoires. Cette année, personne. Monte voir la lanterne, à l’Autel des Moissons. Ne touche à rien. Enfin si, touche : c’est pour ça que je t’envoie.',
     progress: 'Sur la colline, au nord-est du village. On voyait sa lumière de partout, avant.',
-    done: 'Des ailes grandes comme l’auberge ? Et des loups qui ont plus peur que toi… Ma grand-mère disait que dans le temps, des gens montaient dessus. Elle disait aussi que la lune est un fromage. Je vais reconsidérer le fromage. Fais voir cet ambre, tout noir. Il en faut du propre, et je connais quelqu’un qui sait où. Quelqu’un de petit.',
+    done: 'Des ailes grandes comme l’auberge ? Et des loups qui ont plus peur que toi… Un dragon, donc. Ma grand-mère disait que dans le temps, des gens leur montaient sur le dos. Elle disait aussi que la lune est un fromage. Je vais reconsidérer le fromage. Fais voir cet ambre, tout noir. Il en faut du propre, et je connais quelqu’un qui sait où. Quelqu’un de petit.',
     objectives: [
       { k: 'toucher', at: 'autel_moissons', survol: true, say: 'La lanterne est froide. Au fond, l’ambre a noirci comme une dent. Puis une ombre passe sur vos mains.', label: 'Examiner la lanterne des Moissons' },
-      { k: 'defendre', s: 1, at: 'autel_moissons', waves: [['loup', 'loup'], ['loup', 'loup', 'puglin']], delai: 9, annonce: 'Des loups dévalent la pente. Ils ne chassent pas : ils fuient, et vous êtes sur leur chemin.', label: 'Bandes en fuite repoussées' }],
-    reward: main({ choice: pick('inhabituel', 'arme', 'torse', 'tete') }),
+      { k: 'defendre', s: 1, at: 'autel_moissons', waves: [['loup', 'loup'], ['loup', 'loup', 'puglin']], delai: 11, annonce: 'Des loups dévalent la pente. Ils ne chassent pas : ils fuient, et vous êtes sur leur chemin.', label: 'Tenir l’autel face aux loups en fuite' }],
+    reward: main({ xp: 0.35, choice: pick('inhabituel', 'arme', 'torse', 'tete') }),
   },
   p1_grelot: {
     name: 'Grelot a dit non', chapter: 1, zone: 'valdore', level: 2, giver: 'odeline', ender: 'grelot', requires: ['p1_autel'],
@@ -80,9 +80,9 @@ const defs: Record<string, Q> = {
     progress: 'Grelot compte. Grelot sait compter jusqu’à cinq.',
     done: 'Ça, c’est ambre volé à la lanterne. Grolk fait creuser puglins jour et nuit, et la nuit la fumée lui parle. Une voix, dans la fumée. Et l’autre soir, des ailes au-dessus. Voix plus ailes : Grelot est petit, mais Grelot sait additionner. Grelot a dit non. Personne dit non à Grolk. Alors Grelot a couru.',
     objectives: [
-      { k: 'parler', npc: 'grelot', text: 'Toi, grand. Grolk, plus grand. Tu veux ambre propre ? Les mineurs en ont plein les poches. Grelot le sait. Grelot avait des poches, avant.', label: 'Trouver Grelot à Clairmoulin' },
+      { k: 'parler', npc: 'grelot', text: 'Toi, haut. Grolk, plus haut. Tu veux ambre propre ? Les mineurs en ont plein les poches. Grelot le sait. Grelot avait des poches, avant.', label: 'Trouver Grelot à Clairmoulin' },
       { k: 'collecter', s: 1, ids: ['puglin', 'puglin_mineur', 'puglin_soigneur'], n: 5, pct: 60, item: 'Éclat d’ambre volé', label: 'Éclats d’ambre volés aux puglins' }],
-    reward: main({ choice: pick('inhabituel', 'epaules', 'mains', 'pieds') }),
+    reward: main({ xp: 0.2, choice: pick('inhabituel', 'epaules', 'mains', 'pieds') }),
   },
   p1_grolk: {
     name: 'La paie de Grolk', chapter: 1, zone: 'valdore', level: 3, giver: 'grelot', requires: ['p1_grelot'],
@@ -98,7 +98,7 @@ const defs: Record<string, Q> = {
     progress: 'Il salue avant de frapper, paraît-il. C’est plus que certains clients.',
     done: 'Ossevain… Répète ? Ossevain. C’est drôle, ce nom, je l’avais sur le bout de la langue depuis que je suis née.',
     objectives: [{ k: 'boss', id: 'ossevain', label: 'Affronter le chevalier de la Crypte de Valdoré' }],
-    reward: main({ xp: 0.3, choice: pick('rare', 'torse', 'gauche', 'cou', 'anneau1') }),
+    reward: main({ xp: 0.2, choice: pick('rare', 'torse', 'gauche', 'cou', 'anneau1') }),
   },
   p1_nom: {
     name: 'Un nom pour une flamme', chapter: 1, zone: 'valdore', level: 5, min: 4, giver: 'odeline', ender: 'perrin', requires: ['p1_portier'],
@@ -108,7 +108,7 @@ const defs: Record<string, Q> = {
     objectives: [
       { k: 'toucher', at: 'autel_moissons', say: '« Ossevain. » La mèche hésite, puis la flamme se redresse, très droite, comme au garde-à-vous.', label: 'Rallumer la lanterne au nom d’Ossevain' },
       { k: 'parler', s: 1, npc: 'perrin', text: 'Odeline vous envoie ? Oh. Elle garde encore ma place ? Et elle vous a donné mon manteau. Alors elle vous aime bien. Moi, elle ne m’a jamais donné que de la soupe.', label: 'Trouver Perrin à Hautebrise' }],
-    reward: main({ gold: 20 }),
+    reward: main({ xp: 0.35, gold: 20 }),
   },
 
   // ═════════════ CHAPITRE 2 : Le bois qui n'oublie pas
@@ -118,7 +118,7 @@ const defs: Record<string, Q> = {
     progress: 'L’Arche des Six Serments. Je l’ai écrit sur ma manche. Et sur l’autre manche, au cas où.',
     done: 'Un seul nom lisible, et c’est celui que vous avez prononcé. Les cinq autres sont effacés. Pas usés : effacés. Alors ils sont encore là, quelque part. À monter la garde devant une chose dont plus personne ne leur parle.',
     objectives: [{ k: 'aller', at: 'arche_serments', label: 'Rejoindre l’Arche des Six Serments' }, { k: 'toucher', s: 1, at: 'arche_serments', say: 'Six lignes gravées. Cinq sont lisses comme un galet. La sixième dit : Ossevain.', label: 'Lire la pierre' }],
-    reward: main({ choice: pick('inhabituel', 'cape', 'poignets', 'bijou') }),
+    reward: main({ xp: 0.35, choice: pick('inhabituel', 'cape', 'poignets', 'bijou') }),
   },
   p2_lisiere: {
     name: 'Les racines écoutent', chapter: 2, zone: 'ambrelune', level: 6, giver: 'perrin', ender: 'ysolene', requires: ['p2_arche'],
@@ -127,8 +127,8 @@ const defs: Record<string, Q> = {
     done: 'Tu frappes sans colère. Bien. Les souches ne sont pas mauvaises : elles ont mal. Leur sève est devenue noire, et quelque chose de mince court entre les racines. Un fil.',
     objectives: [
       { k: 'parler', npc: 'ysolene', text: 'Perrin ? Il va bien ? Il m’a demandé trois fois mon nom, la dernière fois. La troisième, il s’est excusé avant.', label: 'Rencontrer Ysolène à Feuillerousse' },
-      { k: 'tuer', s: 1, ids: ['treant', 'pousse_mousse', 'slime_ambre'], n: 8, zone: 'ambrelune', label: 'Apaiser les créatures de sève noire' }],
-    reward: main({ choice: pick('rare', 'jambes', 'mains', 'pieds') }),
+      { k: 'tuer', s: 1, ids: ['treant', 'pousse_mousse', 'slime_ambre'], n: 6, zone: 'ambrelune', label: 'Apaiser les créatures de sève noire' }],
+    reward: main({ xp: 0.4, choice: pick('rare', 'jambes', 'mains', 'pieds') }),
   },
   p2_fil: {
     name: 'Le fil noir', chapter: 2, zone: 'ambrelune', level: 7, giver: 'ysolene', requires: ['p2_lisiere'],
@@ -136,7 +136,7 @@ const defs: Record<string, Q> = {
     progress: 'Si le plafond bouge, ce n’est pas le plafond.',
     done: 'La forêt respire. Tu entends ? Non, bien sûr. C’est un bruit que l’on remarque surtout quand il s’arrête.',
     objectives: [{ k: 'boss', id: 'tissombre', label: 'Vaincre Tissombre dans la Mine d’Ambre-Noir' }],
-    reward: main({ xp: 0.3, choice: pick('rare', 'arme', 'tete', 'anneau1') }),
+    reward: main({ xp: 0.35, choice: pick('rare', 'arme', 'tete', 'anneau1') }),
   },
   p2_soeurs: {
     name: 'Les Sœurs Muettes', chapter: 2, zone: 'ambrelune', level: 8, giver: 'ysolene', requires: ['p2_fil'],
@@ -146,7 +146,7 @@ const defs: Record<string, Q> = {
     objectives: [
       { k: 'defendre', at: 'soeurs_muettes', waves: [['cultiste', 'cultiste'], ['cultiste', 'loup_ombre', 'loup_ombre'], ['cultiste', 'cultiste', 'cultiste']], annonce: 'Le chant s’arrête net. Une à une, les capuches se tournent vers vous.', label: 'Groupes de cultistes repoussés' },
       { k: 'toucher', s: 1, at: 'soeurs_muettes', say: 'Les cendres sont tièdes. Dans la fumée, on jurerait que quelqu’un claque des dents.', label: 'Fouiller les cendres du Cercle des Sœurs Muettes' }],
-    reward: main(),
+    reward: main({ xp: 0.15 }),
   },
   p2_sylvain: {
     name: 'Mille automnes', chapter: 2, zone: 'ambrelune', level: 10, min: 9, giver: 'ysolene', requires: ['p2_soeurs'],
@@ -164,19 +164,19 @@ const defs: Record<string, Q> = {
     objectives: [
       { k: 'toucher', at: 'autel_feuilles_mortes', say: '« Bonjour, Sylvain. » La flamme devient verte, une seconde. Toutes les feuilles se tournent.', label: 'Rallumer la lanterne au nom de Sylvain' },
       { k: 'parler', s: 1, npc: 'perrin', text: 'Une feuille de chêne-lune ! Verte ! Je connaissais un arbre qui… Non. C’est parti.', label: 'Porter la nouvelle à Perrin' }],
-    reward: main({ gold: 20 }),
+    reward: main({ xp: 0.4, gold: 20 }),
   },
 
   // ═════════════ CHAPITRE 3 : Ce que l'eau garde
   p3_isaure: {
     name: 'Douze doléances', chapter: 3, zone: 'hautebrise', level: 10, giver: 'isaure', ender: 'mahaut', requires: ['p2_feuille'],
-    offer: 'Vous êtes celui qui rallume. Je vais vous faire gagner du temps : l’ambre de réserve des lanternes, c’est mon père qui l’a vendu. J’ai trouvé les reçus, j’ai augmenté les impôts et je n’ai rien dit. Maintenant, je vous le dis. Au sud-est, Fangebrume se noie. Demandez Mahaut, à Pont-Vaseux.',
+    offer: 'C’est donc vous qui rallumez. Je vais vous faire gagner du temps : l’ambre de réserve des lanternes, c’est mon père qui l’a vendu. J’ai trouvé les reçus, j’ai augmenté les impôts et je n’ai rien dit. Maintenant, je vous le dis. Au sud-est, Fangebrume se noie. Demandez Mahaut, à Pont-Vaseux.',
     progress: 'Une régente avoue une faute et vous êtes encore là ? Allez, avant que je regrette.',
     done: 'Isaure a dit ça ? Tout haut ? Eh ben. Monte dans la barque. La lanterne est noyée jusqu’au cou, et ce qui l’a noyée habite plus bas.',
     objectives: [
-      { k: 'parler', npc: 'mahaut', text: 'Encore un envoyé de la ville. Le dernier a coulé. Bon, il avait insisté pour garder l’armure.', label: 'Rejoindre Mahaut à Pont-Vaseux' },
-      { k: 'tuer', s: 1, ids: ['zombie_noye', 'feu_follet', 'salamandre'], n: 8, zone: 'fangebrume', label: 'Dégager le chenal de Pont-Vaseux' }],
-    reward: main({ choice: pick('rare', 'pieds', 'cape', 'ceinture') }),
+      { k: 'parler', npc: 'mahaut', text: 'Encore quelqu’un de la ville. Le dernier a coulé. Bon, il avait insisté pour garder l’armure.', label: 'Rejoindre Mahaut à Pont-Vaseux' },
+      { k: 'tuer', s: 1, ids: ['zombie_noye', 'feu_follet', 'salamandre'], n: 6, zone: 'fangebrume', label: 'Dégager le chenal de Pont-Vaseux' }],
+    reward: main({ xp: 0.4, choice: pick('rare', 'pieds', 'cape', 'ceinture') }),
   },
   p3_casques: {
     name: 'Les casques qui cognent', chapter: 3, zone: 'fangebrume', level: 12, min: 11, giver: 'mahaut', requires: ['p3_isaure'],
@@ -184,7 +184,7 @@ const defs: Record<string, Q> = {
     progress: 'Toc, toc, toc. Tu entends ? Non ? Tant mieux pour toi.',
     done: 'Plus rien. J’ai ramé jusqu’au milieu et j’ai lâché les rames. Plus rien du tout. Merci. Mon père s’appelait Josse. Je te le dis parce que tu as l’air de quelqu’un à qui l’on dit les noms.',
     objectives: [{ k: 'boss', id: 'goulbrak', label: 'Vaincre Goulbrak dans les Galeries Noyées' }],
-    reward: main({ xp: 0.3, choice: pick('rare', 'arme', 'mains', 'bijou') }),
+    reward: main({ xp: 0.4, choice: pick('rare', 'arme', 'mains', 'bijou') }),
   },
   p3_cloche: {
     name: 'La cloche de Sainte-Vase', chapter: 3, zone: 'fangebrume', level: 13, min: 12, giver: 'anselme', requires: ['p3_casques'],
@@ -202,7 +202,7 @@ const defs: Record<string, Q> = {
     progress: 'Je prie. Je ne sais plus qui, mais je prie bien.',
     done: 'Nymvara. Nymvara ! Elle chantait faux. Elle riait pendant les offices. Comment ai-je pu ranger ça si loin ?',
     objectives: [{ k: 'boss', id: 'nymvara', label: 'Affronter la prêtresse du Temple Englouti' }],
-    reward: main({ xp: 0.3, choice: pick('epique', 'torse', 'arme', 'cou') }),
+    reward: main({ xp: 0.4, choice: pick('epique', 'torse', 'arme', 'cou') }),
   },
   p3_maree: {
     name: 'Marée basse', chapter: 3, zone: 'fangebrume', level: 15, min: 14, giver: 'anselme', ender: 'corvin', requires: ['p3_nymvara'],
@@ -212,7 +212,7 @@ const defs: Record<string, Q> = {
     objectives: [
       { k: 'toucher', at: 'autel_noyes', say: '« Nymvara. » La flamme prend au premier mot. Elle chante un peu faux.', label: 'Rallumer la lanterne au nom de Nymvara' },
       { k: 'parler', s: 1, npc: 'corvin', text: 'Ne posez rien sur cette table. Ni sur celle-là. Tenez votre chope, c’est très bien.', label: 'Consulter Maître Corvin aux archives' }],
-    reward: main({ gold: 20 }),
+    reward: main({ xp: 0.25, gold: 20 }),
   },
 
   // ═════════════ CHAPITRE 4 : Le roi qui tenait les comptes
@@ -232,15 +232,15 @@ const defs: Record<string, Q> = {
     progress: 'Si tu vois ton ombre rétrécir, cours.',
     done: 'Encore tiède. Tu sais ce que je pourrais en tirer au marché ? Non. Moi non plus. C’est bien la première fois que je n’ai pas envie de savoir.',
     objectives: [{ k: 'boss', id: 'kharzul', label: 'Vaincre Kharzul dans la Carrière de Sang-Soleil' }],
-    reward: main({ xp: 0.3, choice: pick('epique', 'epaules', 'arme', 'bijou') }),
+    reward: main({ xp: 0.4, choice: pick('epique', 'epaules', 'arme', 'bijou') }),
   },
   p4_liste: {
     name: 'La liste du roi', chapter: 4, zone: 'cendrecarlate', level: 19, min: 18, giver: 'naim', requires: ['p4_midi'],
     offer: 'J’ai fini les tablettes. Le roi n’a pas donné son nom à la flamme : il a donné ceux de son peuple. Un par soir. Boulangers, danseuses, enfants. Ils se sont oubliés les uns les autres, porte après porte. Ses gardiens portent des sceaux, et sur chaque sceau il y a un nom. Je les veux tous.',
     progress: 'J’ai perdu une caravane, une fois. Onze personnes. Je les récite en marchant. Continue.',
     done: 'Tiya, tisserande. Hor, « bon avec les ânes ». Neferet, sept ans. Laisse-moi un instant, tu veux ? Le sable, dans les yeux. C’est un vrai problème, ici.',
-    objectives: [{ k: 'collecter', ids: ['momie', 'embaumeur', 'scarabee_solaire', 'golem'], n: 8, pct: 65, item: 'Sceau nominatif', label: 'Sceaux portés par les gardiens du roi' }],
-    reward: main({ choice: pick('rare', 'jambes', 'tete', 'mains') }),
+    objectives: [{ k: 'collecter', ids: ['momie', 'embaumeur', 'scarabee_solaire', 'golem'], n: 6, pct: 65, item: 'Sceau nominatif', label: 'Sceaux portés par les gardiens du roi' }],
+    reward: main({ xp: 0.35, choice: pick('rare', 'jambes', 'tete', 'mains') }),
   },
   p4_amenkhar: {
     name: 'Le compte est bon', chapter: 4, zone: 'cendrecarlate', level: 20, min: 19, giver: 'naim', requires: ['p4_liste'],
@@ -268,8 +268,8 @@ const defs: Record<string, Q> = {
     progress: 'Les loups d’abord. Les questions, quand on sera assis.',
     done: 'Bois. Tu vois la deuxième tasse ? Je la remplis tous les soirs. Mes hommes croient que c’est pour les morts. Moi, je ne sais pas pour qui c’est. Mais si je ne la remplis pas, je ne dors pas.',
     objectives: [
-      { k: 'parler', npc: 'sigrune', text: 'Toi, tu es celui qui retrouve les gens. Tu arrives tard. Ce n’est pas un reproche, ici tout le monde arrive tard : la neige.', label: 'Rencontrer Sigrune à Hivernelle' },
-      { k: 'tuer', s: 1, ids: ['loup_givre', 'lycan'], n: 9, zone: 'givrefer', label: 'Repousser la meute autour d’Hivernelle' }],
+      { k: 'parler', npc: 'sigrune', text: 'C’est toi qui retrouves les gens. Tu arrives tard. Ce n’est pas un reproche, ici tout le monde arrive tard : la neige.', label: 'Rencontrer Sigrune à Hivernelle' },
+      { k: 'tuer', s: 1, ids: ['loup_givre', 'lycan'], n: 7, zone: 'givrefer', label: 'Repousser la meute autour d’Hivernelle' }],
     reward: main({ choice: pick('rare', 'cape', 'mains', 'pieds') }),
   },
   p5_ymirok: {
@@ -278,7 +278,7 @@ const defs: Record<string, Q> = {
     progress: 'Garde un feu dans ton dos. Pas trop près, le dos.',
     done: 'Bien frappé. Un mineur m’a rapporté le quatrième brasero. Il y a une marque dessus : la mienne, et une autre à côté. Deux capitaines. Nous étions deux.',
     objectives: [{ k: 'boss', id: 'ymirok', label: 'Vaincre Ymirok dans la Mine de Givrefer' }],
-    reward: main({ xp: 0.3, choice: pick('epique', 'arme', 'epaules', 'ceinture') }),
+    reward: main({ xp: 0.15, choice: pick('epique', 'arme', 'epaules', 'ceinture') }),
   },
   p5_table: {
     name: 'Douze hivers', chapter: 5, zone: 'givrefer', level: 24, min: 23, giver: 'sigrune', requires: ['p5_ymirok'],
@@ -288,7 +288,7 @@ const defs: Record<string, Q> = {
     objectives: [
       { k: 'toucher', at: 'table_geants', say: 'Un bouclier à deux marques, couvert d’entailles. Derrière vous, la neige crisse.', label: 'Retrouver le bouclier à la Table des Géants' },
       { k: 'defendre', s: 1, at: 'table_geants', waves: [['orc_guerrier', 'orc_guerrier'], ['orc_guerrier', 'orc_chaman', 'loup_givre'], ['orc_guerrier', 'orc_guerrier', 'orc_chaman']], annonce: 'Les Crocs-de-Fer reviennent chercher leur table. Tenez jusqu’aux éclaireurs !', label: 'Assauts des Crocs-de-Fer repoussés' }],
-    reward: main({ choice: pick('rare', 'gauche', 'arme', 'jambes', 'poignets') }),
+    reward: main({ xp: 0.15, choice: pick('rare', 'gauche', 'arme', 'jambes', 'poignets') }),
   },
   p5_fenrath: {
     name: 'Le Loup Blanc', chapter: 5, zone: 'givrefer', level: 25, min: 24, giver: 'sigrune', requires: ['p5_table'],
@@ -317,8 +317,8 @@ const defs: Record<string, Q> = {
     done: 'Pas mal, pour quelqu’un qui a encore ses sourcils. Écoute. La Voix dans la fumée, c’est lui. C’est le dragon. Il parle en dormant depuis cent ans, et des imbéciles notent. Les lanternes ne l’enfermaient pas. Elles lui tenaient chaud.',
     objectives: [
       { k: 'parler', npc: 'braisine', text: 'Ferme derrière toi, les braises entrent. Tu cherches le sixième ? Tu vas moins aimer quand tu l’auras trouvé.', label: 'Rejoindre Braisine à Dernier-Feu' },
-      { k: 'tuer', s: 1, ids: ['imp_braise', 'elementaire', 'salamandre_lave'], n: 9, zone: 'obsidienne', label: 'Éteindre ce qui rôde autour du camp' }],
-    reward: main({ choice: pick('epique', 'pieds', 'mains', 'cape') }),
+      { k: 'tuer', s: 1, ids: ['imp_braise', 'elementaire', 'salamandre_lave'], n: 7, zone: 'obsidienne', label: 'Éteindre ce qui rôde autour du camp' }],
+    reward: main({ xp: 0.35, choice: pick('epique', 'pieds', 'mains', 'cape') }),
   },
   p6_vulkhar: {
     name: 'Fermé de l’intérieur', chapter: 6, zone: 'obsidienne', level: 27, min: 26, giver: 'braisine', requires: ['p6_feu'],
@@ -368,12 +368,12 @@ const defs: Record<string, Q> = {
     name: 'Un cheval ne ment pas', zone: 'valdore', level: 4, giver: 'bastien',
     offer: 'Les puglins de Groinefosse, au sud, m’ont pris Prune. Une jument baie, têtue, avec une tache en forme de poire. Ils veulent lui faire tirer des wagonnets ! Si tu ouvres son enclos et qu’elle te suit au lieu de te mordre, elle est à toi. Elle choisit, c’est comme ça.',
     progress: 'Approche-la de côté. Et garde les doigts serrés.',
-    done: 'Elle t’a suivi jusqu’ici ? Sans mordre ? Moi, il m’a fallu deux ans. Allez, prends la selle. Et si elle s’arrête d’un coup, c’est qu’elle a raison.',
+    done: 'Elle est venue jusqu’ici derrière toi ? Sans mordre ? Moi, il m’a fallu deux ans. Allez, prends la selle. Et si elle s’arrête d’un coup, c’est qu’elle a raison.',
     objectives: [
       { k: 'aller', at: 'camp_groinefosse', label: 'Trouver le Camp de Groinefosse' },
       { k: 'tuer', s: 1, ids: ['puglin', 'puglin_mineur', 'puglin_soigneur', 'puglin_chapardeur'], n: 7, zone: 'valdore', label: 'Disperser les puglins' },
       { k: 'toucher', s: 2, at: 'camp_groinefosse', say: 'Prune vous regarde. Elle renifle votre manche, puis elle la mâche. Marché conclu.', label: 'Ouvrir l’enclos de Prune' }],
-    reward: side({ xp: 0.22, mount: { kind: 'cheval', look: 'cheval_bai' } }),
+    reward: side({ xp: 0.2, mount: { kind: 'cheval', look: 'cheval_bai' } }),
   },
   s_soupe: {
     name: 'Soupe de saison', zone: 'valdore', level: 1, giver: 'odeline',
@@ -409,7 +409,7 @@ const defs: Record<string, Q> = {
   },
   s_brigands: {
     name: 'Sans une égratignure', zone: 'valdore', level: 4, giver: 'bastien',
-    offer: 'Mon grand-père disait : celui qui encaisse n’a rien compris. Tu veux voir si tu as compris ? Cinq brigands, de suite, sans qu’un seul te touche. Un accroc, et tu recommences à zéro.',
+    offer: 'Mon grand-père disait : celui qui encaisse n’a rien compris. Tu veux voir si tu as compris ? Cinq à la file, brigands ou puglins, sans qu’un seul te touche. Un accroc, et tu recommences à zéro.',
     progress: 'Regarde les épaules, pas la lame. L’épaule part toujours avant.',
     done: 'Pas un accroc sur la chemise ! Le vieux serait vert. Il en faisait quatre.',
     objectives: [{ k: 'defi', ids: ['bandit', 'bandit_arbaletrier', 'puglin', 'puglin_mineur'], n: 5, label: 'Brigands ou puglins vaincus d’affilée sans être touché' }],
@@ -446,7 +446,7 @@ const defs: Record<string, Q> = {
     offer: 'Un péage illégal, sur ma route du sud-est. Ils rendent la monnaie, ce qui est vexant. Fermez-le.',
     progress: 'Un ambassadeur est arrivé en caleçon ce matin. Pressez-vous.',
     done: 'Bien. J’ai fait remplacer le péage par un péage légal. Personne n’a vu la différence, hélas.',
-    objectives: [{ k: 'tuer', ids: ['bandit', 'bandit_arbaletrier'], n: 9, at: 'camp_ecorcheurs', zone: 'hautebrise', label: 'Brigands du Camp des Écorcheurs' }],
+    objectives: [{ k: 'tuer', ids: ['bandit', 'bandit_arbaletrier'], n: 7, at: 'camp_ecorcheurs', zone: 'hautebrise', label: 'Brigands du Camp des Écorcheurs' }],
     reward: side({ gold: 26 }),
   },
   s_livres: {
@@ -483,7 +483,7 @@ const defs: Record<string, Q> = {
     offer: 'La soie d’araignée recoud les plaies mieux que ma belle-sœur, et sans commentaire. Rapportez-m’en huit écheveaux. Vérifiez qu’ils ne sont plus attachés à leur propriétaire.',
     progress: 'Huit. Pas huit pattes, huit écheveaux. J’ai déjà eu le malentendu.',
     done: 'Quelle finesse ! J’en ferai des pansements. Et une cravate.',
-    objectives: [{ k: 'collecter', ids: ['araignee', 'veuve_ambre', 'araignee_petite'], n: 8, pct: 55, item: 'Écheveau de soie d’ambre', label: 'Écheveaux de soie' }],
+    objectives: [{ k: 'collecter', ids: ['araignee', 'veuve_ambre', 'araignee_petite'], n: 8, pct: 70, item: 'Écheveau de soie d’ambre', label: 'Écheveaux de soie' }],
     reward: side({ choice: pick('rare', 'mains', 'torse', 'poignets') }),
   },
   s_coupe_seve: {
@@ -491,7 +491,7 @@ const defs: Record<string, Q> = {
     offer: 'Ils saignent les arbres à l’est, pour vendre la sève au poids. Je leur ai laissé trois avertissements. Le troisième était une flèche dans leur marmite. Sois le quatrième.',
     progress: 'Prends leurs haches. Laisse-leur la marmite.',
     done: 'J’ai entendu le bois craquer de soulagement. Ou c’était un genou. Merci, dans les deux cas.',
-    objectives: [{ k: 'tuer', ids: ['bandit', 'bandit_arbaletrier', 'puglin_soigneur'], n: 9, zone: 'ambrelune', label: 'Bandits Coupe-Sève' }],
+    objectives: [{ k: 'tuer', ids: ['bandit', 'bandit_arbaletrier', 'puglin_soigneur'], n: 7, zone: 'ambrelune', label: 'Bandits Coupe-Sève' }],
     reward: side({ gold: 22 }),
   },
   s_aubin: {
@@ -508,7 +508,7 @@ const defs: Record<string, Q> = {
     progress: 'Il y avait de la lumière, avant. Une bougie, toujours la même fenêtre.',
     done: '« J’ai mis la bougie pour que tu retrouves le chemin. Tu ne l’avais pas perdu. » Non. Je ne l’avais pas perdu. J’étais fière, c’est tout. Merci de l’avoir apporté.',
     objectives: [{ k: 'toucher', at: 'tour_veuve_rousse', say: 'Une bougie éteinte, une lettre pliée en quatre, un prénom : Ysolène.', label: 'Chercher un mot dans la Tour de la Veuve Rousse' }],
-    reward: side({ gold: 24 }),
+    reward: side({ xp: 0.2, gold: 24 }),
   },
   s_cerf: {
     name: 'Le Cerf-Lige', zone: 'ambrelune', level: 9, giver: 'ysolene',
@@ -542,7 +542,7 @@ const defs: Record<string, Q> = {
     progress: 'Galopez ! Je tiens les fronts, vous tenez les rênes.',
     done: 'Fièvre des roseaux, sans aucun doute. J’ai de quoi soigner tout le village ! Repartez, respirez, buvez ceci. Non, pas ceci. Ceci.',
     objectives: [{ k: 'livrer', npc: 'aubin', time: 210, label: 'Porter l’échantillon à Aubin, à cheval' }],
-    reward: side({ xp: 0.18, consumables: [['potion_vie', 4], ['elixir_pierre', 2]] }),
+    reward: side({ xp: 0.4, consumables: [['potion_vie', 4], ['elixir_pierre', 2]] }),
   },
   s_cantique: {
     name: 'Le dernier cantique', zone: 'fangebrume', level: 13, min: 12, giver: 'anselme',
@@ -557,8 +557,8 @@ const defs: Record<string, Q> = {
     offer: 'Les nagas amarrent des radeaux au milieu de mon chenal. Je leur ai proposé un tarif. Ils ont mangé le tarif. Va couper les amarres, et ce qui les tient.',
     progress: 'Trident, puis queue. Toujours dans cet ordre. Ils sont très à cheval là-dessus.',
     done: 'La voie est libre. J’ai gardé un radeau. Pour la réclame.',
-    objectives: [{ k: 'tuer', ids: ['naga', 'naga_oracle'], n: 9, zone: 'fangebrume', label: 'Nagas des marées' }],
-    reward: side({ gold: 26 }),
+    objectives: [{ k: 'tuer', ids: ['naga', 'naga_oracle'], n: 7, zone: 'fangebrume', label: 'Nagas des marées' }],
+    reward: side({ xp: 0.3, gold: 26 }),
   },
   s_crapaude: {
     name: 'La Mère-Crapaude', zone: 'fangebrume', level: 14, min: 13, giver: 'mahaut',
@@ -578,7 +578,7 @@ const defs: Record<string, Q> = {
     objectives: [
       { k: 'aller', at: 'cage_leviathan', label: 'Atteindre la Cage du Léviathan' },
       { k: 'toucher', s: 1, at: 'cage_leviathan', as: 'oeuf', say: 'L’œuf est brûlant. Il cogne deux fois, comme à une porte.', label: 'Prendre l’œuf' },
-      { k: 'tuer', s: 2, ids: ['scarabee_solaire', 'golem', 'scorpion', 'ver'], n: 8, zone: 'cendrecarlate', label: 'Réchauffer l’œuf au combat' }],
+      { k: 'tuer', s: 2, ids: ['scarabee_solaire', 'golem', 'scorpion', 'ver'], n: 6, zone: 'cendrecarlate', label: 'Réchauffer l’œuf au combat' }],
     reward: side({ xp: 0.3, gold: 0, mount: { kind: 'dragon', look: 'dragon_bronze' } }),
   },
   s_vol: {
@@ -591,10 +591,10 @@ const defs: Record<string, Q> = {
   },
   s_pillards: {
     name: 'Service après-vente', zone: 'cendrecarlate', level: 16, min: 15, giver: 'naim',
-    offer: 'Des pillards me volent mes marchandises et me les revendent. Au rabais ! Je pourrais supporter le vol. Pas le rabais. Dix suffiront pour le message.',
+    offer: 'Des pillards me volent mes marchandises et me les revendent. Au rabais ! Je pourrais supporter le vol. Pas le rabais. Huit suffiront pour le message.',
     progress: 'Ils disparaissent dans la chaleur. Frappe où ça ne tremble pas.',
     done: 'J’ai récupéré mes tapis. Et deux tapis que je n’avais jamais vus. La justice a parfois du goût.',
-    objectives: [{ k: 'tuer', ids: ['bandit_sables'], n: 10, zone: 'cendrecarlate', label: 'Pillards des sables' }],
+    objectives: [{ k: 'tuer', ids: ['bandit_sables'], n: 8, zone: 'cendrecarlate', label: 'Pillards des sables' }],
     reward: side({ gold: 30 }),
   },
   s_eau: {
@@ -628,15 +628,15 @@ const defs: Record<string, Q> = {
     offer: 'L’ours, c’était une blague. C’est un lycan. Il a ma demi-barbe tressée à la ceinture et il s’en vante. Fouille-les tous. Elle est rousse, elle sent la pipe, et elle me manque le matin.',
     progress: 'Celle-ci est blonde. Tu te moques de moi ?',
     done: 'Oh. Oh, ma belle. Elle a gardé la tresse de ma femme. Tu sais quoi ? Je vais la laisser dans le coffre. L’autre moitié s’est habituée à être seule.',
-    objectives: [{ k: 'collecter', ids: ['lycan'], n: 1, pct: 18, item: 'Demi-barbe tressée', label: 'Demi-barbe reprise aux lycans' }, { k: 'tuer', ids: ['loup_givre', 'lycan'], n: 8, zone: 'givrefer', label: 'Bêtes de la meute blanche' }],
+    objectives: [{ k: 'collecter', ids: ['lycan'], n: 1, pct: 18, item: 'Demi-barbe tressée', label: 'Demi-barbe reprise aux lycans' }, { k: 'tuer', ids: ['loup_givre', 'lycan'], n: 6, zone: 'givrefer', label: 'Bêtes de la meute blanche' }],
     reward: side({ choice: pick('rare', 'tete', 'cou', 'cape') }),
   },
   s_crocs: {
     name: 'Les Dents-Longues', zone: 'givrefer', level: 22, min: 21, giver: 'sigrune',
-    offer: 'Je suis née chez les Crocs-de-Fer. Ils m’ont appris à me battre, et à partir. Leur campement est à l’ouest. Ne les insulte pas, ne les ménage pas. C’est ainsi qu’ils comprennent le respect.',
+    offer: 'Je suis née chez les Crocs-de-Fer. Ils m’ont appris à me battre, et à partir. Leur campement est au nord-ouest. Ne les insulte pas, ne les ménage pas. C’est ainsi qu’ils comprennent le respect.',
     progress: 'Si l’un d’eux rit, c’est qu’il t’aime bien. Frappe-le quand même.',
     done: 'Ma tante t’envoie ses compliments et une dent. La sienne. C’est un grand honneur. Ne la porte pas trop près du visage.',
-    objectives: [{ k: 'tuer', ids: ['orc_guerrier', 'orc_chaman'], n: 9, zone: 'givrefer', label: 'Orcs Crocs-de-Fer' }],
+    objectives: [{ k: 'tuer', ids: ['orc_guerrier', 'orc_chaman'], n: 7, zone: 'givrefer', label: 'Orcs Crocs-de-Fer' }],
     reward: side({ gold: 32 }),
   },
   s_raccourci: {
@@ -670,23 +670,23 @@ const defs: Record<string, Q> = {
     offer: 'Le magma a décidé de se promener. Il traverse mon camp, il s’assoit sur mes enclumes. Rends-le à l’état solide. J’en ferai des marches.',
     progress: 'S’il gonfle, éloigne-toi. S’il siffle, trop tard.',
     done: 'Douze marches bien plates. Et une treizième un peu bossue. Je l’aime bien, celle-là.',
-    objectives: [{ k: 'tuer', ids: ['elementaire', 'salamandre_lave'], n: 10, zone: 'obsidienne', label: 'Créatures de magma' }],
+    objectives: [{ k: 'tuer', ids: ['elementaire', 'salamandre_lave'], n: 8, zone: 'obsidienne', label: 'Créatures de magma' }],
     reward: side({ gold: 36 }),
   },
   s_bord: {
     name: 'Carnet de l’éclaireur', zone: 'obsidienne', level: 26, min: 25, giver: 'eudes',
     offer: 'Mon carnet s’arrête à trois endroits où je n’ai pas osé aller : la Porte Brisée d’Ashkarn, la Coulée du Pendu, le Bord du Monde. Finis-le pour moi. Tu écris comme tu veux, personne ne me relira.',
     progress: 'Au Bord du Monde, ne lance pas de caillou. On attend toujours le bruit.',
-    done: '« C’est grand, c’est rouge, et on n’y entend rien. » C’est exactement ça. Tu aurais fait un bon éclaireur. Un vivant, je veux dire.',
+    done: '« C’est grand, c’est rouge, et on n’y entend rien. » C’est exactement ça. Tu aurais fait une bonne recrue. De celles qui reviennent, je veux dire.',
     objectives: [{ k: 'aller', at: 'porte_ashkarn', label: 'Passer la Porte Brisée d’Ashkarn' }, { k: 'aller', at: 'coulee_pendu', label: 'Longer la Coulée du Pendu' }, { k: 'aller', at: 'bord_monde', label: 'Atteindre le Bord du Monde' }],
     reward: side({ xp: 0.18, choice: pick('epique', 'pieds', 'cape', 'bijou') }),
   },
   s_obsidienne: {
     name: 'Du premier choix', zone: 'obsidienne', level: 27, min: 26, giver: 'braisine',
-    offer: 'Pour ton armure, il me faut du verre de volcan sans bulle. Les golems en ont le cœur plein. Oui, je sais comment ça sonne. Il m’en faut huit. Tape au centre, pas sur les bords, tu raierais la marchandise.',
+    offer: 'Pour ton armure, il me faut du verre de volcan sans bulle. Les golems en ont le cœur plein, les chevaliers de braise aussi. Oui, je sais comment ça sonne. Il m’en faut huit. Tape au centre, pas sur les bords, tu raierais la marchandise.',
     progress: 'Celui-ci a une bulle. Celui-ci aussi. Celui-ci EST une bulle.',
     done: 'Regarde à travers. Tu vois la forge à l’envers ? C’est du premier choix. Vulkhar aurait grogné. De sa part, c’était un bravo.',
-    objectives: [{ k: 'collecter', ids: ['golem_obsidienne', 'chevalier_demon'], n: 8, pct: 80, item: 'Cœur de verre noir', label: 'Cœurs de verre noir' }],
+    objectives: [{ k: 'collecter', ids: ['golem_obsidienne', 'chevalier_demon'], n: 8, pct: 100, item: 'Cœur de verre noir', label: 'Cœurs de verre noir' }],
     reward: side({ consumables: [['eclat_ambre', 6]], gold: 30 }),
   },
   s_encapuchonnes: {
@@ -701,7 +701,7 @@ const defs: Record<string, Q> = {
   },
   s_quarante_un: {
     name: 'Quarante contre un', zone: 'obsidienne', level: 28, min: 27, giver: 'eudes', requires: ['p6_quarante'],
-    offer: 'Le grand Rémi en avait fait neuf. Neuf de suite, sans une brûlure. On avait parié ma solde. J’aimerais bien qu’il soit battu par quelqu’un qu’il aurait aimé.',
+    offer: 'Le grand Rémi en avait fait neuf. Neuf de suite, sans une brûlure. On avait parié ma solde. Fais-en dix. J’aimerais bien qu’il soit battu par quelqu’un qu’il aurait aimé.',
     progress: 'Rémi trichait un peu. Il passait par la gauche.',
     done: 'Dix ! Rémi te doit ma solde. Je te la donne à sa place. Il aurait râlé, puis il aurait payé la tournée.',
     objectives: [{ k: 'defi', ids: ['orc_guerrier', 'orc_chaman', 'chevalier_demon', 'imp_braise', 'elementaire', 'salamandre_lave', 'cultiste_braise', 'golem_obsidienne'], n: 10, label: 'Ennemis d’Obsidienne vaincus d’affilée sans être touché' }],
@@ -720,7 +720,7 @@ const defs: Record<string, Q> = {
   s_faille: {
     name: 'Ce qui déborde', zone: 'hautebrise', level: 30, giver: 'corvin', requires: ['p6_noms'],
     offer: 'On a rendu trois siècles de souvenirs au monde. Il y en a trop. Ils débordent par la Porte des Failles : des couloirs qui n’existent pas, des monstres que quelqu’un a rêvés. Allez-y, et dites-moi comment c’est. J’ai un livre vierge et je suis très impatient.',
-    progress: 'Prenez des notes. Ou revenez vivant. Dans l’ordre que vous préférez.',
+    progress: 'Prenez des notes. Ou revenez en vie. Dans l’ordre que vous préférez.',
     done: 'Un escalier qui monte vers le bas ? Merveilleux. Chapitre premier. Vous y retournez demain ?',
     objectives: [{ k: 'faille', n: 3, label: 'Paliers de Faille astrale franchis' }],
     reward: side({ xp: 0, gold: 80, choice: pick('epique', 'arme', 'torse', 'bijou', 'cape') }),

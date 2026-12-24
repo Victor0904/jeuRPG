@@ -71,7 +71,7 @@ const textes = new Map<string, ImageBitmap>(), regle = typeof document === 'unde
 /** Image d'un texte court (nom, mot de combat). Les 160 derniers sont gardés. */
 export function texte(t: string, s: Style): ImageBitmap {
   const k = `${t}|${s.taille}|${s.couleur}|${s.graisse}|${s.police}`; let c = textes.get(k);
-  if (c) return c;
+  if (c) { if (textes.size > 120) { textes.delete(k); textes.set(k, c); } return c; }          // les plus anciens à servir partent les premiers
   regle!.font = police(s);
   const px = s.taille * ecran.u, m = px * 0.3;
   c = cree(regle!.measureText(t).width + m * 2, px * 1.45, (g) => { g.font = police(s); trace(g, t, m, px * 1.02, s); });

@@ -8,11 +8,10 @@
 //   --steps fichier.mjs  export default async (page, shot) => {...} pour un scénario complet
 //   --port 5190          serveur Vite déjà lancé (npm run dev)
 //   --dist dossier       sert ce dossier compilé au lieu du serveur Vite (ex. dist)
-import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
-import { servir } from './servir.mjs';
+import { navigateur, servir } from './servir.mjs';
 
 const args = process.argv.slice(2), o = { w: 1600, h: 900, after: 400, timeout: 60, port: 5190, eval: [] }, pos = [];
 for (let i = 0; i < args.length; i++) {
@@ -22,11 +21,7 @@ for (let i = 0; i < args.length; i++) {
 }
 const [url = '/', out] = pos;
 const serveur = o.dist ? await servir(o.dist) : null; if (serveur) o.port = serveur.port;
-const browser = await chromium.launch({
-  channel: 'chromium', // « nouveau headless » : vrai GPU
-  args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu',
-    '--disable-frame-rate-limit', '--disable-gpu-vsync', '--autoplay-policy=no-user-gesture-required', '--mute-audio'],
-});
+const browser = await navigateur();
 let code = 0;
 try {
   const page = await browser.newPage({ viewport: { width: +o.w, height: +o.h } });

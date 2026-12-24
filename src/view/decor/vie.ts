@@ -7,7 +7,8 @@ import { SANS_REFLET } from '../terrain';
 import type { Bibliotheque } from './bibliotheque';
 import { GLSL_VENT } from './matieres';
 import { TUILE, type Nature } from './nature';
-import { biomeDominant, hasard, PAS } from './pose';
+import { biomeDominant, hasard } from './pose';
+import { NG, SERRE, teinte } from './semis';
 import type { Villages } from './villages';
 
 const alea = Math.random;
@@ -80,7 +81,7 @@ export class Vie {
   float k = v_ancre.w, lib = v_ton.w, t = d_temps * mix(.55, .9, lib) + k * 100.; vec3 c0 = vec3(sin(t * .9 + k * 40.) + .5 * sin(t * 2.3), .55 + .45 * sin(t * 1.3 + k * 17.) + .15 * sin(t * 5.1), cos(t * .8 + k * 23.) + .5 * cos(t * 1.9)) * vec3(1.7, .8, 1.7), c1 = c0;
   if (lib > .5) { float s = floor(t * .8), f = smoothstep(0., .22, fract(t * .8)); vec3 u = vec3(fract(sin(s * 12.7 + k) * 43.7), fract(sin(s * 7.1 + k * 3.) * 91.3), fract(sin(s * 3.3 + k * 9.) * 17.9)), v = vec3(fract(sin((s + 1.) * 12.7 + k) * 43.7), fract(sin((s + 1.) * 7.1 + k * 3.) * 91.3), fract(sin((s + 1.) * 3.3 + k * 9.) * 17.9)); c0 = mix(u, v, f) * vec3(5., 1.2, 5.) - vec3(2.5, -.4, 2.5); c1 = c0 - (v - u); }
   else { float q = t + .05; c1 = vec3(sin(q * .9 + k * 40.) + .5 * sin(q * 2.3), .55 + .45 * sin(q * 1.3 + k * 17.) + .15 * sin(q * 5.1), cos(q * .8 + k * 23.) + .5 * cos(q * 1.9)) * vec3(1.7, .8, 1.7); c1 = c0 - (c1 - c0); }
-  vec3 av = normalize(vec3(c0.x - c1.x, 0., c0.z - c1.z) + 1e-4), dr = vec3(av.z, 0., -av.x); float bat = lib > .5 ? .25 * sin(d_temps * 90. + k * 30.) : .25 + .95 * sin(d_temps * (13. + 5. * k) + k * 30.), e = mix(.050, .062, lib) * (1. - smoothstep(.55, .8, d_nuit)) * (1. - smoothstep(26., 32., distance(v_ancre.xyz, d_joueur)));
+  vec3 av = normalize(vec3(c0.x - c1.x, 0., c0.z - c1.z) + 1e-4), dr = vec3(av.z, 0., -av.x); float bat = lib > .5 ? .25 * sin(d_temps * 90. + k * 30.) : .25 + .95 * sin(d_temps * (13. + 5. * k) + k * 30.), e = mix(.075, .080, lib) * (1. - smoothstep(.55, .8, d_nuit)) * (1. - smoothstep(26., 32., distance(v_ancre.xyz, d_joueur)));
   vec3 q = position; if (lib > .5) { q.x *= 1.35; q.z *= abs(q.x) > .2 ? .32 : 1.7; } float ab = abs(q.x); vec3 w = dr * sign(q.x) * ab * cos(bat) + vec3(0., 1., 0.) * (q.y + ab * sin(bat)) + av * q.z;
   transformed = v_ancre.xyz + c0 + w * e; objectNormal = normalize(vec3(0., cos(bat), 0.) - dr * sign(q.x + 1e-5) * sin(bat)); v_c = v_bord < -.5 ? vec4(.03, .025, .02, 0.) : vec4(v_ton.rgb, v_bord); v_q = position.xz;`, 'papillons',
       (f) => f.replace('#include <clipping_planes_pars_fragment>', 'varying vec4 v_c; varying vec2 v_q;').replace('#include <map_fragment>', 'diffuseColor.rgb = mix(v_c.rgb, vec3(.03, .02, .015), smoothstep(.62, .80, v_c.a) + .7 * smoothstep(.16, .10, length(abs(v_q) - vec2(.62, .52))));'), 'feuilles'), 70, ['v_ancre', 'v_ton']);
@@ -88,7 +89,7 @@ export class Vie {
     // ── lucioles : essaims lents autour des buissons et de l'eau, la nuit
     this.lucioles = new Nuee(carte(5), brancher(new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), 'attribute float v_rang; attribute vec4 v_ancre; varying vec3 v_q;', `
   float k = fract(v_ancre.w * 7.3 + v_rang * 3.77), t = d_temps * (.22 + .2 * k) + k * 60.; vec3 c = v_ancre.xyz + vec3(sin(t + k * 30.) * 2.2 + sin(t * 2.7) * .6, .7 + .6 * sin(t * 1.3 + k * 11.), cos(t * .9 + k * 19.) * 2.2 + cos(t * 2.2) * .6), dr = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]), h = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
-  float p = pow(max(0., sin(d_temps * (.9 + .6 * k) + k * 50.)), 2.), e = .085 * step(.02, p) * smoothstep(.5, .85, d_nuit); transformed = c + (dr * position.x + h * position.y) * e; objectNormal = vec3(0., 1., 0.); v_q = vec3(position.xy, p);`, 'lucioles',
+  float p = pow(max(0., sin(d_temps * (.9 + .6 * k) + k * 50.)), 2.), e = .07 * step(.02, p) * smoothstep(.5, .85, d_nuit) * smoothstep(.8, 3., distance(cameraPosition, c)); transformed = c + (dr * position.x + h * position.y) * e; objectNormal = vec3(0., 1., 0.); v_q = vec3(position.xy, p);`, 'lucioles',
       (f) => f.replace('#include <clipping_planes_pars_fragment>', 'varying vec3 v_q;').replace('#include <map_fragment>', 'float r = length(v_q.xy); if (r > 1.) discard; diffuseColor = vec4(mix(vec3(.55, 1., .16), vec3(1., 1., .6), smoothstep(.3, .0, r)) * (smoothstep(1., 0., r) * .35 + smoothstep(.28, .12, r) * 3.5), v_q.z);')), 60, ['v_ancre'], 41);
 
     // ── oiseaux : corps et ailes articulées, déplacés par le processeur
@@ -120,17 +121,18 @@ export class Vie {
   /** modèles de nature autour d'un point : f reçoit chaque pose */
   private autour(x: number, z: number, r: number, f: (d: Float32Array, o: number, cle: string, haut: number) => void) {
     const D = this.ctx.world.size / 2; for (let tz = Math.floor((z - r + D) / TUILE); tz <= Math.floor((z + r + D) / TUILE); tz++) for (let tx = Math.floor((x - r + D) / TUILE); tx <= Math.floor((x + r + D) / TUILE); tx++) {
-      const t = this.nature.tuiles.get(tx + ',' + tz); if (t) for (const { t: ty, d, n } of t.groupes) for (let i = 0, o = 0; i < n; i++, o += PAS) if (Math.abs(d[o] - x) < r && Math.abs(d[o + 2] - z) < r) f(d, o, ty.piece.cle, ty.haut);
+      const t = this.nature.tuiles.get(tx + ',' + tz); if (t) for (let g = 0, { d, groupes: G } = t; g < G.length; g += NG) { const ty = this.nature.liste[G[g]]; for (let i = 0, o = G[g + 1]; i < G[g + 2]; i++, o += SERRE) if (Math.abs(d[o] - x) < r && Math.abs(d[o + 2] - z) < r) f(d, o, ty.piece.cle, ty.haut); }
     }
   }
-  private arbres: number[] = []; private nbAncres = 0;
+  private arbres: number[] = [];
   private recenser(x: number, z: number) {
     this.arbres.length = 0; let n = 0; const A = this.ancres, w = this.ctx.world, marais = biomeDominant(w, x, z) === 'marais';
     this.autour(x, z, 34, (d, o, cle, haut) => {
-      if (/CommonTree|Twisted/.test(cle)) this.arbres.push(d[o], d[o + 1] + haut * d[o + 3], d[o + 2], haut * d[o + 3], d[o + 8], d[o + 9], d[o + 10]);
+      if (/CommonTree|Twisted/.test(cle)) this.arbres.push(d[o], d[o + 1] + haut * d[o + 3], d[o + 2], haut * d[o + 3], teinte(d[o + 5], 0), teinte(d[o + 5], 1), teinte(d[o + 5], 2));
       else if (n < 200 && /Flower|Clover|roseaux|nenuphar|Bush|Fern/.test(cle)) { A[n * 4] = d[o]; A[n * 4 + 1] = d[o + 1]; A[n * 4 + 2] = d[o + 2]; A[n++ * 4 + 3] = /roseaux|nenuphar/.test(cle) || (marais && hasard(d[o], d[o + 2]) > 0.4) ? 1 : 0; }
     });
-    this.nbAncres = n; const { a } = this.ailes, B = biomeDominant(w, x, z), ok = B === 'prairie' || B === 'automne' || B === 'marais' || B === 'ville' || B === 'plage'; let k = 0, l = 0; const pas = Math.max(1, n / 70);
+    for (const p of this.villages.fleurs) if (n < 200 && Math.abs(p.x - x) < 34 && Math.abs(p.z - z) < 34) A.set([p.x, p.y, p.z, 0], n++ * 4);
+    const { a } = this.ailes, B = biomeDominant(w, x, z), ok = B === 'prairie' || B === 'automne' || B === 'marais' || B === 'ville' || B === 'plage'; let k = 0, l = 0; const pas = Math.max(1, n / 70);
     if (ok) for (let i = 0; i < n && k < 70 * this.part; i += pas) { const j = Math.floor(i) * 4, h = hasard(A[j], A[j + 2], 9), c = TONS[A[j + 3] ? 5 + Math.floor(h * 2.99) : Math.floor(h * 4.99)], o = k++ * 4; a.v_ancre.set([A[j], A[j + 1] + 0.35, A[j + 2], h], o); a.v_ton.set([c.r, c.g, c.b, A[j + 3]], o); }
     if (ok) for (let i = 0; i < n && l < 60; i += Math.max(1, n / 45)) { const j = Math.floor(i) * 4; this.lucioles.a.v_ancre.set([A[j], A[j + 1], A[j + 2], hasard(A[j], A[j + 2], 4)], l++ * 4); }
     this.jour = k; this.soir = l; this.ailes.envoyer(k); this.lucioles.envoyer(l);

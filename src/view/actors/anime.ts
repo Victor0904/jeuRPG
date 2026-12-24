@@ -24,8 +24,12 @@ export interface Conduite {                            // ce que l'animation a b
   vx: number; vz: number; yaw: number; auSol: boolean; vy: number; combat: boolean; bloque: boolean; mode: 'pied' | 'nage' | 'cheval' | 'dragon'; montureV: number; pique: boolean; mort: boolean; incante: AnimTag | null; echelle: number;
   regardYaw: number; regardPitch: number; regard: boolean;   // direction de la cible, repère du corps
   sol: ((x: number, z: number) => number) | null;            // hauteur du sol relative aux pieds, repère du corps ; null = plat
+  tas: boolean;                                              // os en tas, avant de se relever
+  attente?: string;                                          // clip d'entrée dont le boss tient la première pose, à peine animée, tant que le combat n'a pas commencé
 }
-export const conduite = (): Conduite => ({ vx: 0, vz: 0, yaw: 0, auSol: true, vy: 0, combat: false, bloque: false, mode: 'pied', montureV: 0, pique: false, mort: false, incante: null, echelle: 1, regardYaw: 0, regardPitch: 0, regard: false, sol: null });
+/** aller et retour lent sur le premier quart de seconde d'un clip */
+export const frisson = (t: number) => 0.12 * (1 + Math.sin(t * 1.5));
+export const conduite = (): Conduite => ({ vx: 0, vz: 0, yaw: 0, auSol: true, vy: 0, combat: false, bloque: false, mode: 'pied', montureV: 0, pique: false, mort: false, incante: null, echelle: 1, regardYaw: 0, regardPitch: 0, regard: false, sol: null, tas: false });
 
 export const etourdi = (a: Actor, now: number) => { if (a.rompuUntil > now) return true; for (const s of a.statuses) if (s.def.stun || s.def.fear) return true; return false; };
 /** état de l'acteur → conduite. Le système ajoute ce qui demande la scène : regard, sol sous les pieds, monture. */
@@ -35,11 +39,17 @@ export function conduit(c: Conduite, a: Actor, now: number, echelle: number) {
 }
 /** rejoue le geste de la simulation quand son numéro change, et coupe celui qui n'a plus lieu d'être */
 export class Gestuelle {
-  private seq = -1; private incantait = false; private sonne = false;
-  suit(an: { joue(t: AnimTag, d: number, av: number): void; arrete(): void }, a: Actor, now: number) {
+  private seq = -1; private incantait = false; private sonne = false; private coupA = -1; private coupDans = 0; private arme = ''; private armeFin = 0;
+  /** un coup annoncé au sol frappera dans `dans` secondes : le geste lancé au même instant tombera pile à ce moment */
+  annonce(at: number, dans: number) { if (at - this.coupA > 0.02) { this.coupA = at; this.coupDans = dans; } }
+  /** entree : joue l'arrivée du boss, d'une durée de `dur` */
+  suit(an: { joue(t: AnimTag, d: number, av: number, k?: number): void; arrete(): void }, a: Actor, now: number, entree?: (dur: number, avance: number) => void) {
     const g = a.anim;
     if (g.seq !== this.seq) {
-      if (g.tag !== 'mort' && !(g.tag === 'bloque' && (a.blocking || g.dur <= 0)) && now - g.at < g.dur) an.joue(g.tag, g.dur, Math.max(0, now - g.at));
+      const av = Math.max(0, now - g.at), pile = Math.abs(g.at - this.coupA) < 0.03 && this.coupDans < g.dur * 1.05, suite = g.tag === this.arme && Math.abs(g.at - this.armeFin) < 0.1;
+      if (g.tag === 'apparait' && g.dur > 2 && entree) { if (av < g.dur) entree(g.dur, av); }
+      else if (g.tag !== 'mort' && !(g.tag === 'bloque' && (a.blocking || g.dur <= 0)) && now - g.at < g.dur) an.joue(g.tag, g.dur, av, suite ? 0.02 : pile ? clamp(this.coupDans / g.dur, 0.2, 1) : undefined);
+      this.arme = pile && this.coupDans > g.dur * 0.95 ? g.tag : ''; this.armeFin = g.at + g.dur;                // élan seul : la frappe, relancée à l'impact, reprend où il s'arrête
       this.seq = g.seq; this.incantait = !!a.cast && (g.tag === 'incante' || g.tag === 'canalise'); this.sonne = g.tag === 'etourdi';
     }
     if ((this.incantait && !a.cast) || (this.sonne && !etourdi(a, now))) { an.arrete(); this.incantait = this.sonne = false; }
@@ -57,7 +67,7 @@ export class Anime {
   private qo: Float32Array; private to: Float32Array;
   private haut: Float32Array; private bras: Float32Array; private ex: Float32Array; private exA: Uint8Array;
   private etat = ''; private tEtat = 0; private temps = Math.random() * 7;
-  private g: Geste | null = null; private gClip: Clip | null = null; private gSuite: Clip | null = null; private gT = 0; private gDur = 1; private gImp = 0.2; private gA = 0; private gB = 1; private gFin = false; wA = 0; wJ = 0; private fige = 0;
+  private g: Geste | null = null; private gClip: Clip | null = null; private gSuite: Clip | null = null; private gT = 0; private gDur = 1; private gImp = 0.2; private gK = 0.4; private gA = 0; private gB = 1; private gFin = false; wA = 0; wJ = 0; private fige = 0;
   private jambeYaw = 0; private recule = 1; private pench = 0; private roulis = 0; private yawP = 0; private vP = 0; private ry = 0; private rp = 0; private piedL = 0; private piedR = 0; private bassin = 0; private ikK = 0; private tombe = 0;
 
   /** allures à la taille de ce squelette : un géant couvre plus de terrain par foulée */
@@ -93,17 +103,17 @@ export class Anime {
     return (i.phase = best);
   }
 
-  /** lance un geste ; dur = durée voulue par la simulation, avance = temps déjà écoulé */
-  joue(tag: AnimTag | Geste, dur: number, avance = 0) {
+  /** lance un geste ; dur = durée voulue par la simulation, avance = temps déjà écoulé, k = moment de l'impact (part de la durée) */
+  joue(tag: AnimTag | Geste, dur: number, avance = 0, k = 0.4) {
     const g = typeof tag === 'object' ? tag : this.carte[tag] ? { ...(GESTES[this.style][tag] ?? {}), clip: this.carte[tag]!, imp: undefined, suite: undefined } as Geste : GESTES[this.style][tag]; if (!g) return;
     const c = this.c(g.clip); if (!c) return;
     if (this.wA > 0.02) { this.qp.set(this.qa); this.tp.set(this.ta); this.kP = 1; }
-    this.g = g; this.gClip = c; this.gSuite = g.suite ? this.c(g.suite) : null; this.gA = g.a ?? 0; this.gB = Math.min(g.b ?? c.dur, c.dur); this.gImp = g.imp !== undefined && g.imp < this.gB ? g.imp : this.impact(c, this.gA, this.gB); this.gDur = Math.max(0.12, dur); this.gT = avance; this.gFin = false;
+    this.g = g; this.gClip = c; this.gSuite = g.suite ? this.c(g.suite) : null; this.gA = g.a ?? 0; this.gB = Math.min(g.b ?? c.dur, c.dur); this.gImp = g.imp !== undefined && g.imp < this.gB ? g.imp : this.impact(c, this.gA, this.gB); this.gDur = Math.max(0.12, dur); this.gT = avance; this.gK = k; this.gFin = false;
   }
   arrete() { this.gFin = true; }
   get actif() { return this.g; }
   /** clip en cours, et s'il est encore avant son impact */
-  geste_() { return this.g && this.wA > 0.5 ? { nom: this.g.clip, avant: this.g.boucle || this.gT / this.gDur < 0.4 } : null; }
+  geste_() { return this.g && this.wA > 0.5 ? { nom: this.g.clip, avant: this.g.boucle || this.gT / this.gDur < this.gK } : null; }
   /** arrêt sur impact */
   gele(s: number) { this.fige = Math.max(this.fige, s); }
 
@@ -113,6 +123,14 @@ export class Anime {
     this.base(dt, e); this.geste(dt, e); this.corrections(dt, e);
     fk(this.rig, this.q, this.t, this.wq, this.wp, this.ex, this.exA);
     if (e.sol && this.ikK > 0.01) this.appuis(dt, e);
+    if (e.tas || this.tas > 0.01) this.effondre(dt, e.tas);
+  }
+
+  /** les os se détachent et s'entassent là où le corps est tombé */
+  private tas = 0;
+  private effondre(dt: number, oui: boolean) {
+    this.tas += ((oui ? 1 : 0) - this.tas) * Math.min(1, dt * (oui ? 5 : 9)); const k = this.tas, { wp, wq } = this, p = this.os.pelvis * 3, X0 = wp[p], Z0 = wp[p + 2], T = this.taille;
+    for (let i = 1; i < this.N; i++) { const j = i * 3, h = (i * 0.618) % 1; wp[j] += (X0 + (wp[j] - X0) * 0.42 - wp[j]) * k; wp[j + 2] += (Z0 + (wp[j + 2] - Z0) * 0.42 - wp[j + 2]) * k; wp[j + 1] += ((0.05 + 0.2 * h * h) * T - wp[j + 1]) * k; A.setFromAxisAngle(Y, (h - 0.5) * 2.6 * k); B.fromArray(wq, i * 4).premultiply(A).toArray(wq, i * 4); }
   }
 
   // ───────────── couche de base : allures, saut, nage, monture
@@ -145,7 +163,7 @@ export class Anime {
         if (k > 0) { if (k >= 1) b.lire(((this.phase + this.calage(b)) % 1) * b.dur, true, q, t); else { b.lire(((this.phase + this.calage(b)) % 1) * b.dur, true, this.qo, this.to); mele(q, this.qo, k); mele3(t, this.to, k); } }
         ik = 1 - lisse((vit - 2) / 3) * 0.75;
       } else {
-        this.jambeYaw *= 1 - Math.min(1, dt * 9); this.recule = 1; const n = e.combat ? this.carte.garde ?? GARDE[this.style].repos : this.carte.repos ?? 'Idle_Loop'; this.change(n, 0.25); this.c(n)?.lire(this.temps, true, q, t);
+        this.jambeYaw *= 1 - Math.min(1, dt * 9); this.recule = 1; const n = e.attente ?? (e.combat ? this.carte.garde ?? GARDE[this.style].repos : this.carte.repos ?? 'Idle_Loop'); this.change(n, 0.25); this.c(n)?.lire(e.attente ? frisson(this.temps) : this.temps, true, q, t);
       }
       // port de l'arme longue : les bras suivent la foulée sans la quitter
       const port = GARDE[this.style].course; if (port && e.combat && this.etat === 'allure') { const c = this.c(port); if (c) { c.lire(this.phase * c.dur, true, this.qo, this.to); mele(q, this.qo, 1, this.bras); } }
@@ -158,12 +176,12 @@ export class Anime {
   // ───────────── geste : plein corps à l'arrêt, haut du corps en mouvement
   private geste(dt: number, e: Conduite) {
     const g = this.g; if (!g || !this.gClip) { this.wA = 0; return; }
-    this.gT += dt; const c = this.gClip, u = this.gT / this.gDur, L = this.gB - this.gA; let vivant = !this.gFin && !e.mort;
+    this.gT += dt; const c = this.gClip, u = this.gT / this.gDur, L = this.gB - this.gA, I = this.gK; let vivant = !this.gFin && !e.mort;
     if (g.boucle) { const tt = this.gA + (this.gT % L); c.lire(tt, false, this.qa, this.ta); if (u >= 1) vivant = false; }
     else {
-      // l'impact tombe à 40 % de la durée voulue ; la fin traîne un peu, pour ne pas couper le geste net
-      const tt = u < 0.4 ? this.gA + (this.gImp - this.gA) * (u / 0.4) : this.gImp + (this.gB - this.gImp) * Math.min(1, (u - 0.4) / 0.85);
-      if (this.gSuite && u > 0.4) { const reste = this.gB - this.gImp, s = (u - 0.4) * this.gDur; if (s > reste) this.gSuite.lire(s - reste, false, this.qa, this.ta); else c.lire(this.gImp + s, false, this.qa, this.ta); }
+      // l'impact tombe au moment voulu ; un long élan ralentit avant de frapper, la fin traîne un peu pour ne pas couper le geste net
+      const x = u / I, tt = u < I ? this.gA + (this.gImp - this.gA) * (I * this.gDur > 0.6 ? x < 0.7 ? 0.62 * lisse(x / 0.7) : 0.62 + 0.38 * ((x - 0.7) / 0.3) ** 2 : x) : this.gImp + (this.gB - this.gImp) * Math.min(1, (u - I) / Math.max(0.3, (1 - I) * 1.42));
+      if (this.gSuite && u > I) { const reste = this.gB - this.gImp, s = (u - I) * this.gDur; if (s > reste) this.gSuite.lire(s - reste, false, this.qa, this.ta); else c.lire(this.gImp + s, false, this.qa, this.ta); }
       else c.lire(tt, false, this.qa, this.ta);
       if (u >= 1) vivant = false;
     }
@@ -214,6 +232,33 @@ export class Anime {
     n.toArray(wp, ca * 3); u.fromArray(wp, ba * 3).sub(c); d.toArray(wp, fo * 3); A.setFromAxisAngle(X, -Math.atan(pente)); B.fromArray(wq, fo * 4).premultiply(A).toArray(wq, fo * 4); B.fromArray(wq, ba * 4).premultiply(A).toArray(wq, ba * 4); u.applyQuaternion(A).add(d).toArray(wp, ba * 3);
   }
 
+  // ───────────── seconde main sur le manche
+  private brasG: { u: number; l: number; m: number; su: number[]; sl: number[] } | null = null; private kG = 0;
+  /** la main gauche rejoint le manche (de o, direction d, entre a et b mètres, repère du corps) quand le geste l'en approche */
+  empoigne(dt: number, o: THREE.Vector3, dir: THREE.Vector3, min: number, max: number) {
+    const { rig: r, wp, wq } = this;
+    if (!this.brasG) { const u = r.os('upperarm_l'), l = r.os('lowerarm_l'); this.brasG = { u, l, m: r.os('hand_l'), su: this.sous(u), sl: this.sous(l) }; }
+    const G = this.brasG; c.fromArray(wp, G.m * 3); g_.set(-0.02, 0.09, 0).multiplyScalar(this.taille).applyQuaternion(B.fromArray(wq, G.m * 4)); c.add(g_);      // creux de la paume
+    d.copy(c).sub(o); const paume = 0.1 * this.taille; let s = clamp(d.dot(dir), min, max); if (Math.abs(s) < paume) s = s > 0 && max > paume ? paume : -paume; d.copy(o).addScaledVector(dir, s); const e = d.distanceTo(c); this.kG += ((1 - lisse((e / this.taille - 0.24) / 0.2)) - this.kG) * Math.min(1, dt * 14); if (this.kG < 0.02) return;
+    d.lerpVectors(c, d, this.kG).sub(g_); a.fromArray(wp, G.u * 3); b.fromArray(wp, G.l * 3); c.fromArray(wp, G.m * 3); const l1 = a.distanceTo(b), l2 = b.distanceTo(c);
+    f.copy(d).sub(a); let L = f.length(); const mx = (l1 + l2) * 0.995; if (L > mx) { d.copy(a).addScaledVector(f, mx / L); L = mx; } f.normalize(); g_.copy(b).sub(a); g_.addScaledVector(f, -g_.dot(f)); if (g_.lengthSq() < 1e-6) g_.set(0, -1, 0); g_.normalize();
+    const x = (l1 * l1 - l2 * l2 + L * L) / (2 * L); n.copy(a).addScaledVector(f, x).addScaledVector(g_, Math.sqrt(Math.max(0, l1 * l1 - x * x)));
+    this.pivote(G.u, G.su, A.setFromUnitVectors(u.copy(b).sub(a).normalize(), w.copy(n).sub(a).normalize()));
+    b.fromArray(wp, G.l * 3); c.fromArray(wp, G.m * 3); this.pivote(G.l, G.sl, A.setFromUnitVectors(u.copy(c).sub(b).normalize(), w.copy(d).sub(b).normalize()));
+  }
+  private sous(x: number) { const l: number[] = [], P = this.rig.parent; for (let i = x + 1; i < this.N; i++) { let p = P[i]; while (p > x) p = P[p]; if (p === x) l.push(i); } return l; }
+  /** écarte un bras du corps : la main reste hors d'une jupe large. manque : distance à gagner */
+  ecarteBras(dt: number, cote: 0 | 1, manque: number) {
+    const e = this.ecart, u = (this.bras2 ??= ['upperarm_l', 'upperarm_r'].map((n) => { const i = this.rig.os(n); return [i, this.sous(i)] as const; }))[cote]; e[cote] += (clamp(manque / (0.5 * this.taille), 0, 0.6) - e[cote]) * Math.min(1, dt * 7);
+    if (e[cote] > 0.004) this.pivote(u[0], u[1], A.setFromAxisAngle(Z, cote ? -e[cote] : e[cote]));
+  }
+  private bras2?: (readonly [number, number[]])[]; private ecart = [0, 0];
+  /** tourne un os et tout ce qu'il porte autour de son articulation */
+  private pivote(i: number, enfants: number[], q: THREE.Quaternion) {
+    const { wp, wq } = this; B.fromArray(wq, i * 4).premultiply(q).toArray(wq, i * 4); const X0 = wp[i * 3], Y0 = wp[i * 3 + 1], Z0 = wp[i * 3 + 2];
+    for (const j of enfants) { B.fromArray(wq, j * 4).premultiply(q).toArray(wq, j * 4); v_.set(wp[j * 3] - X0, wp[j * 3 + 1] - Y0, wp[j * 3 + 2] - Z0).applyQuaternion(q); wp[j * 3] = X0 + v_.x; wp[j * 3 + 1] = Y0 + v_.y; wp[j * 3 + 2] = Z0 + v_.z; }
+  }
+
   /** écrit la palette : matrice du nœud × inverse du repos, pour chaque articulation */
   palette(out: Float32Array, joints: Int16Array, inv: Float32Array, base = 0) {
     const { wq, wp } = this;
@@ -226,8 +271,8 @@ export class Anime {
     }
   }
 }
-const A = new THREE.Quaternion(), B = new THREE.Quaternion(), E = new THREE.Euler(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
-const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3(), f = new THREE.Vector3(), g_ = new THREE.Vector3(), n = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3();
+const A = new THREE.Quaternion(), B = new THREE.Quaternion(), E = new THREE.Euler(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
+const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3(), f = new THREE.Vector3(), g_ = new THREE.Vector3(), n = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3(), v_ = new THREE.Vector3();
 
 function melePoint(q: Float32Array, b_: Float32Array, i: number, m: number) {
   if (m <= 0) return; const x = q[i], y = q[i + 1], z = q[i + 2], w_ = q[i + 3]; let X_ = b_[i], Y_ = b_[i + 1], Z_ = b_[i + 2], W_ = b_[i + 3]; if (x * X_ + y * Y_ + z * Z_ + w_ * W_ < 0) { X_ = -X_; Y_ = -Y_; Z_ = -Z_; W_ = -W_; }

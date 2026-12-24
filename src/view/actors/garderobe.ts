@@ -52,6 +52,7 @@ for (const d of DOIGTS) for (const s of ['l', 'r']) RANG.set(`${d}_04_leaf_${s}`
 
 /** jupe : de combien l'étoffe dépasse l'anneau de ses os, à chaque articulation ; dos : épaisseur de l'armure sous la cape */
 export interface Habit { geo: THREE.BufferGeometry; loin: THREE.BufferGeometry; tris: number; jupe: number[] | null; cape: boolean; dos: number; couches: string[] }
+interface Piece { m: Morceau; c: number; t1: number[]; t2: number[]; g: number[]; serre?: number[]; cape?: boolean }
 const TAILLE = 1024;
 
 export class GardeRobe {
@@ -105,7 +106,7 @@ export class GardeRobe {
 
   /** Fusionne corps visible, coiffure et armures. Les pièces absentes du catalogue sont ignorées. */
   async habille(l: HeroLook): Promise<Habit> {
-    const cle = `${l.race}_${l.sex}`, couches: string[] = [], parts: { m: Morceau; c: number; t1: number[]; t2: number[]; g: number[]; serre?: number[]; cape?: boolean }[] = [], att: Promise<any>[] = [];
+    const cle = `${l.race}_${l.sex}`, couches: string[] = [], parts: Piece[] = [], att: Promise<any>[] = [];
     const prend = (c: string) => { const r = this.reserve(c); couches.push(c); att.push(r.p); return r.i; };
     const armures = (Object.entries(l.pieces) as [Slot, { model: string; tint?: [string, string]; glow?: string }][]).map(([, p]) => ({ p, f: this.catalogue[p.model] })).filter((x) => x.f?.planche);
     const cache = new Set(armures.flatMap((x) => x.f.hides)), serre = armures.find((x) => x.f.serre)?.f.serre;
@@ -123,7 +124,10 @@ export class GardeRobe {
       for (const m of fi.morceaux) parts.push({ m, c, t1: a, t2: b, g: e, cape: f.slot === 'cape' });
     });
     const ratee = (await Promise.allSettled(att)).find((r) => r.status === 'rejected'); if (ratee) { this.rend(couches); throw (ratee as PromiseRejectedResult).reason; }
-    // ── fusion
+    // ── fusion : 5 à 10 ms, dans la file commune, donc une tenue par image
+    let habit!: Habit; await (this.ctx.tache ?? (async (f: () => void) => f()))(() => { habit = this.fusionne(l, parts, armures, couches); }); return habit;
+  }
+  private fusionne(l: HeroLook, parts: Piece[], armures: { f: FicheArmure }[], couches: string[]): Habit {
     let nv = 0, ni = 0, nl = 0; for (const { m } of parts) { nv += m.n; ni += m.idx.length; nl += m.loin.length; }
     const pos = new Float32Array(nv * 3), nrm = new Int8Array(nv * 4), uv = new Uint16Array(nv * 2), si = new Uint8Array(nv * 4), sw = new Uint8Array(nv * 4), co = new Uint8Array(nv), t1 = new Uint8Array(nv * 4), t2 = new Uint8Array(nv * 4), lu = new Uint8Array(nv * 4), idx = new Uint32Array(ni), lo = new Uint32Array(nl);
     let v = 0, i = 0, j = 0; const H = this.rigs.get(l.sex)!, hw = H.wp, ho = H.os('Head') * 3;
@@ -148,7 +152,11 @@ export class GardeRobe {
     }
     dz.sort((a, b) => a - b); dos = Math.max(0, (dz[(dz.length * 0.9) | 0] ?? 0) + 0.02 - 0.165);
     if (iCape >= 0) {
-      for (let k = debutCape, n = k + parts.find((p) => p.cape)!.m.n; k < n; k++) { const y = pos[k * 3 + 1]; if (pos[k * 3 + 2] < 0) pos[k * 3 + 2] -= dos * Math.min(1, Math.max(0, (1.58 - y) / 0.14)); }
+      // relief du dos (omoplates, mantelet, plumes, sacoche) sur une grille de 2 cm : aucun point de la cape ne reste dessous ; les omoplates reculent encore quand les bras descendent
+      const NX = 28, NY = 48, dosG = new Float32Array(NX * NY), G = (x: number, y: number) => { const i = Math.floor((x + 0.28) / 0.02), j = Math.floor((y - 0.66) / 0.02); return i > 1 && j > 1 && i < NX - 2 && j < NY - 2 ? j * NX + i : -1; };
+      for (let k = 0; k < debutCape; k++) { const z = -pos[k * 3 + 2], g = z > 0 && z < 0.3 && !dansJupe(k) ? G(pos[k * 3], pos[k * 3 + 1]) : -1; if (g >= 0 && z > dosG[g]) dosG[g] = z; }
+      const relief = (g: number) => { let m = 0; for (let j = -2; j < 3; j++) for (let i = -2; i < 3; i++) m = Math.max(m, dosG[g + j * NX + i]); return m; };
+      for (let k = debutCape, n = k + parts.find((p) => p.cape)!.m.n; k < n; k++) { const y = pos[k * 3 + 1]; if (pos[k * 3 + 2] < 0) pos[k * 3 + 2] -= dos * Math.min(1, Math.max(0, (1.58 - y) / 0.14)); const g = pos[k * 3 + 2] < 0 ? G(pos[k * 3], y) : -1; if (g >= 0) pos[k * 3 + 2] = Math.min(pos[k * 3 + 2], -relief(g) - 0.022 - 0.03 * Math.min(1, Math.max(0, Math.abs(pos[k * 3]) * 16 - 0.6)) * (y > 1.1 ? 1 : 0)); }
     }
     const geo = new THREE.BufferGeometry(), at = (n: string, a: any, k: number, norm = false) => geo.setAttribute(n, new THREE.BufferAttribute(a, k, norm));
     at('position', pos, 3); at('normal', nrm, 4, true); at('aUv', uv, 2, true); at('skinIndex', si, 4); at('skinWeight', sw, 4, true); at('aCouche', co, 1); at('aT1', t1, 4, true); at('aT2', t2, 4, true); at('aLueur', lu, 4, true);

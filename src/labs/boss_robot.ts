@@ -53,7 +53,7 @@ export function heros(cls: ClassId, level: number, rand: () => number): PlayerSt
 
 interface Tir { src: Actor; pos: Vec3; vel: Vec3; radius: number; gone: boolean }
 export interface Vue { zid: number; ne: number; shape: Shape; pos: Vec3; yaw: number; tire: number; fin: number; kind: TelegraphKind; vu: number; suit: number; oublie: boolean; vfx: string }
-const dedans = (s: Shape, o: Vec3, yaw: number, x: number, z: number, m: number) => {
+export const dedans = (s: Shape, o: Vec3, yaw: number, x: number, z: number, m: number) => {
   const dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz);
   if (s.k === 'cercle') return d < s.r + m;
   if (s.k === 'anneau') return d > s.r - m && d < s.r2 + m;
@@ -86,6 +86,7 @@ export function duel(boss: string, cls: ClassId, pol: Politique, o: Options = {}
   const bilan: Bilan = { boss, cls, pol, gagne: false, duree: 0, vie: 0, vieBoss: 1, phase: 1, ruptures: 0, parades: 0, esquives: 0, coups: {}, niveau, subi: 0, potions: 0 };
   const zones = new Map<number, Vue>(), faisceaux: { de: Vec3; yaw: number; len: number; w: number; at: number; vfx: string }[] = [];
   const distance = (sim.slot('leger')?.def.range ?? 3) > 8 ? 10 : 2.2, projs = () => (sim as unknown as { projs: Tir[] }).projs;
+  const lus = new WeakMap<Tir, { vu: number; oublie: boolean }>();                          // un tir se remarque, ou s'oublie, comme une zone
   let incante = 0, dir: [number, number] = [0, 0], pense = 0, lourdA = 0, lien = false, poste = false, voyage = 0, urgence = Infinity, perce: [number, number] | null = null, t0 = 0;
   const presse = (s: ActionSlot) => it.pressed.add(s);
   const lire = (e: SimEvent) => {
@@ -109,7 +110,7 @@ export function duel(boss: string, cls: ClassId, pol: Politique, o: Options = {}
 
   /** coût du meilleur cap parmi 17, sur 1,3 s ; vitesse 7 m/s */
   const choisit = (but: Vec3 | null, approche: Actor | null) => {
-    const vues = [...zones.values()].filter(z => z.vu < sim.time && !z.oublie), refuges = vues.filter(z => z.kind === 'refuge'), tirs = projs().filter(q => !q.gone && q.src.faction === 'ennemi');
+    const vues = [...zones.values()].filter(z => z.vu < sim.time && !z.oublie), refuges = vues.filter(z => z.kind === 'refuge'), tirs = projs().filter(q => { if (q.gone || q.src.faction !== 'ennemi') return false; let l = lus.get(q); if (!l) lus.set(q, l = { vu: sim.time + P.reaction * (0.8 + 0.4 * alea()), oublie: alea() < P.oubli }); return l.vu < sim.time && !l.oublie; });
     const derniers = faisceaux.filter(f => f.at > sim.time - 0.13), omega = derniers.map(f => { const avant = faisceaux.find(q => q.at < f.at - 0.15 && q.at > f.at - 0.35 && q.vfx === f.vfx && Math.abs(ecart(f.yaw, q.yaw)) < 0.5); return avant ? ecart(f.yaw, avant.yaw) / (f.at - avant.at) : 0; });
     const murs = [...sim.actors.values()].filter(a => a !== b && a !== approche && a.def?.inerte && !a.dead && Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z) < 11);
     if (but && o.reel) { const y = sim.steer(p, but), L = Math.min(3, Math.hypot(but.x - p.pos.x, but.z - p.pos.z)); if (Math.abs(ecart(y, Math.atan2(but.x - p.pos.x, but.z - p.pos.z))) > 0.2) but = { x: p.pos.x + Math.sin(y) * L, y: 0, z: p.pos.z + Math.cos(y) * L }; }   // contourne les piliers du donjon

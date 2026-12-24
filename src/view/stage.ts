@@ -8,7 +8,7 @@ import { creerAssets, Prechauffe, type AssetsPlus } from './assets';
 import { Cascades, GLSL_LUMIERES, GLSL_LUMIERES_PARS, GLSL_OMBRES, Lumieres } from './lights';
 import { Post } from './post';
 import { ChronoGpu, detecter, PLANCHER, QUALITES, Resolution } from './quality';
-import { Ciel, GLSL_BRUME } from './sky';
+import { Ciel, GLSL_BRUME, GLSL_LOINTAIN } from './sky';
 import { Intemperies } from './weather';
 import { METEO } from './palette';
 
@@ -101,7 +101,7 @@ function injecter(sh: { vertexShader: string; fragmentShader: string; uniforms: 
   const eclaire = f.includes('#include <lights_fragment_begin>');
   // position monde du fragment, tirée de la position vue : exacte aussi pour les caméras de reflet
   const debut = 'vec3 r_rel = r_vue * mat3(viewMatrix), r_monde = cameraPosition + r_rel;';
-  f = f.replace('#include <fog_pars_fragment>', `varying vec3 r_vue;\n${GLSL_BRUME}${eclaire ? `uniform sampler2D r_bruit; uniform float r_temps;\n${GLSL_OMBRES}${GLSL_FRAG_PARS}${GLSL_LUMIERES_PARS}` : ''}`);
+  f = f.replace('#include <fog_pars_fragment>', `varying vec3 r_vue;\n${GLSL_BRUME}${GLSL_LOINTAIN}${eclaire ? `uniform sampler2D r_bruit; uniform float r_temps;\n${GLSL_OMBRES}${GLSL_FRAG_PARS}${GLSL_LUMIERES_PARS}` : ''}`);
   if (eclaire) {
     let n = ch.normal_fragment_begin;
     if (vegetal) n = n.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0');       // feuillage : les deux faces reçoivent la même lumière
@@ -124,7 +124,7 @@ function injecter(sh: { vertexShader: string; fragmentShader: string; uniforms: 
       + '\n#if defined( USE_ENVMAP ) && defined( STANDARD ) && defined( RE_IndirectSpecular )\nradiance *= mix(1., .3, smoothstep(.22, .65, material.roughness) * (1. - metalnessFactor));\n#endif');
   }
   const add = m.blending === THREE.AdditiveBlending;
-  f = f.replace('#include <fog_fragment>', `{ ${eclaire ? '' : debut} float r_f = r_brumeForce(r_rel, cameraPosition.y); gl_FragColor.rgb = ${add ? 'gl_FragColor.rgb * (1. - r_f)' : 'mix(gl_FragColor.rgb, r_brumeCouleur(normalize(r_rel)), r_f)'}; }`);
+  f = f.replace('#include <fog_fragment>', `{ ${eclaire ? '' : debut} float r_f = r_brumeForce(r_rel, cameraPosition.y); gl_FragColor.rgb = ${add ? 'gl_FragColor.rgb * (1. - r_f)' : 'mix(gl_FragColor.rgb, r_airCouleur(normalize(r_rel), length(r_rel)), r_f)'}; }`);
   sh.vertexShader = v; sh.fragmentShader = f;
 }
 const definesVent = (m: THREE.Material, o: Options) => `#define R_VENT ${VENT[o.wind!]}\n#define R_HAUT ${(o.haut ?? 1.45).toFixed(3)}\n${m.alphaTest > 0 || m.side === THREE.DoubleSide ? '#define R_FEUILLE\n' : ''}`;
@@ -159,6 +159,8 @@ export interface Stage extends ViewSystem {
   /** à appeler si le joueur est déplacé d'un coup */
   teleported(): void;
   stats(): { niveau: QualityLevel; echelle: number; largeur: number; hauteur: number; gpu: number; gpuPire: number; tranches: Record<string, number>; appels: number; triangles: number; lumieres: number };
+  /** accessibilité, « adoucir les éclairs » : foudre et éblouissements réduits à une lueur faible, sans clignotement. Les effets lisent ctx.eclairsDoux. */
+  eclairsDoux: boolean;
   chrono: ChronoGpu; ciel: Ciel; post: Post; meteo: Intemperies; resolution: Resolution & { fixe?: number };
   dispose(): void;
 }
@@ -169,6 +171,7 @@ export async function createStage(o: StageOptions): Promise<Stage> {
   // profondeur inversée : précision égale de 10 cm à 6 km, plus aucun scintillement entre surfaces lointaines
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, stencil: false, depth: false, powerPreference: 'high-performance', reversedDepthBuffer: true });
   renderer.toneMapping = THREE.NoToneMapping; renderer.info.autoReset = false; renderer.shadowMap.enabled = false; renderer.setClearColor(0, 1);
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;                  // lire le journal d'un programme fait attendre la carte : jamais dans le jeu publié
   canvas.style.cssText = 'display:block;width:100%;height:100%'; o.root.append(canvas);
   const ratio = () => Math.min(devicePixelRatio || 1, 2), W = () => Math.round(o.root.clientWidth * ratio()) || innerWidth, H = () => Math.round(o.root.clientHeight * ratio()) || innerHeight;
 
@@ -212,20 +215,25 @@ export async function createStage(o: StageOptions): Promise<Stage> {
     ombres = false; chrono.marque('ombres'); sm.enabled = true; dessinerOmbres(abri ? avecAbri : lampes, s, c); sm.enabled = false; chrono.marque('scène');
   };
 
-  // ── travaux étalés et préchauffe. Pendant une partie, un objet posé dans la scène sans avoir été préparé patiente à côté, quelques images, au lieu de figer le jeu.
-  let enJeu = false; const passes = new WeakSet<THREE.Object3D>();
-  const assets = creerAssets(renderer, o.assetsBase, () => !enJeu), chauffe = new Prechauffe(renderer, scene, assets), antichambre = new THREE.Group();
-  scene.addEventListener('childadded', ({ child }) => {
-    if (!enJeu || passes.has(child) || !chauffe.froid(child)) return;
-    antichambre.add(child); void chauffe.objet(child).catch((e) => console.warn('préchauffe manquée', child.name, e)).then(() => { passes.add(child); if (child.parent === antichambre) scene.add(child); });
-  });
-  const ctx: Stage['ctx'] = { renderer, scene, camera, assets, quality, shared, world: o.world, prepare, light: lumieres.ajoute, shake, prechauffe: (x) => chauffe.objet(x), tache: assets.tache };
+  // ── travaux étalés et préchauffe. Pendant une partie, un objet qui paraît sans avoir été préparé reste caché quelques images, au lieu de figer le jeu.
+  let enJeu = false; const neufs: THREE.Object3D[] = [];
+  const assets = creerAssets(renderer, o.assetsBase, () => !enJeu), chauffe = new Prechauffe(renderer, scene, assets);
+  const jamais = () => false, retenir = (x: THREE.Object3D) => {
+    if (!x.parent || !chauffe.froid(x)) return;
+    // caché par le tri du champ de vision : `visible` et `layers` appartiennent aux modules, qui les changent à chaque image
+    const l: [THREE.Object3D, boolean][] = []; x.traverse((y) => { if ((y as THREE.Mesh).material && y.intersectsFrustum !== jamais) { l.push([y, y.frustumCulled]); y.frustumCulled = true; y.intersectsFrustum = jamais; } });
+    void chauffe.objet(x).catch((e) => console.warn('préchauffe manquée', x.name, e)).then(() => { for (const [y, c] of l) { delete (y as Partial<THREE.Object3D>).intersectsFrustum; y.frustumCulled = c; } });
+  };
+  // chaque nœud signale ses nouveaux enfants, à toute profondeur, cachés compris (certains ne se montrent que pendant la passe d'ombre) : rien à parcourir par image
+  const arrive = ({ child }: { child: THREE.Object3D }) => { surveiller(child); if (enJeu) neufs.push(child); }, surveiller = (x: THREE.Object3D) => x.traverse((y) => y.addEventListener('childadded', arrive));
+  surveiller(scene);
+  const ctx: Stage['ctx'] = { renderer, scene, camera, assets, quality, shared, world: o.world, prepare, light: lumieres.ajoute, shake, prechauffe: (x) => chauffe.objet(x), tache: assets.tache, avantImage: [] };
   let ew = 0, eh = 0, echelle = 0, dtVu = 0.016, appels = 0, triangles = 0, solY = 0, dernier = performance.now(), espace: { heightAt(x: number, z: number): number } = o.world;
   const dimensionner = () => {
     ew = W(); eh = H(); renderer.setSize(ew, eh, false); camera.aspect = ew / eh; camera.updateProjectionMatrix();
     echelle = resolution.fixe ?? resolution.echelle; const e = quality.pixelRatio * echelle; post.taille(Math.max(64, Math.round(ew * e / 2) * 2), Math.max(64, Math.round(eh * e / 2) * 2), ew, eh);
   };
-  const appliquer = () => { resolution.min = PLANCHER[quality.level]; cascades.regler(quality); ciel.regler(quality); meteo.regler(quality); lumieres.regler(quality); post.regler(quality); dimensionner(); };
+  const appliquer = () => { resolution.min = PLANCHER[quality.level]; cascades.regler(quality); ciel.regler(quality); meteo.regler(quality); lumieres.regler(quality); post.regler(quality); dimensionner(); renderer.initRenderTarget(cascades.map); renderer.initRenderTarget(meteo.abri.map); };
   const ro = new ResizeObserver(dimensionner); ro.observe(o.root);
   appliquer(); ciel.maj(0, 12, 'clair', 0, 'valdore', 0);
 
@@ -234,13 +242,14 @@ export async function createStage(o: StageOptions): Promise<Stage> {
 
   const stage: Stage = {
     name: 'rendu', ctx, chrono, ciel, post, meteo, resolution,
+    get eclairsDoux() { return !!ctx.eclairsDoux; }, set eclairsDoux(v) { ctx.eclairsDoux = meteo.doux = post.doux = v; },
     update(dt, sim, alpha) {
       dtVu = dt; shared.uTime.value += dt; const p = sim.player;
       if (p) {
         const x = p.prev.x + (p.pos.x - p.prev.x) * alpha, y = p.prev.y + (p.pos.y - p.prev.y) * alpha, z = p.prev.z + (p.pos.z - p.prev.z) * alpha; shared.uPlayer.value.set(x, y, z);
         solY = espace.heightAt(x, z); const v = p.hp / Math.max(1, p.maxHp); post.vieBasse = p.dead ? 1 : v < 0.3 ? Math.min(1, (0.3 - v) / 0.22) : 0;
       }
-      const s = shared.uPlayer.value; ciel.maj(dt, sim.hour, sim.weather.kind, sim.weather.k, ciel.donjon ? 'valdore' : o.world.zoneAt(s.x, s.z), solY);
+      const s = shared.uPlayer.value; ciel.maj(dt, sim.hour, sim.weather.kind, sim.weather.k, ciel.donjon ? 'valdore' : o.world.zoneAt(s.x, s.z), solY, camera.position.y);
     },
     onEvent(e: SimEvent, sim: Sim) {
       switch (e.t) {
@@ -272,8 +281,8 @@ export async function createStage(o: StageOptions): Promise<Stage> {
         secReste -= dt; const k = Math.max(0, secReste / secDuree), f = secForce * k * k, T = shared.uTime.value;
         eS.set(bruitS(T, 1) * f * 0.035, bruitS(T, 2) * f * 0.03, bruitS(T, 3) * f * 0.045); camera.quaternion.multiply(qS.setFromEuler(eS)); camera.position.y += bruitS(T, 4) * f * 0.12;
       }
-      if (antichambre.children.length) antichambre.updateMatrixWorld();
-      scene.updateMatrixWorld(); camera.getWorldDirection(avant); scene.matrixWorldAutoUpdate = false;
+      scene.updateMatrixWorld(); camera.getWorldDirection(avant); scene.matrixWorldAutoUpdate = false; if (neufs.length) { neufs.forEach(retenir); neufs.length = 0; }
+      renderer.setRenderTarget(post.hdr); for (const f of ctx.avantImage!) f();      // avant de déplacer les cascades : matrices et cartes d'ombre s'y accordent encore
       lumieres.maj(dt, camera, avant, ciel.jour); cascades.prepare(camera, ciel.dirLumiere); meteo.maj(dt, camera, solY, post.hdr.height);
       uniformes.r_pluie.value = ciel.temps.pluie; abri = meteo.precipite && !ciel.donjon && meteo.abri.prepare(dt, camera.position);
       const pr = post.profondeur; meteo.profondeur.uProf.value = pr; meteo.profondeur.uProfForme.value.set(pr ? 1 : 0, 1 / post.hdr.width, 1 / post.hdr.height, 0);
@@ -289,9 +298,9 @@ export async function createStage(o: StageOptions): Promise<Stage> {
       scene.traverse((x) => { if (!x.visible) { caches.push(x); x.visible = true; } if (x.frustumCulled) { hors.push(x); x.frustumCulled = false; } });
       const l: THREE.Mesh[] = []; scene.traverse((x) => { if ((x as THREE.Mesh).material) l.push(x as THREE.Mesh); });
       await chauffe.programmes(l, scene, camera);
-      cascades.toutRefaire(); stage.render(dtVu);                    // un vrai rendu, sans tri par le champ : ombres, textures et géométries comprises
+      post.chauffer(); cascades.toutRefaire(); stage.render(dtVu);                    // un vrai rendu, sans tri par le champ : ombres, textures et géométries comprises
       for (const x of caches) x.visible = false; for (const x of hors) x.frustumCulled = true;
-      cascades.toutRefaire(); stage.render(dtVu); dernier = performance.now(); chrono.oublier(); enJeu = true;
+      cascades.toutRefaire(); stage.render(dtVu); dernier = performance.now(); chrono.oublier(); neufs.length = 0; enJeu = true;
     },
     stats: () => ({ niveau: quality.level, echelle: resolution.fixe ?? resolution.echelle, largeur: post.hdr.width, hauteur: post.hdr.height, gpu: chrono.ms, gpuPire: chrono.pire, tranches: chrono.tranches, appels, triangles, lumieres: lumieres.total }),
     dispose() { ro.disconnect(); assets.dispose(); renderer.dispose(); canvas.remove(); },

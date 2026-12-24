@@ -42,8 +42,8 @@ export function creeReperes(reg: Reglages) {
   function releve(sim: SimApi) {                                            // quatre fois par seconde
     const p = sim.player.pos, l: Repere[] = [], suivi = sim.state.tracked;
     for (const m of questMarkers(sim) as QuestMarker[]) {
-      const s = m.quest === suivi; if (m.kind === 'offre' && !m.main && Math.hypot(m.x - p.x, m.z - p.z) > 220) continue;
-      l.push({ x: m.x, z: m.z, r: m.r, cle: m.kind === 'offre' ? 'ui/exclamation' : m.kind === 'rendre' ? 'ui/interrogation' : 'ui/objectif', suivi: s, fixe: s, bord: s || (m.kind === 'offre' && m.main), loin: s ? 1e9 : 400, nom: m.label });
+      const s = m.quest === suivi, suite = !suivi && m.kind === 'offre' && m.main; if (m.kind === 'offre' && !m.main && Math.hypot(m.x - p.x, m.z - p.z) > 220) continue;
+      l.push({ x: m.x, z: m.z, r: m.r, cle: m.kind === 'offre' ? 'ui/exclamation' : m.kind === 'rendre' ? 'ui/interrogation' : 'ui/objectif', suivi: s, fixe: s || suite, bord: s || (m.kind === 'offre' && m.main), loin: s || suite ? 1e9 : 400, nom: m.label });
     }
     const e = sim.evenement; if (e) l.push({ x: e.x, z: e.z, r: e.r, cle: 'ui/alerte', suivi: false, fixe: true, bord: true, loin: 900, nom: e.name });
     const { repere_x: X, repere_z: Z } = sim.state.stats; if (X !== undefined && !sim.dungeon) l.push({ x: X, z: Z, r: 0, cle: 'ui/repere', suivi: false, fixe: true, bord: true, loin: 1e9, nom: 'Repère' });   // posé par le joueur sur la grande carte
@@ -145,12 +145,15 @@ export function creeReperes(reg: Reglages) {
       const dx = q.x - x, dz = q.z - z, d = Math.sqrt(dx * dx + dz * dz); if (d > q.loin || !q.nom || (d < 6 && !q.suivi)) continue;
       let a = ecart(cap(dx, dz) - cp); if (Math.abs(a) > CHAMP) { if (!q.fixe) continue; a = a > 0 ? CHAMP * 0.985 : -CHAMP * 0.985; }
       g.globalAlpha = q.fixe ? 1 : min(1, (1 - Math.abs(a) / CHAMP) * 4.5) * min(1, max(0.45, 1.25 - d / q.loin)); colle(g, image(q.cle, 2), m + a * k, y, q.suivi ? 1 : 0.86);
-      if (q.fixe && (q.suivi || Math.abs(a - but) * PAR_RAD > 4)) colle(g, texte(d > 950 ? `${(d / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(d / 5) * 5} m`, { taille: 1.12, couleur: q.suivi ? '#ffe2a0' : q.cle === 'ui/repere' ? '#ffc4b4' : '#ffc9a2' }), m + a * k, y + u * 1.6);   // deux distances ne se recouvrent jamais
+      if (q.fixe && (q.suivi || Math.abs(a - but) * PAR_RAD > 4)) {                 // deux distances ne se recouvrent jamais
+        const t = texte(d > 950 ? `${(d / 1000).toFixed(1).replace('.', ',')} km` : `${Math.round(d / 5) * 5} m`, { taille: 1.12, couleur: q.suivi ? '#ffe2a0' : q.cle === 'ui/repere' ? '#ffc4b4' : '#ffc9a2' }), w = t.width / 2;
+        colle(g, t, max(w, min(L - w, m + a * k)), y + u * 1.6);
+      }
     }
     g.globalAlpha = 1; colle(g, index(), m, u * 0.18);
   }
 
-  return { el, boussole: bous.c, taille() { bous.taille(); carte.taille(); bc = 9; },
+  return { el, boussole: bous.c, taille() { bous.taille(); carte.taille(); ruban(); bc = 9; },
     /** la carte se peint dans un autre fil : elle arrive quand elle est prête, le jeu n'attend jamais */
     prepare() {
       if (peintre) return;

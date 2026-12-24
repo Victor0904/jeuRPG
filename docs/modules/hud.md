@@ -63,3 +63,64 @@ Atelier : /lab.html?m=hud&scene=combat (paramètres live, pad, cls, niveau, eche
 ## Crédits
 - Aucun asset externe ajouté. Les matières de src/ui/hud/matieres/*.webp sont générées par src/ui/hud/outils/matieres.mjs.
 - Polices déjà présentes dans le projet : Texturina et Alegreya Sans (Fontsource, licence OFL).
+
+
+# Corrections, vague A
+
+Les 11 points de la mission HUD sont en place et vus dans le vrai jeu. Le TypeScript existait déjà. Il manquait la feuille de style, le contrôle en jeu et plusieurs corrections, faites ici.
+
+1. Colonne de droite : mini-carte, lieu, événement et suivi sont empilés sans se chevaucher. Le suivi est agrandi (19 px en 1080p) et aucun texte du HUD ne descend sous 16 px en 1080p.
+2. Bannières : la file est vidée à `enter`, « Bois d'Ambrelune » s'affiche dès l'arrivée. Dialogue, bilan et écran de mort de l'ancien lieu sont aussi effacés.
+3. Boss : le pourcentage de vie est au bout droit de la barre, hors des losanges.
+4. Mort par chute : « Coup fatal : Chute », avec un conseil adapté.
+5. Rang normal : un écu neutre remplace le crâne cornu.
+6. Cinéma : ni réticule, ni invite, ni console. L'invite d'interaction se place à côté du héros.
+7. Repère personnel sur boussole et mini-carte. Le fond de la mini-carte est peint dans un worker, y compris en version compilée. Les distances ne sont plus coupées au bord de la boussole.
+8. Butin : `itemKey` partout dans le HUD, flèches de comparaison testées.
+9. Événement du monde : panneau avec nom, consigne ou distance, temps restant, plus un repère.
+10. Cases de sorts fermées : « Niv. 4 » en deux lignes lisibles.
+11. Combat : critiques avec gerbe, dégâts groupés, Rupture avec fissures et éclats. Le compteur de coups est au bord droit, car il gênait les noms et les mots de combat.
+
+Défauts trouvés en route et corrigés :
+- Gel d'environ 200 ms au premier objet teinté ramassé : le travail est fait au chargement.
+- Premier dialogue sans parchemin pendant près de 2 s : les matières sont chargées à l'avance.
+- « Suivez l'exclamation sur la boussole » alors que rien n'y figurait : la quête principale proposée y est toujours, avec sa distance.
+- Mots de combat, Rupture, compteur et piles de statuts étaient peints en plein combat (jusqu'à 29 ms) : ils sont préparés d'avance.
+
+## Vérifié
+Contrôle dans /index.html avec C:/Users/rescue123/Claude/Projects/jeuRPG/captures/hud/vrai.mjs, captures ouvertes et relues.
+
+**Tailles vues**
+- 1600×900 : ville, arrivée, quête, événement, PNJ.
+- 1920×1080 : combat réel mené par le robot, boss Grolk, Rupture, butin, dialogue.
+- 2560×1440 : quête et événement, chute, film du boss, boss, Rupture, combat.
+- 1366×768 : une vue.
+
+**Rectangles mesurés en 1080p** : mini-carte jusqu'à y = 248, lieu de 250 à 296, suivi à partir de 320. En 1440p : 331, 333 à 395, événement 427 à 560, suivi 592.
+
+**Coût du HUD** (événements et mise à jour), 20 s de combat, version compilée, machine partagée donc chiffres indicatifs :
+- 1440p, état final : 0,5 ms en moyenne, p95 0,7, p99 1,1, pire 11,8.
+- 1080p, avant correction : pire image à 180 et 208 ms sur deux mesures.
+
+**Mises en scène, pas du jeu naturel** : l'événement « Invasion » et la quête suivie ont été posés à la main dans la simulation. Les photos de critiques et de Rupture sur monstres ordinaires viennent d'événements simulés. La Rupture du boss a été remplie à 98 % puis déclenchée par un vrai coup.
+
+**Tests** : tests/hud.test.ts, 11 sur 11 (3 ajoutés : cause de mort et flèches de comparaison ; aucun affaibli). `npx tsc --noEmit` : aucune erreur dans mes fichiers. Au dernier passage il en reste dans tests/ia-scenes.test.ts, qui n'est pas à moi.
+
+**Planches** dans C:/Users/rescue123/Claude/Projects/jeuRPG/captures/hud/ : v2-colonne-900.jpg, v2-combat-boss-1080.jpg, v2-combat-1440.jpg, v2-boss-1440.jpg, v2-dialogue.jpg, v2-butin-1080.png, v2-chute-1440.png. Journal à jour : journal.md.
+
+## Reste
+- Chaque nouvelle icône d'armure teintée coûte encore 5 à 12 ms à sa première apparition : la cause est dans src/ui/icons.ts, hors de mes fichiers.
+- Un vrai événement du monde (embuscade, caravane, météores, invasion) n'a pas été attendu en jeu : le panneau a été vu avec un événement posé à la main.
+- Le réglage « taille de l'interface » de 0,8 à 1,4 n'a pas été revu dans le vrai jeu. À 0,8, les textes passent sous 16 px, par choix du joueur.
+- En 1600×900 et 1366×768, le plancher est de 15 px : la règle des 16 px est tenue à partir de 1080p.
+- La manette n'a jamais été essayée en vrai.
+- « Esquive parfaite ! » peut se trouver sous le mot « Rupture » quand les deux arrivent au même instant. C'est rare et laissé tel quel.
+- docs/modules/hud.md n'a pas été réécrit : il décrit encore la première vague. Nouveautés d'API : option et champ facultatif `cinema?: () => boolean` de creeHud ; `enter` efface maintenant tout ce qui parlait du lieu précédent.
+- captures/ est ignoré par Git : vrai.mjs et le journal ne partiront pas avec un commit.
+
+## Demandé aux autres
+- icônes : src/ui/icons.ts, fonction teint(). Le premier appel décode une planche de 2048 px sur le fil principal (environ 200 ms), les suivants coûtent 5 à 12 ms (getImageData, toDataURL puis atob). J'ai contourné le premier dans hud.init avec iconStyle('item/cape_a|#7a6248,#c9963f'). Correction proposée, non testée : découper les familles neutre/ et teinte/ avec createImageBitmap depuis le Blob de l'atlas pendant loadIcons, puis produire l'image avec OffscreenCanvas.convertToBlob, en montrant l'icône sans teinte en attendant. Cela aiderait aussi l'ouverture du sac, qui en affiche beaucoup d'un coup.
+- fenêtres : src/ui/panels/marchand.ts ligne 28, l'icône glissée ignore les teintes et les bijoux uniques. Remplacer `icone: l.item!.look.icon` par `icone: itemKey(l.item!)` et importer itemKey depuis '../icons' (ligne 5).
+- assemblage : src/game.ts, `cinema: () => !!this.camera?.cinema` est maintenant passé à creeHud : rien à faire, à conserver.
+- assemblage ou acteurs : portrait du médaillon (photographie dans src/game.ts). Avant la réécriture en cours, la tête nue apparaissait petite et basse, avec un tiers de vide au-dessus. Cadrer plus serré sur le visage.
+- tests de l'IA : tests/ia-scenes.test.ts lignes 17 et 38, erreurs tsc au dernier passage (prédicat de type Actor contre Act, `a` peut-être undefined).

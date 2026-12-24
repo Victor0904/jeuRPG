@@ -7,15 +7,15 @@ export interface LootRoll { chance: number; rarity: Record<Rarity, number> }
 const roll = (chance: number, commun: number, inhabituel: number, rare: number, epique: number, legendaire: number, relique: number): LootRoll =>
   ({ chance, rarity: { commun, inhabituel, rare, epique, legendaire, relique } });
 export const LOOT: Record<LootSource, LootRoll[]> = {
-  normal: [roll(14, 52, 33, 12.4, 2.3, 0.3, 0)],
-  elite: [roll(45, 22, 41, 27.5, 8.3, 1.2, 0)],
-  rare: [roll(100, 0, 34, 44, 18.5, 3.5, 0), roll(25, 20, 45, 28, 6, 1, 0)],
-  ultra: [roll(100, 0, 0, 0, 65, 26, 9), roll(100, 0, 0, 62, 38, 0, 0), roll(50, 0, 35, 50, 15, 0, 0)],
-  boss: [roll(100, 0, 0, 47, 41, 9, 3), roll(100, 0, 42, 45, 13, 0, 0), roll(50, 0, 45, 42, 13, 0, 0)],
+  normal: [roll(14, 60, 34, 5, 0.7, 0.3, 0)],
+  elite: [roll(45, 36, 45.5, 14, 3.3, 1.2, 0)],
+  rare: [roll(100, 0, 62.5, 26, 8, 3.5, 0), roll(25, 34, 54, 10, 1, 1, 0)],
+  ultra: [roll(100, 0, 0, 0, 65, 26, 9), roll(100, 0, 50, 45, 5, 0, 0), roll(50, 0, 76, 21, 3, 0, 0)],
+  boss: [roll(100, 0, 22, 46, 20, 9, 3), roll(100, 0, 76, 20, 4, 0, 0), roll(50, 0, 80, 16, 4, 0, 0)],
   /** en plus de la ligne « boss », la première fois qu'un boss tombe */
   premiere: [roll(100, 0, 0, 0, 78, 17, 5)],
-  coffre: [roll(100, 26, 42, 24.5, 6.5, 1, 0)],
-  grand_coffre: [roll(100, 0, 26, 50, 20.5, 3.5, 0), roll(60, 15, 50, 29, 5.5, 0.5, 0)],
+  coffre: [roll(100, 34, 48, 14.5, 2.5, 1, 0)],
+  grand_coffre: [roll(100, 0, 58, 30, 8.5, 3.5, 0), roll(60, 28, 56, 14, 1.5, 0.5, 0)],
 };
 export const SOURCE_LABEL: Record<LootSource, string> = {
   normal: 'Normal', elite: 'Élite', rare: 'Rare', ultra: 'Ultra', boss: 'Boss', premiere: 'Boss, première victoire', coffre: 'Coffre', grand_coffre: 'Grand coffre',

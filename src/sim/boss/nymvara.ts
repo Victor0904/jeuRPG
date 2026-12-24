@@ -54,9 +54,11 @@ const reflets: Meca = function* (b) {
 };
 const grandeMaree: Meca = function* (b) {
   yield* b.rejoint(b.centre, 9, 2); b.dit('La Grande Marée ! Trouvez une bulle d’air !');
-  const n = 3 - b.phase, y = b.hasard(0, TAU);
-  for (let k = 0; k < (b.phase === 2 ? 2 : 1); k++)
-    yield* b.cataclysme({ refuges: Array.from({ length: Math.max(1, n) }, (_, i) => b.point(y + k * 2.2 + i * TAU / Math.max(1, n), 0.62)), r: 2.6, d: k ? 3 : 4, c: 5.5, e: 'givre', gain: 16, anim: 'canalise', vfx: 'grande_maree' });
+  const n = 3 - b.phase;
+  for (let k = 0; k < (b.phase === 2 ? 2 : 1); k++) {
+    const y = cap(b.centre, b.p.pos) + b.sim.pick([-1, 1]) * b.hasard(0.7, 1.2);                                  // la première bulle reste à portée de course
+    yield* b.cataclysme({ refuges: Array.from({ length: Math.max(1, n) }, (_, i) => b.point(y + i * TAU / Math.max(1, n), 0.62)), r: 2.6, d: k ? 3 : 4, c: 5.5, e: 'givre', gain: 16, anim: 'canalise', vfx: 'grande_maree' });
+  }
   yield 2;
 };
 /** Héroïque : le courant de fond pousse vers le bord pendant qu'elle attaque. */
@@ -71,8 +73,8 @@ const courant: Meca = function* (b) {
 export const nymvara: Fiche = {
   portee: 4,
   phases: [
-    { at: 1, pause: 1.2, suite: [lances, trident, flux, cantique, tourbillons, trident] },
-    { at: 0.7, texte: '« Que la mer se souvienne de ce toit. »', entree: grandeMaree, pause: 1, suite: [reflets, lances, trident, flux, grandeMaree, tourbillons, cantique], heroique: courant },
-    { at: 0.36, texte: '« Plus une bulle. Plus un souffle. »', entree: grandeMaree, pause: 0.75, suite: [flux, lances, reflets, trident, grandeMaree, cantique, tourbillons], heroique: courant },
+    { at: 1, pause: 1, suite: [lances, trident, flux, cantique, tourbillons, trident] },
+    { at: 0.7, texte: '« Que la mer se souvienne de ce toit. »', entree: grandeMaree, pause: 0.85, suite: [reflets, lances, trident, flux, grandeMaree, tourbillons, cantique], heroique: courant },
+    { at: 0.36, texte: '« Plus une bulle. Plus un souffle. »', entree: grandeMaree, pause: 0.5, suite: [flux, lances, reflets, trident, grandeMaree, cantique, tourbillons], heroique: courant },
   ],
 };

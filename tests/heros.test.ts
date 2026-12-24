@@ -31,6 +31,17 @@ describe('catalogue des armures', () => {
   });
 });
 
+describe('poids des armures', () => {
+  it('aucun sommet n’est tenu par la racine ni laissé sans poids', async () => {
+    const charge = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), fautes: string[] = [];
+    for (const f of fs.readdirSync('public/assets/equipement/armures').filter((x) => x.endsWith('.glb'))) {
+      const b = fs.readFileSync('public/assets/equipement/armures/' + f), g = await charge.parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, '');
+      g.scene.traverse((o) => { const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return; const w = m.geometry.attributes.skinWeight, j = m.geometry.attributes.skinIndex, os = m.skeleton.bones; for (let i = 0; i < w.count; i++) { let s = 0, r = 0; for (let k = 0; k < 4; k++) { const p = w.getComponent(i, k); s += p; if (os[j.getComponent(i, k)]?.name === 'root') r += p; } if (!(s > 0.9) || r > 0.02) { fautes.push(`${f} ${i}`); break; } } });
+    }
+    expect(fautes).toEqual([]);
+  }, 60000);
+});
+
 describe('clips', () => {
   it('chaque geste et chaque garde existent dans ual.glb', () => {
     const manque = new Set<string>(); for (const [s, t] of Object.entries(GESTES)) for (const [k, g] of Object.entries(t)) for (const c of [g.clip, g.suite]) if (c && !clips.has(c)) manque.add(`${s}.${k} → ${c}`);
@@ -63,6 +74,17 @@ describe('animation', () => {
   });
   it('les pieds suivent la pente', () => {
     const an = new Anime(rig, bib), c = conduite(), l = rig.os('foot_l') * 3, r = rig.os('foot_r') * 3; marche(an, c, 1); const plat = an.wp[l + 1] - an.wp[r + 1]; c.sol = (x) => x * 0.5; marche(an, c, 1); expect(an.wp[l + 1] - an.wp[r + 1] - plat).toBeCloseTo((an.wp[l] - an.wp[r]) * 0.5, 1);
+  });
+  it('le geste d’un coup annoncé frappe à l’instant annoncé, et le boss joue son entrée', () => {
+    const k: (number | undefined)[] = [], entrees: number[] = [], g = new Gestuelle(), a = { anim: { tag: 'attaque1', seq: 1, at: 2, dur: 1.5 }, cast: null, rompuUntil: 0, statuses: [] } as unknown as Actor, an = { joue: (_t: string, _d: number, _a: number, i?: number) => k.push(i), arrete: () => {} };
+    g.annonce(2, 1.05); g.suit(an, a, 2); expect(k).toEqual([1.05 / 1.5]); a.anim = { tag: 'attaque1', seq: 2, at: 9, dur: 0.6 }; g.suit(an, a, 9); expect(k[1]).toBeUndefined();
+    a.anim = { tag: 'apparait', seq: 3, at: 12, dur: 4 }; g.suit(an, a, 12.1, (d) => entrees.push(d)); expect(entrees).toEqual([4]); expect(k).toHaveLength(2);
+  });
+  it('la main gauche tient le manche, le tas d’os s’affaisse, les bras s’écartent d’une jupe', () => {
+    const an = new Anime(rig, bib), c = conduite(), G = rig.os('hand_l') * 3, D = rig.os('hand_r') * 3; an.style = 'deux'; c.combat = true; const o = new THREE.Vector3(), axe = new THREE.Vector3(0, 1, 0);
+    marche(an, c, 1, () => { o.fromArray(an.wp, D); an.empoigne(1 / 60, o, axe, -0.5, 0.5); }); expect(Math.hypot(an.wp[G] - o.x, an.wp[G + 2] - o.z)).toBeLessThan(0.13);
+    const b = new Anime(rig, bib), x = (n: Anime) => { n.update(1 / 60, conduite()); return n.wp[G]; }; const avant = x(b); for (let i = 0; i < 60; i++) { b.update(1 / 60, conduite()); b.ecarteBras(1 / 60, 0, 0.1); } expect(b.wp[G] - avant).toBeGreaterThan(0.05);
+    const t = new Anime(rig, bib), e = conduite(); e.tas = true; marche(t, e, 2); for (let i = 1; i < rig.noms.length; i++) expect(t.wp[i * 3 + 1], rig.noms[i]).toBeLessThan(0.35);
   });
   it('l’incantation s’arrête quand le sort est interrompu, la garde suit le bouclier', () => {
     const appels: string[] = [], g = new Gestuelle(), a = { anim: { tag: 'incante', seq: 1, at: 0, dur: 2 }, cast: {}, blocking: false, rompuUntil: 0, statuses: [], vel: { x: 0, y: 0, z: 0 }, combatUntil: 0, loco: 'repos', pitch: 0, onGround: true } as unknown as Actor, an = { joue: (t: string) => appels.push(t), arrete: () => appels.push('fin') };

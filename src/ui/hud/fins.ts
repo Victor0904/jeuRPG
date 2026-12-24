@@ -53,11 +53,11 @@ export function creeFins(racine: HTMLElement) {
     const a = sim.actors.get(src); return (a && (BOSSES[a.defId] ?? registry.data.monsters[a.defId])?.abilities.find((x) => x.id === id)?.name) ?? '';
   };
 
-  return { quitte, ouvert: () => !!ferme,
+  return { ouvert: () => !!ferme,
     evenement(e: SimEvent, sim: SimApi) {
       const me = sim.player.id;
       switch (e.t) {
-        case 'espace': b = zero(sim.time); fini = null; bilanDans = 0; return;
+        case 'espace': quitte(); b = zero(sim.time); fini = null; bilanDans = mortDans = 0; return;
         case 'boss_debut': { b.boss = sim.time; nomBoss = e.name; idBoss = sim.actors.get(e.id)?.defId ?? ''; return; }
         case 'boss_fin': if (e.win && sim.dungeon) { fini = e; b.fin = sim.time; bilanDans = 6; } return;
         case 'degats': { const s = sim.actors.get(e.src);

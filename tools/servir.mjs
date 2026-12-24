@@ -2,6 +2,13 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { chromium } from 'playwright';
+
+/** Chromium avec la vraie carte graphique. libre : sans limite d'images par seconde */
+export const navigateur = (libre = true) => chromium.launch({
+  channel: 'chromium', // « nouveau headless » : vrai GPU
+  args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu', '--autoplay-policy=no-user-gesture-required', '--mute-audio', ...(libre ? ['--disable-frame-rate-limit', '--disable-gpu-vsync'] : [])],
+});
 
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml', glb: 'model/gltf-binary', woff2: 'font/woff2', woff: 'font/woff', ogg: 'audio/ogg', mp3: 'audio/mpeg', wasm: 'application/wasm' };
 export async function servir(dossier) {

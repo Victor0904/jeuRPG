@@ -71,7 +71,7 @@ const eboulement: Meca = function* (b) {
 export const grolk: Fiche = {
   portee: 3,
   phases: [
-    { at: 1, pause: 1.5, suite: [pioche, masse, charge, pioche, barils, charge, equipe], heroique: troisCharges },
-    { at: 0.5, texte: '« Vous me coûtez une journée de cuivre ! Je fais tout sauter ! »', entree: eboulement, pause: 1.1, suite: [pioche, charge, barils, masse, eboulement, charge, equipe], heroique: troisCharges },
+    { at: 1, pause: 1.3, suite: [pioche, masse, charge, pioche, barils, charge, equipe], heroique: troisCharges },
+    { at: 0.5, texte: '« Vous me coûtez une journée de cuivre ! Je fais tout sauter ! »', entree: eboulement, pause: 0.7, suite: [pioche, charge, barils, masse, eboulement, charge, equipe], heroique: troisCharges },
   ],
 };

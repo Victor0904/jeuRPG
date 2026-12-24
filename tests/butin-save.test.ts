@@ -19,7 +19,7 @@ function rich(): PlayerState {
   for (const slot of SLOTS) { const it = makeItem(rand, { cls: 'voleur', ilvl: 24, rarity: 'epique', slot }); give(st, it); equip(st, it.uid); }
   for (let i = 0; i < 12; i++) give(st, makeItem(rand, { cls: 'voleur', ilvl: 25, rarity: i < 3 ? 'legendaire' : 'rare' }));
   st.bag[0].upgrade = 7; st.transmo = { torse: 'cuir_a_torse' }; st.consumables = { potion_vie: 12, eclat_ambre: 31 }; st.discovered = ['clairmoulin', 'hautebrise']; st.waypoints = ['autel_moissons']; st.opened = ['crique_contrebande'];
-  st.quests = { p1_feu: { state: 'rendue', counts: [6] }, p1_autel: { state: 'prete', counts: [1] }, s_soupe: { state: 'active', counts: [2] } }; st.tracked = 's_soupe';
+  st.quests = { p1_feu: { state: 'rendue', counts: [5] }, p1_autel: { state: 'prete', counts: [1, 2] }, s_soupe: { state: 'active', counts: [2] } }; st.tracked = 's_soupe';
   st.mounts = { cheval: 'cheval_bai', dragon: 'dragon_bronze', looks: ['cheval_bai', 'dragon_bronze'] }; st.codex = { loup: { kills: 44, best: 'ultra' } }; st.bosses = { grolk: { kills: 3, heroic: 1, bestUnder: 2, bestTime: 91.4 } };
   st.faille = 4; st.pity = { rare: 3, ultra: 40, legendaire: 88 }; st.pos = { x: -1200.5, y: 44.2, z: 1800 }; st.yaw = 1.2; st.time = 9001; st.playtime = 7200; st.stats = { morts: 12, premiere_grolk: 1 };
   restock(st, rand);

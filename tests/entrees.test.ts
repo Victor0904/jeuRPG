@@ -127,6 +127,7 @@ describe('menus', () => {
   it('le bouton qui ferme le menu n’agit pas dans le jeu ; marcher reprend', () => {
     const p = new Fausse(); pads = [p]; e.contexte = 'menu'; image(); p.met('rond'); p.axes[1] = -1; e.contexte = 'jeu'; expect(images(0.1)).toEqual([]); expect(e.intent.sprint).toBe(false); expect(e.intent.mz).toBeGreaterThan(0.9); p.met('rond', 0); expect(images(0.1)).toEqual([]);
   });
+  it('carte : KeyM et la touche marquée M d’un clavier français', () => { const vu: string[] = []; e.surCommande = (c) => vu.push(c); for (const c of ['KeyM', 'Semicolon']) { e.appuie(c, 'clavier', t); e.relache(c, 'clavier', t); } expect(vu).toEqual(['carte', 'carte']); });
   it('les touches de fenêtre passent dans les deux sens, les actions non', () => {
     const vu: string[] = []; e.surCommande = (c) => vu.push(c); e.appuie('KeyI', 'clavier', t); e.relache('KeyI', 'clavier', t); e.contexte = 'menu'; e.appuie('KeyI', 'clavier', t); e.appuie('KeyF', 'clavier', t); expect(vu).toEqual(['personnage', 'personnage']); expect(e.intent.pressed.size).toBe(0);
   });

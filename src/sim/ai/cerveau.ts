@@ -42,7 +42,7 @@ function veiller(sim: SimApi, a: Actor, m: Memoire, now: number) {
   if (now >= m.reveil) { const c = sim.actors.get(m.reveilPar); m.reveil = Infinity; if (c && !c.dead) { engager(sim, a, c); return; } }
   if (a.ownerId) { const o = sim.actors.get(a.ownerId); if (o && o.combatUntil > now && !p.dead) { engager(sim, a, p); return; } }    // renfort d'un boss ou d'une reine
   // le vacarme d'un combat tout proche : personne ne reste planté à trois pas des siens qui se battent
-  if (loin < 25 && !dort(m)) for (const b of scene(sim).actifs) if (b.combatUntil > now && enCombat(b) && flat(a.pos, b.pos) < 9 && Math.abs(a.pos.y - b.pos.y) < 4) { const c = sim.actors.get(b.targetId); if (c && !c.dead && flat(a.pos, c.pos) < 12) { engager(sim, a, c); return; } }
+  if (loin < 25 && !dort(m)) for (const b of scene(sim).actifs) if (b.combatUntil > now && enCombat(b) && flat(a.pos, b.pos) < 9 && Math.abs(a.pos.y - b.pos.y) < 4) { const c = sim.actors.get(b.targetId); if (c && !c.dead && sim.hostile(a, c) && flat(a.pos, c.pos) < 12) { engager(sim, a, c); return; } }
   const gain = percevoir(sim, a, m, p, loin);
   if (gain > 0) {
     m.eveil += gain * pas;
@@ -68,7 +68,7 @@ function veiller(sim: SimApi, a: Actor, m: Memoire, now: number) {
 
 /** Vitesse d'éveil (par seconde), 0 si rien n'est perçu. Dos tourné, furtivité, brume et écart de niveau comptent. */
 function percevoir(sim: SimApi, a: Actor, m: Memoire, p: Actor, loin: number): number {
-  if (p.dead) return 0;
+  if (p.dead || !sim.hostile(a, p)) return 0;
   const d = m.p.def;
   let r = d.aggro * scene(sim).meteo * Math.min(1.2, Math.max(0.5, 1 + 0.05 * (a.level - p.level)));
   if (dort(m)) r = Math.min(r, 5);

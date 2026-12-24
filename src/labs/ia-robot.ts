@@ -26,7 +26,7 @@ export class Robot {
   intention(): Intent {
     const s = this.sim, p = s.player, now = s.time, I: Intent = { mx: 0, mz: 0, aimYaw: p.yaw, aimPitch: 0, sprint: false, up: false, down: false, pressed: new Set(), held: new Set(), released: new Set() };
     this.dangers = this.dangers.filter((d) => d.feu > now - 0.05);
-    let c: Actor | null = null, dm = 40;
+    let c: Actor | null = null, dm = 120;                                                          // entraîné loin du groupe, un joueur y retourne
     for (const a of s.actors.values()) if (a.faction === 'ennemi' && !a.dead && !(a as { invul?: boolean }).invul) { const d = flat(a.pos, p.pos) - a.radius - (a.hp < a.maxHp ? 1.5 : 0); if (d < dm) { dm = d; c = a; } }
     const y = c ? yawTo(p.pos, c.pos) : p.yaw, portee = s.weapon.light[0].range; I.aimYaw = y;
     for (const d of this.dangers) if (now >= d.vu) {

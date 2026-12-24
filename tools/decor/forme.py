@@ -17,7 +17,7 @@ def lerp(a, b, t): return a + (b - a) * t
 def bruit(p, f=1.0, o=2): return noise.fractal(Vector(p) * f, 1.0, 2.0, o, noise_basis='PERLIN_NEW')
 
 class Forme:
-    """Accumule des faces : sommets, matière, uv par coin (ou projection cubique), couleur par face."""
+    """Accumule des faces : sommets, matière, uv par coin (ou projection cubique), couleur par face (4e valeur : occlusion imposée)."""
     def __init__(s, graine=1):
         s.v = []; s.f = []; s.r = np.random.default_rng(graine); s.m = Matrix(); s.pile = []; s.ton = 0.08
     def alea(s, a=0.0, b=1.0): return a + (b - a) * float(s.r.random())
@@ -184,7 +184,7 @@ def ecrire(b, nom, dossier, angle=38, ao_dist=None, sol=True, degrade=0.18):
                 if degrade: ao *= 1 - degrade * (1 - min(1, max(0, p.z) / (0.35 * haut + 0.3)))
                 cache[cle] = ao
             uv = u[k] if u else ((p.y if ax == 0 else p.x) * e, (p.y if ax == 2 else p.z) * e)
-            coins.append(((p.x, p.z, -p.y), (n[0], n[2], -n[1]), (uv[0], 1 - uv[1]), (*c, ao)))
+            coins.append(((p.x, p.z, -p.y), (n[0], n[2], -n[1]), (uv[0], 1 - uv[1]), c if len(c) > 3 else (*c, ao)))
         li += len(f); q = prims.setdefault(mat, []); [q.extend((coins[0], coins[k], coins[k + 1])) for k in range(1, len(f) - 1)]
     bin_, acc, views, pr, mats = b'', [], [], [], []
     def met(a, typ, ct, cible):

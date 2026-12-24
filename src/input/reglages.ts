@@ -44,7 +44,7 @@ const VIA_MENU: readonly Commande[] = ['talents', 'grimoire', 'quetes', 'codex',
 const seuls = (t: Record<Cmd, string[]>, plus: Partial<Liaisons>): Liaisons => ({ ...Object.fromEntries(Object.entries(t).map(([k, a]) => [k, [[...a]]])), ...plus }) as Liaisons;
 /** Liaisons d'origine : celles que l'interface affiche (src/ui/widgets.ts), plus le déplacement et les doublons confortables. */
 const ORIGINE: Record<Appareil, Liaisons> = {
-  clavier: seuls(commandes.clavier, { avant: [['KeyW'], ['ArrowUp']], arriere: [['KeyS'], ['ArrowDown']], gauche: [['KeyA'], ['ArrowLeft']], droite: [['KeyD'], ['ArrowRight']], epaule: [['KeyV']], dash: [['KeyF'], ['Mouse3']], verrou: [['Tab'], ['Mouse1']] }),
+  clavier: seuls(commandes.clavier, { avant: [['KeyW'], ['ArrowUp']], arriere: [['KeyS'], ['ArrowDown']], gauche: [['KeyA'], ['ArrowLeft']], droite: [['KeyD'], ['ArrowRight']], epaule: [['KeyV']], dash: [['KeyF'], ['Mouse3']], verrou: [['Tab'], ['Mouse1']], carte: [['KeyM'], ['Semicolon']] /* AZERTY : la touche marquée M est Semicolon */ }),
   manette: seuls(commandes.manette, { avant: [], arriere: [], gauche: [], droite: [], epaule: [['l3']] }),
 };
 export const liaisonsOrigine = (a: Appareil): Liaisons => structuredClone(ORIGINE[a]);

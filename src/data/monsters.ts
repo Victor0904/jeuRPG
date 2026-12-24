@@ -58,8 +58,11 @@ const decrire = (actions: Action[], o: Partial<Attaque>): string => {
 };
 /** Les gros coups à esquiver portent l'étiquette « lourd » : ils font chanceler le héros. */
 const violent = (a: Action) => a.t === 'zone' && a.telegraph === 'esquive' && a.effects.some((e) => e.t === 'degats' && e.coef >= 1.8);
-const at = (id: string, name: string, school: School, anim: AnimTag, cd: number, range: number, lock: number, actions: Action[], o: Partial<Attaque> = {}): Attaque =>
-  ({ id, name, desc: decrire(actions, o), icon: `sort/${id}`, school, level: 1, cd, lock, range, target: 'direction', anim, actions, tags: actions.some(violent) ? ['lourd'] : [], ...o });
+const at = (id: string, name: string, school: School, anim: AnimTag, cd: number, range: number, lock: number, actions: Action[], o: Partial<Attaque> = {}): Attaque => {
+  const coup = actions.find((a) => a.t === 'zone' && a.telegraph) as { delay?: number } | undefined;
+  // le geste dure au moins jusqu'à l'impact annoncé : la vue cale la frappe dessus
+  return { id, name, desc: decrire(actions, o), icon: `sort/${id}`, school, level: 1, cd, lock: Math.max(lock, coup?.delay ?? 0), range, target: 'direction', anim, actions, tags: actions.some(violent) ? ['lourd'] : [], ...o };
+};
 /** Zone annoncée aux pieds du monstre (cône, ligne, cercle). */
 const annonce = (shape: Shape, delay: number, effects: Effect[], telegraph: TelegraphKind = 'esquive', vfx?: string): Action => ({ t: 'zone', at: 'soi', shape, delay, effects, telegraph, vfx });
 /** Zone annoncée sous la cible. */
@@ -512,6 +515,8 @@ const BRUTES: Record<string, Omit<Monstre, 'id'>> = {
 Object.assign(BRUTES, {
   caravanier: m({ name: 'Caravanier', family: 'convoi', model: 'bandit', tint: 'azur', ai: 'familier', hp: 3, dmg: 0.8, xp: 0, loot: 'aucun',
     abilities: [base('caravanier_baton', 'Coup de bâton', 'attaque1', 2.5, 0.5, [d(1)])], codex: 'Il a tout misé sur cette route. Il préférerait vous compter parmi ses actifs.' }),
+  compagnon_route: m({ name: 'Voyageur', family: 'convoi', model: 'bandit', tint: 'azur', ai: 'melee', hp: 4, dmg: 0.9, xp: 0, loot: 'aucun',
+    abilities: [base('route_coup', 'Coup franc', 'attaque1', 2.6, 0.5, [d(1)]), base('route_revers', 'Revers', 'attaque2', 2.6, 0.6, [d(1.2)])], codex: 'Pèlerins, colporteurs, chasseurs : ils partagent le pain, la route et les coups.' }),
   chariot: m({ name: 'Chariot de la caravane', family: 'convoi', model: 'mimic', ai: 'brute', hp: 8, speed: 0, dmg: 0, xp: 0, loot: 'aucun', radius: 1.4, height: 2, inerte: true, decor: 'village/Prop_Wagon', abilities: [],
     codex: 'Étoffes, sel et un perroquet. Surtout le perroquet.' }),
 });

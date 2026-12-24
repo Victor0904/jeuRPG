@@ -58,13 +58,15 @@ export function creeCombat(reg: Reglages) {
     if (mot) { let k = 0; for (const x of nums) if (x !== n && x.on && x.mot && x.cible === id && x.ne < 0.8) k++; n.dy += k * 0.6; }                          // deux mots de suite s'empilent
     else if (genre === 'coup' || genre === 'crit') { const v = genre === 'crit' ? val / 1.6 : val; moyenne = moyenne ? moyenne + (v - moyenne) * 0.08 : v; n.k = borne(1 + 0.24 * Math.log2(v / moyenne), 0.86, 1.4); }   // un gros coup se voit à sa taille
   }
-  const mot = (t: string, couleur: string, bas: string, taille = 1.5) => texte(t, { taille, couleur, bas, police: TITRES, graisse: 780 });
+  /** mots de combat : couleur haute, couleur basse, taille. Tous peints d'avance par prechauffe(). */
+  const MOTS = { 'Bloqué': ['#eef2f4', '#a9b8c2', 1.2], 'Absorbé': ['#eef2f4', '#a9b8c2', 1.2], 'Insensible': ['#dfe6ea', '#93a3ad', 1.2], 'Esquivé': ['#ece0c4', '#bfb196', 1.15], 'Paré !': ['#fff1c4', '#e0a53a', 1.7], 'Esquive parfaite !': ['#fff6da', '#8fd0ea', 1.6] } as const;
+  const mot = (t: keyof typeof MOTS) => { const [couleur, bas, taille] = MOTS[t]; return texte(t, { taille, couleur, bas, police: TITRES, graisse: 780 }); };
 
   function evenement(e: SimEvent, sim: SimApi) {
     const me = sim.player.id;
     if (e.t === 'degats') {
       const a = sim.actors.get(e.dst), src = sim.actors.get(e.src), tete = a ? { x: a.pos.x, y: a.pos.y + a.height * (e.dst === me ? 0.95 : 0.62), z: a.pos.z } : e.pos;
-      if (e.dst === me) { if (!reg.chiffres) return; if (e.amount >= 1) lance('subi', a, tete, e.amount, 'physique'); else if (e.blocked || e.absorbed) lance('mot', a, tete, 0, 'physique', mot(e.blocked ? 'Bloqué' : 'Absorbé', '#eef2f4', '#a9b8c2', 1.2)); }
+      if (e.dst === me) { if (!reg.chiffres) return; if (e.amount >= 1) lance('subi', a, tete, e.amount, 'physique'); else if (e.blocked || e.absorbed) lance('mot', a, tete, 0, 'physique', mot(e.blocked ? 'Bloqué' : 'Absorbé')); }
       else if (e.src === me || src?.ownerId === me) {
         const petit = e.src !== me || estMal(e.ability);
         if (!petit) { impact = 0.16; impactGenre = e.crit ? 'crit' : 'coup'; if (serie.reste <= 0) serie.n = serie.total = 0; serie.n++; serie.reste = SERIE; serie.pouls = 1; }
@@ -75,8 +77,8 @@ export function creeCombat(reg: Reglages) {
     else if (e.t === 'evite') {
       const a = sim.actors.get(e.dst); if (!a) return;
       const p = { x: a.pos.x, y: a.pos.y + a.height + 0.3, z: a.pos.z };
-      if (e.how === 'immunise') lance('mot', a, p, 0, 'physique', mot('Insensible', '#dfe6ea', '#93a3ad', 1.2));
-      else if (e.dst === me && (e.perfect || !nums.some((n) => n.on && n.mot && n.cible === me && n.ne < 0.6))) lance('mot', a, p, 0, 'physique', e.how === 'parade' ? mot('Paré !', '#fff1c4', '#e0a53a', 1.7) : e.perfect ? mot('Esquive parfaite !', '#fff6da', '#8fd0ea', 1.6) : mot('Esquivé', '#ece0c4', '#bfb196', 1.15));
+      if (e.how === 'immunise') lance('mot', a, p, 0, 'physique', mot('Insensible'));
+      else if (e.dst === me && (e.perfect || !nums.some((n) => n.on && n.mot && n.cible === me && n.ne < 0.6))) lance('mot', a, p, 0, 'physique', mot(e.how === 'parade' ? 'Paré !' : e.perfect ? 'Esquive parfaite !' : 'Esquivé'));
     } else if (e.t === 'rompu') { const a = sim.actors.get(e.id); if (a && e.id !== me) { brise.t = 0; brise.x = a.pos.x; brise.y = a.pos.y + a.height * 0.6; brise.z = a.pos.z; brise.grand = a.rank === 'boss'; } }
     else if (e.t === 'mort') { if (e.killer === me && e.id !== me) { impact = 0.3; impactGenre = 'mort'; } }
     else if (e.t === 'telegraphe') {
@@ -119,6 +121,7 @@ export function creeCombat(reg: Reglages) {
       for (let j = 0; j < n; j++) { const b = a + (j % 2 ? 0.34 : -0.34) * (1 + 0.5 * Math.sin(i * 3 + j * 7)), X = x + Math.cos(b) * pas, Y = y + Math.sin(b) * pas; q.strokeStyle = c; q.lineWidth = u * w * (1 - j / n); q.beginPath(); q.moveTo(x, y); q.lineTo(X, Y); if (j === 1) { q.moveTo(X, Y); q.lineTo(X + Math.cos(a + 0.9) * pas * 0.7, Y + Math.sin(a + 0.9) * pas * 0.7); } q.stroke(); x = X; y = Y; }
     }
   });
+  const enseigne = () => texte('Rupture', { taille: 4.6, couleur: '#fffbe6', bas: '#ff9a24', police: TITRES, graisse: 880, contour: '#2a1002', e: 0.12 }), sousEnseigne = () => texte('Garde brisée : tous vos coups portent', { taille: 1.35, couleur: '#ffe3a4' });
   const DEBRIS = 20;
   function rupture(dt: number) {
     const t = (brise.t += dt), grand = brise.grand, duree = grand ? 1.9 : 1.3; if (t > duree) return;
@@ -131,20 +134,22 @@ export function creeCombat(reg: Reglages) {
       for (let i = 0; i < DEBRIS; i++) { const a = i * 2.399, v = u * (11 + 9 * Math.sin(i * 4.1)) * T, X = x + Math.cos(a) * v * sort2(e), Y = y + Math.sin(a) * v * 0.75 * sort2(e) + u * 9 * e * e, s = u * (0.45 + 0.35 * Math.sin(i * 7.7)) * T, w = i + t * (7 + (i % 5) * 2); g.fillStyle = i % 3 ? '#e2a23c' : '#fff0c0'; g.beginPath(); g.moveTo(X + Math.cos(w) * s * 1.5, Y + Math.sin(w) * s * 1.5); g.lineTo(X + Math.cos(w + 2.2) * s, Y + Math.sin(w + 2.2) * s * 0.7); g.lineTo(X + Math.cos(w + 4) * s, Y + Math.sin(w + 4) * s); g.fill(); }
     }
     const m = borne(t / 0.13), choc = t < 0.34 ? (1 - t / 0.34) * u * 0.35 : 0, k = T * (1 + 1.7 * (1 - sort2(m)) - 0.08 * Math.sin(borne((t - 0.13) / 0.2) * PI)), Y = y - u * (grand ? 7.6 : 5.2) - (1 - sortie) * u * 1.5;
-    g.globalAlpha = min(m * 1.5, sortie); colle(g, texte('Rupture', { taille: 4.6, couleur: '#fffbe6', bas: '#ff9a24', police: TITRES, graisse: 880, contour: '#2a1002', e: 0.12 }), x + Math.sin(t * 91) * choc, Y + Math.cos(t * 77) * choc, k);
-    if (grand && t > 0.2) { g.globalAlpha = min(borne((t - 0.2) / 0.15), sortie); colle(g, texte('Garde brisée : tous vos coups portent', { taille: 1.35, couleur: '#ffe3a4' }), x, Y + u * 3.1); }
+    g.globalAlpha = min(m * 1.5, sortie); colle(g, enseigne(), x + Math.sin(t * 91) * choc, Y + Math.cos(t * 77) * choc, k);
+    if (grand && t > 0.2) { g.globalAlpha = min(borne((t - 0.2) / 0.15), sortie); colle(g, sousEnseigne(), x, Y + u * 3.1); }
     g.globalAlpha = 1;
   }
 
-  // ───────────── Série de coups, en marge du combat
+  // ───────────── Série de coups, au bord droit : entre le suivi et le butin, jamais sur le combat
+  const ombre = () => memo('ombre-serie', 13.7, 5.8, (q, l, h) => { const d = q.createLinearGradient(0, 0, l, 0); d.addColorStop(0, 'rgba(17,12,8,0)'); d.addColorStop(0.35, 'rgba(17,12,8,.62)'); d.addColorStop(1, 'rgba(17,12,8,.72)'); q.fillStyle = d; q.fillRect(0, 0, l, h); q.globalCompositeOperation = 'destination-in'; const v = q.createLinearGradient(0, 0, 0, h); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.22, '#000'); v.addColorStop(0.78, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = v; q.fillRect(0, 0, l, h); });
+  const serieN = () => chiffres('serie', { taille: 2.7, couleur: '#fff6dc', bas: '#dba04a', police: TITRES, graisse: 800 }), serieT = () => chiffres('serie-t', { taille: 1.15, couleur: '#e6d6b0', graisse: 700 }), coups = () => texte('coups', { taille: 1.3, couleur: '#e9d4a2', police: TITRES, graisse: 640 });
   function compteur(dt: number) {
     const u = ecran.u; serie.reste -= dt; serie.pouls = max(0, serie.pouls - dt * 6);
     serie.a = borne(serie.a + (serie.reste > 0 && serie.n >= SERIE_MIN ? dt * 8 : -dt * 3)); if (serie.a <= 0) return;
-    const x = (ecran.L * ecran.dpr) / 2 + u * 23, y = ecran.H * ecran.dpr * 0.4, p = chiffres('serie', { taille: 2.7, couleur: '#fff6dc', bas: '#dba04a', police: TITRES, graisse: 800 });
-    g.globalAlpha = serie.a * 0.92; compose(serie.n); const w = largeur(p); ecrit(g, p, x - w / 2, y, 1 + 0.22 * serie.pouls);
-    const c = texte('coups', { taille: 1.3, couleur: '#e9d4a2', police: TITRES, graisse: 640 }); g.drawImage(c, x + u * 0.1, y - u * 0.65);
+    const x = ecran.L * ecran.dpr - u * 6.2, y = ecran.H * ecran.dpr * 0.58, p = serieN();
+    g.globalAlpha = serie.a * 0.92; g.drawImage(ombre(), x - u * 7.5, y - u * 2.2); compose(serie.n); const w = largeur(p); ecrit(g, p, x - w / 2, y, 1 + 0.22 * serie.pouls);
+    g.drawImage(coups(), x + u * 0.1, y - u * 0.65);
     const q = borne(serie.reste / SERIE); g.fillStyle = 'rgba(12,8,5,.7)'; g.fillRect(x - u * 3, y + u * 1.55, u * 6.4, u * 0.26); g.fillStyle = '#dba04a'; g.fillRect(x - u * 2.95, y + u * 1.6, u * 6.3 * q, u * 0.16);
-    compose(serie.total); ecrit(g, chiffres('serie-t', { taille: 1.15, couleur: '#e6d6b0', graisse: 700 }), x + u * 0.2, y + u * 2.6);
+    compose(serie.total); ecrit(g, serieT(), x + u * 0.2, y + u * 2.6);
     g.globalAlpha = 1;
   }
 
@@ -159,6 +164,7 @@ export function creeCombat(reg: Reglages) {
   const peinture = (cle: string, k: string, L: number, H = 0.55) => memo(`fond-${cle}-${L}`, L, H, (q, l, h) => { const d = q.createLinearGradient(0, 0, 0, h); d.addColorStop(0, mele(k, '#ffe9c0', 0.38)); d.addColorStop(0.3, k); d.addColorStop(1, mele(k, '#140805', 0.5)); q.fillStyle = d; q.fillRect(0, 0, l, h); });
   const jauge = (im: ImageBitmap, x: number, y: number, k: number, part: number) => { const w = Math.round(im.width * borne(part)); if (w > 0) g.drawImage(im, 0, 0, w, im.height, x, y, w * k, im.height * k); };
 
+  const pile = () => chiffres('pile', { taille: 1, couleur: '#fff6e2', police: TITRES, graisse: 760 });
   const niv = (i: number) => chiffres('niv' + i, { taille: 1.15, couleur: ['#a9a294', '#f2e8d0', '#ffcf7a', '#ff8a70'][i], police: TITRES, graisse: 700 });
   function plaque(a: Actor, sim: SimApi, dt: number, alpha: number, p: Plaque) {
     const x = a.prev.x + (a.pos.x - a.prev.x) * alpha, y = a.prev.y + (a.pos.y - a.prev.y) * alpha, z = a.prev.z + (a.pos.z - a.prev.z) * alpha;
@@ -178,7 +184,7 @@ export function creeCombat(reg: Reglages) {
     let haut = Y - hh / 2 - u * 0.78 * k;
     if (cible || noble || (allie && d < 20)) { const n = texte(a.name, S_NOM(allie ? '#cfe6ac' : RANG[a.rank], noble ? 1.25 : 1.12)), kn = max(k, 0.9); colle(g, n, X, haut - (kn - k) * u * 0.5, kn); haut -= n.height * kn * 0.72; }
     if (noble && d < 30) { const t = 1.5, n = a.affixes.length; for (let i = 0; i < n; i++) colle(g, image('affixe/' + a.affixes[i], t), X + (i - (n - 1) / 2) * t * u * 1.12 * k, haut - u * 0.28 * k, k); }
-    if (cible || noble) { const lv = a.level - sim.state.level, s = niv(lv > 3 ? 3 : lv > 0 ? 2 : lv < -4 ? 0 : 1); compose(a.level); ecrit(g, s, x0 - u * 1.25 * k, Y, k); }
+    if (cible || noble) { const lv = a.level - sim.state.level, s = niv(lv > 3 ? 3 : lv > 0 ? 2 : lv < -4 ? 0 : 1); compose(a.level); ecrit(g, s, x0 - u * 1.25 * k, Y, max(k, 0.88)); }
     let bas = Y + hh / 2 + (a.maxRupture > 0 && a.rupture > 0 ? 0.55 : 0.2) * u * k;
     if (a.cast) {
       const q = borne((sim.time - a.cast.start) / (a.cast.end - a.cast.start)), coupe = a.cast.ability.tags?.includes('interruptible');
@@ -186,7 +192,7 @@ export function creeCombat(reg: Reglages) {
       jauge(peinture(coupe ? 'coupe' : 'sort', coupe ? '#e0b040' : '#8fa0ab', L, 0.28), x0, bas + u * 0.07 * k, k, a.cast.channel ? 1 - q : q);
       bas += u * 0.95 * k; if (cible || noble) colle(g, texte(a.cast.ability.name, S_NOM(coupe ? '#ffdc8a' : '#dfe6ea')), X, bas, max(k, 0.9));
     } else if (d < 22 && a.statuses.length) {                                // maux posés par le héros : les quatre plus récents
-      let n = 0; for (let i = a.statuses.length - 1; i >= 0 && n < 4; i--) { const s = a.statuses[i]; if (s.def.hidden || s.def.kind !== 'debuff' || s.def.id === 'rompu') continue; const t = 1.25, im = image(s.def.icon, t); if (!im) continue; const xi = x0 + (n + 0.5) * t * u * 1.1 * k, yi = bas + t * u * 0.55 * k; colle(g, im, xi, yi, k); if (s.stacks > 1) { compose(s.stacks); ecrit(g, chiffres('pile', { taille: 1, couleur: '#fff6e2', police: TITRES, graisse: 760 }), xi + u * 0.42 * k, yi + u * 0.32 * k, k * 0.86); } n++; }
+      let n = 0; for (let i = a.statuses.length - 1; i >= 0 && n < 4; i--) { const s = a.statuses[i]; if (s.def.hidden || s.def.kind !== 'debuff' || s.def.id === 'rompu') continue; const t = 1.25, im = image(s.def.icon, t); if (!im) continue; const xi = x0 + (n + 0.5) * t * u * 1.1 * k, yi = bas + t * u * 0.55 * k; colle(g, im, xi, yi, k); if (s.stacks > 1 && k > 0.9) { compose(s.stacks); ecrit(g, pile(), xi + u * 0.42 * k, yi + u * 0.32 * k, k * 0.86); } n++; }
     }
   }
   function pnj(a: Actor, p: Plaque) {
@@ -293,7 +299,7 @@ export function creeCombat(reg: Reglages) {
 
   /** prépare les planches de chiffres pendant les temps morts, pour que le premier coup critique ne coûte rien */
   function prechauffe() {
-    const l: (() => unknown)[] = [() => style({ genre: 'subi', ecole: 'physique' }), () => style({ genre: 'soin', ecole: 'nature' }), ...[0, 1, 2, 3].map((i) => () => niv(i)), ...(Object.keys(ECOLE) as School[]).flatMap((ecole) => [...(['coup', 'crit', 'petit'] as const).map((genre) => () => style({ genre, ecole })), () => gerbe(ecole)]), () => { fissures(); eclat(); }];
+    const l: (() => unknown)[] = [() => style({ genre: 'subi', ecole: 'physique' }), () => style({ genre: 'soin', ecole: 'nature' }), ...[0, 1, 2, 3].map((i) => () => niv(i)), ...(Object.keys(ECOLE) as School[]).flatMap((ecole) => [...(['coup', 'crit', 'petit'] as const).map((genre) => () => style({ genre, ecole })), () => gerbe(ecole)]), pile, fissures, eclat, ombre, enseigne, sousEnseigne, serieN, serieT, coups, ...(Object.keys(MOTS) as (keyof typeof MOTS)[]).map((t) => () => mot(t))];
     const suite = () => { l.shift()?.(); if (l.length) (window.requestIdleCallback ?? setTimeout)(suite); }; suite();
   }
   return { c, taille, evenement, prechauffe,

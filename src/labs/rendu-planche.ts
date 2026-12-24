@@ -10,7 +10,7 @@ export const PLANCHE: Record<string, Reglage & { attente?: number; avant?: strin
   brume: { meteo: 'brume', h: 8, zone: 'fangebrume' }, neige: { meteo: 'neige', zone: 'givrefer', h: 11 }, blizzard: { meteo: 'blizzard', zone: 'givrefer', h: 13 }, sable: { meteo: 'sable', zone: 'cendrecarlate', h: 15 },
   metal: { cam: 'metal', h: 9.5 }, 'donjon-crypte': { d: 'crypte' }, 'donjon-trone': { d: 'trone' }, 'donjon-glace': { d: 'mine_glace' },
   // en dernier : l'éclair est figé pour la photo
-  'orage-eclair': { meteo: 'orage', h: 21.5, attente: 60, avant: '__stage.onEvent({ t: "foudre", pos: { x: -4, y: 2, z: -60 } }, __sim); __stage.meteo.eclair.vie = 0.4; __stage.meteo.eclair.maj = () => {}; __stage.meteo.eclair.u.uK.value = 1; __stage.ciel.eclair = 1' },
+  'orage-eclair': { meteo: 'orage', h: 21.5, attente: 60, avant: '__stage.onEvent({ t: "foudre", pos: { x: -4, y: 2, z: -60 } }, __sim); __stage.ciel.eclair = 1' },
 };
 export default async function (page: any, shot: (f: string) => Promise<void>) {
   const filtre = (process.env.PLANCHE ?? '').split(',').filter(Boolean);

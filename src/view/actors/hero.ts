@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import type { Actor, WeaponType } from '../../sim/types';
 import type { Body, ViewCtx } from '../types';
 import { Anime, Gestuelle, Squelette, conduit, conduite, type Conduite } from './anime';
-import { STYLE } from './gestes';
+import { LONGUES, STYLE } from './gestes';
 import { Bibliotheque } from './rig';
 import { Etoffe } from './etoffe';
 import { GardeRobe, PALETTE, type HeroLook, type Habit } from './garderobe';
@@ -17,7 +17,7 @@ const FOURREAU: Record<string, [string, number, number, number, number, number, 
   long: ['spine_03', -0.22, 1.56, -0.2, 0, 90, -156], lance: ['spine_03', -0.02, 1.08, -0.2, 0, 90, 24], arc: ['spine_03', 0.03, 1.2, -0.19, 0, 90, 30], bouclier: ['spine_03', 0, 1.24, -0.15, 0, 180, 0], livre: ['pelvis', 0.21, 0.92, 0.02, 0, 90, 0], orbe: ['pelvis', 0.21, 0.9, 0.02, 0, 0, 0],
 };
 const TAILLE = { humain: 1, elfe: 1.02, orque: 1.07 } as const;
-interface Arme { o: THREE.Group; os: number; main: THREE.Matrix4; osF: number; four: THREE.Matrix4; k: number; bout: THREE.Vector3; base: THREE.Vector3; cle: string; mats: THREE.Material[]; type: string; corde?: { m: THREE.Mesh; inv: THREE.Matrix4; repos: number; course: number } }
+interface Arme { o: THREE.Group; os: number; main: THREE.Matrix4; osF: number; four: THREE.Matrix4; k: number; bout: THREE.Vector3; base: THREE.Vector3; prise2: number; cle: string; mats: THREE.Material[]; type: string; corde?: { m: THREE.Mesh; inv: THREE.Matrix4; repos: number; course: number } }
 const m1 = new THREE.Matrix4(), m2 = new THREE.Matrix4(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion(), un = new THREE.Vector3(1, 1, 1), z3 = new THREE.Vector3();
 
 export class HeroBody implements Body {
@@ -38,6 +38,10 @@ export class HeroBody implements Body {
     const n = ++this.tour, h = await this.garde.habille(look), [ar, ga] = await Promise.all([this.chargeArme(look, 'arme'), this.chargeArme(look, 'gauche')]);
     if (n !== this.tour) { this.garde.libere(h); return; }
     if (look.sex !== this.look.sex && bibs) { this.anime = new Anime(this.garde.rigs.get(look.sex)!, bibs.get(look.sex)!); this.etoffe = new Etoffe(this.anime); }
+    if (this.habit) {                          // déjà à l'écran : la nouvelle tenue et les nouvelles armes sont préparées avant de paraître
+      const g = new THREE.Group(), m = new THREE.SkinnedMesh(h.geo, this.mat); m.bindMode = THREE.DetachedBindMode; m.bind(this.sk, m1.identity()); g.add(m); for (const [s, x] of [['arme', ar], ['gauche', ga]] as const) if (x && x !== this.armes[s]) g.add(x.o);
+      await this.ctx.prechauffe?.(g).catch(() => {}); if (n !== this.tour) { this.garde.libere(h); return; }
+    }
     const vieux = this.habit; this.habit = h; this.look = look; this.mesh.geometry = this.loin ? h.loin : h.geo; this.mesh.visible = true; if (vieux) this.garde.libere(vieux);
     this.pose(ar, 'arme'); this.pose(ga, 'gauche'); this.root.scale.setScalar(TAILLE[look.race]);
     const t = this.garde.catalogue[look.pieces.arme?.model ?? '']?.weapon as WeaponType | undefined; this.anime.style = t ? STYLE[t] : 'nu';
@@ -54,7 +58,7 @@ export class HeroBody implements Body {
     const type: string = f.weapon ?? f.offhand ?? 'epee', cf = slot === 'gauche' && type === 'dague' ? 'dague_g' : FOURREAU[type] ? type : type === 'epee2m' ? 'long' : ['hache2m', 'marteau2m', 'baton'].includes(type) ? 'lance' : 'epee', F = FOURREAU[cf], fo = r.os(F[0]);
     m1.compose(v1.set(F[1], F[2], F[3]), q1.setFromEuler(new THREE.Euler(F[4] * RAD, F[5] * RAD, F[6] * RAD, 'ZYX')), un); m2.compose(v2.fromArray(r.wp, fo * 3), q2.fromArray(r.wq, fo * 4), un).invert();
     let corde: Arme['corde']; if (f.corde) o.traverse((x) => { const m = x as THREE.Mesh, d = m.geometry?.morphAttributes?.position?.[0]; if (!d) return; let z = 0; for (let i = 0; i < d.count; i++) z = Math.min(z, d.getZ(i)); if (z < -0.01) corde = { m, inv: new THREE.Matrix4(), repos: f.corde[2], course: -z }; });
-    return { o, corde, os, main, osF: fo, four: m2.clone().multiply(m1), k: 1, bout: new THREE.Vector3().fromArray(f.bout ?? [0, 0.8, 0]), base: new THREE.Vector3().fromArray(f.base ?? [0, 0.1, 0]), cle, mats, type };
+    return { o, corde, os, main, osF: fo, four: m2.clone().multiply(m1), k: 1, bout: new THREE.Vector3().fromArray(f.bout ?? [0, 0.8, 0]), base: new THREE.Vector3().fromArray(f.base ?? [0, 0.1, 0]), prise2: f.prise2?.[1] ?? -0.25, cle, mats, type };
   }
   private pose(a: Arme | null, slot: 'arme' | 'gauche') { const v = this.armes[slot]; if (v === a) return; if (v) { this.root.remove(v.o); v.mats.forEach((m) => m.dispose()); } this.armes[slot] = a ?? undefined; if (a) { a.k = this.sortie; this.root.add(a.o); } }
 
@@ -77,12 +81,19 @@ export class HeroBody implements Body {
   anim(dt: number, c: Conduite) {
     if (this.eclat > 0) { this.eclat -= dt; this.effets.uFlash.value.w = Math.max(0, this.eclat / this.eclatDur); }
     this.reste += dt; if (!this.anime_) return; const d = Math.min(this.reste, 0.1); this.reste = 0;
-    const an = this.anime, r = an.rig, M = this.sk.boneMatrices!; an.update(d, c); an.palette(M, r.joints, r.inv);
+    const an = this.anime, r = an.rig, M = this.sk.boneMatrices!; an.update(d, c); const A = this.armes.arme; if (A && this.sortie > 0.98 && LONGUES.has(an.style) && !c.mort) this.manche(d, A); if (this.habit?.jupe) this.degage(d, c, this.habit.jupe); an.palette(M, r.joints, r.inv);
     if (this.habit) { const w = this.ctx.shared.uWind.value; this.vent.set(w.x, w.y, w.z); this.etoffe.maj(d, this.habit, M, this.root.position, c.yaw, this.vent, c.vx, c.vz, c.mode === 'cheval' || c.mode === 'dragon'); }
     this.sk.envoie();
     const sort = this.degaine ?? (c.combat && c.mode === 'pied'); this.sortie += ((sort || an.wA > 0.3 && this.degaine === null && c.mode === 'pied' && !an.actif?.haut ? 1 : 0) - this.sortie) * Math.min(1, d * 16);
     for (const s of ['arme', 'gauche'] as const) { const x = this.armes[s]; if (x) this.place(x); }
     const x = this.armes.arme; if (x?.corde) this.bande(x);
+  }
+  /** la main gauche tient le manche des armes longues, autour du point prévu par le modèle */
+  private manche(d: number, A: Arme) { this.osMat(A.os, m1).multiply(A.main); this.anime.empoigne(d, v1.setFromMatrixPosition(m1), v2.setFromMatrixColumn(m1, 1), A.prise2 - 0.25, A.type === 'epee2m' ? -0.1 : A.base.y - 0.1); }
+  /** au repos et en marche, les mains passent devant l'étoffe d'une jupe large au lieu d'y entrer */
+  private degage(d: number, c: Conduite, jupe: number[]) {
+    const { wp, rig, wA } = this.anime, o = rig.os('pelvis') * 3, libre = c.mode === 'pied' && !c.combat && !c.mort && wA < 0.3;
+    for (const s of [0, 1] as const) { const h = rig.os(s ? 'hand_r' : 'hand_l') * 3, X = wp[h] - wp[o], Z = wp[h + 2] - wp[o + 2]; this.anime.ecarteBras(d, s, libre ? this.etoffe.rayon(X, Z, wp[h + 1] - 0.06, jupe) + 0.07 - Math.hypot(X, Z) : 0); }
   }
   /** la corde de l'arc suit la main droite tant que le geste la tient */
   private bande(x: Arme) {
@@ -97,13 +108,13 @@ export class HeroBody implements Body {
   }
   /** arme rangée ; au dos, elle s'écarte de l'épaisseur de l'armure et de la cape */
   private range(x: Arme, m: THREE.Matrix4) {
-    this.osMat(x.osF, m).multiply(x.four); const i = x.osF * 4, h = this.habit, d = h ? h.dos + (h.cape ? 0.03 : 0) : 0; if (!d || this.anime.rig.noms[x.osF] !== 'spine_03') return m;
+    this.osMat(x.osF, m).multiply(x.four); const i = x.osF * 4, h = this.habit, d = h ? h.dos + (h.cape ? 0.03 : 0) : 0, dos = this.anime.rig.noms[x.osF] === 'spine_03'; if (!dos && h?.jupe && x === this.armes.arme) this.etoffe.ecarte(m, x.bout.y, h.jupe); if (!d || !dos) return m;
     V_.set(0, 0, -d).applyQuaternion(Q_.fromArray(this.anime.rig.wq, i).invert()).applyQuaternion(Q_.fromArray(this.anime.wq, i)); m.elements[12] += V_.x; m.elements[13] += V_.y; m.elements[14] += V_.z; return m;
   }
   private osMat(i: number, m: THREE.Matrix4) { const an = this.anime; return m.compose(P_.fromArray(an.wp, i * 3), Q_.fromArray(an.wq, i * 4), un); }
 
   /** niveau de détail : maillage allégé, ombre coupée au loin */
-  detail(niveau: number, ombre: boolean) { const loin = niveau > 1; if (this.habit && loin !== this.loin) { this.loin = loin; this.mesh.geometry = loin ? this.habit.loin : this.habit.geo; } this.mesh.castShadow = ombre; for (const a of Object.values(this.armes)) a?.o.traverse((m) => { m.castShadow = ombre; }); }
+  detail(niveau: number, ombre: boolean) { const loin = niveau > 0; if (this.habit && loin !== this.loin) { this.loin = loin; this.mesh.geometry = loin ? this.habit.loin : this.habit.geo; } this.mesh.castShadow = ombre; for (const a of Object.values(this.armes)) a?.o.traverse((m) => { m.castShadow = ombre; }); }
   dissout(k: number) { this.effets.uDiss.value = k; }
   dispose() { this.tour++; if (this.habit) this.garde.libere(this.habit); this.habit = null; this.mat.dispose(); this.sk.dispose(); this.pose(null, 'arme'); this.pose(null, 'gauche'); this.root.removeFromParent(); }
 }

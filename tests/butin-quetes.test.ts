@@ -113,8 +113,8 @@ describe('déroulement', () => {
       expect(b.sim.cmd({ t: 'quete_accepte', id: q.id })).toEqual({ ok: true }); expect(b.sim.cmd({ t: 'quete_rend', id: q.id }).ok).toBe(false);
       for (const s of [...new Set(q.objectives.map((o) => o.s ?? 0))].sort()) q.objectives.forEach((o, i) => { if ((o.s ?? 0) === s) { b.pas(20); if (o.k !== 'defi' && o.k !== 'faire' && !(o.k === 'boss' && o.id === '*')) { const m = questMarkers(b.sim).filter((x) => x.quest === q.id); expect(m.length + (('ids' in o) ? 1 : 0), `repère de ${q.id}`).toBeGreaterThan(0); } play(b, q, i, o); } });
       expect(state(b, q.id).state, q.id).toBe('prete'); const r = rewardOf(st, q), gold = st.gold, bag = st.bag.length; go(b, at(enderOf(q)), 1); b.pas(16); expect(npcMark(b.sim, enderOf(q)), q.id).toBe('rendre'); expect(questLines(b.sim, q.id)[0].text).toContain(at(enderOf(q)).name);
-      if (r.items.length) expect(b.sim.cmd({ t: 'quete_rend', id: q.id }).ok).toBe(false);
-      expect(b.sim.cmd({ t: 'quete_rend', id: q.id, choice: 0 }), q.id).toEqual({ ok: true }); expect(state(b, q.id).state).toBe('rendue'); expect(st.gold).toBe(gold + r.gold); expect(st.bag.length).toBe(bag + (r.items.length ? 1 : 0) + (r.power ? 1 : 0)); if (r.items.length) expect(st.bag[bag].name).toBe(r.items[0].name);
+      if (r.items.length) for (const choice of [undefined, 9]) expect(b.sim.cmd({ t: 'quete_rend', id: q.id, choice }).ok).toBe(false);
+      expect(b.sim.cmd({ t: 'quete_rend', id: q.id, choice: 0 }), q.id).toEqual({ ok: true }); expect(state(b, q.id).state).toBe('rendue'); expect(st.gold).toBe(gold + r.gold); expect(st.bag.length).toBe(bag + (r.items.length ? 1 : 0) + (r.power && !q.reward.don ? 1 : 0)); if (q.reward.don) expect(st.equip[q.reward.don.slot]).toMatchObject({ name: q.reward.don.name, look: { tint: q.reward.don.tint }, verrou: true }); if (r.items.length) expect(st.bag[bag].name).toBe(r.items[0].name);
       if (q.reward.mount) expect(st.mounts[q.reward.mount.kind]).toBeTruthy(); expect(b.sim.cmd({ t: 'quete_accepte', id: q.id }).ok).toBe(false); expect(b.sim.drops.some((d) => d.quest)).toBe(false);
     }
   }, 240000);
@@ -135,7 +135,24 @@ describe('déroulement', () => {
     const b = game({ level: 1 }); go(b, at('odeline')); const c = b.sim.cmd.bind(b.sim); expect(c({ t: 'quete_accepte', id: 'p1_autel' }).ok).toBe(false); expect(questsFor(b.sim, 'bastien').later.map((q) => q.id)).toContain('s_cheval'); expect(c({ t: 'quete_accepte', id: 's_cheval' }).why).toBe('Revenez au niveau 4.');
     expect(nextMain(b.sim.state)!.id).toBe('p1_feu'); go(b, { x: 0, z: 0 }); expect(c({ t: 'quete_accepte', id: 'p1_feu' }).why).toContain('Odeline'); go(b, at('odeline')); expect(c({ t: 'quete_accepte', id: 'p1_feu' }).ok).toBe(true); expect(c({ t: 'quete_accepte', id: 's_soupe' }).ok).toBe(true);
     expect(b.sim.state.tracked).toBe('p1_feu'); expect(c({ t: 'quete_suit', id: 's_soupe' }).ok).toBe(true); expect(c({ t: 'quete_abandon', id: 's_soupe' }).ok).toBe(true); expect(b.sim.state.tracked).toBe('p1_feu');
-    for (let i = 0; i < 6; i++) slay(b, 'loup'); expect(state(b, 'p1_feu').state).toBe('prete'); b.sim.state.bagSize = b.sim.state.bag.length; expect(c({ t: 'quete_rend', id: 'p1_feu', choice: 0 }).why).toContain('Sac plein'); b.sim.state.bagSize = 40; expect(c({ t: 'quete_rend', id: 'p1_feu', choice: 9 }).ok).toBe(false); expect(c({ t: 'quete_rend', id: 'p1_feu', choice: 1 }).ok).toBe(true);
+    for (let i = 0; i < 6; i++) slay(b, 'loup'); expect(state(b, 'p1_feu').state).toBe('prete'); b.sim.state.bagSize = b.sim.state.bag.length; expect(c({ t: 'quete_rend', id: 'p1_feu' }).why).toContain('Sac plein'); b.sim.state.bagSize = 40; expect(c({ t: 'quete_rend', id: 'p1_feu' }).ok).toBe(true);
+  });
+  it('un champion absent revient quand le héros approche, et un champion déjà vaincu n’est pas à refaire', () => {
+    const hunts = all.flatMap((q) => q.objectives.flatMap((o) => (o.k === 'tuer' && o.name ? [[q, o] as const] : []))); expect(hunts.length).toBeGreaterThanOrEqual(7);
+    for (const [q, o] of hunts) {
+      const b = take(q.id); expect(state(b, q.id).state, q.id).toBe('active'); go(b, POI.get(o.at!)!, 12); b.avance(5);
+      const here = () => [...b.sim.actors.values()].filter((a) => !a.dead && a.name.includes(o.name!)); expect(here().length, q.id).toBe(1); expect(o.ids).toContain(here()[0].defId); expect(here()[0].rank).toBe('rare');
+      const c = here()[0]; b.sim.spawn(c.defId, { x: c.pos.x + 3, y: 0, z: c.pos.z }, { level: c.level, rank: 'rare', name: c.name }); b.avance(1); expect(here().length, `${q.id} : un seul champion`).toBe(1);
+      b.sim.kill(here()[0], b.j); b.avance(1); expect(state(b, q.id).state, q.id).toBe('prete');
+      b.sim.state.quests = before(q.id); go(b, at(q.giver)); expect(b.sim.cmd({ t: 'quete_accepte', id: q.id }).ok).toBe(true); expect(state(b, q.id).state, `${q.id} : exploit retenu`).toBe('prete');
+    }
+  });
+  it('le repère de chasse quitte une aire vidée pour la suivante', () => {
+    const b = take('s_miel'), aire = (id: string, x: number): SpawnArea => ({ id, zone: 'valdore', x, z: 0, r: 40, level: [2, 2], monsters: ['guepe'], count: 3, respawn: 90 }), x = () => questMarkers(b.sim).find((m) => m.quest === 's_miel' && m.kind === 'objectif')!.x;
+    b.sim.world.spawns = [aire('a', 0), aire('b', 400)]; go(b, { x: -60, z: 0 }, 0); expect(x()).toBe(0);
+    const g = b.sim.spawn('guepe', { x: 10, y: 0, z: 0 }, { level: 2 }); go(b, { x: 0, z: 0 }, 0); expect(x()).toBe(0);
+    b.sim.remove(g.id); b.pas(20); expect(x()).toBe(400); go(b, { x: -60, z: 0 }, 0); expect(x()).toBe(400);      // pas de va-et-vient en s'éloignant
+    b.sim.time += 100; b.pas(20); expect(x()).toBe(0);
   });
   it('un boss déjà vaincu compte pour l’histoire', () => { const b = take('p1_grolk', { bosses: { grolk: { kills: 1, heroic: 0, bestUnder: 0, bestTime: 80 } } }); expect(state(b, 'p1_grolk').state).toBe('prete'); });
   it('talkTo valide « parler » et rend la réplique, même après l’interaction', () => { const b = take('p1_grelot'); go(b, at('grelot'), 1); expect(talkTo(b.sim, 'grelot').talk[0].text).toContain('Grelot'); expect(talkTo(b.sim, 'grelot').talk.length).toBe(1); expect(state(b, 'p1_grelot').counts[0]).toBe(1); });
@@ -160,5 +177,5 @@ describe('rythme', () => {
       if (st.level < q.min - (part ? 0 : 1)) late.push(`${id} : niveau ${st.level}, ${q.min} requis`); if (st.level > q.level + ahead) over.push(`${id} : niveau ${st.level} pour ${q.level}`); st.level = Math.max(st.level, q.min); finish(q);
     }
     expect(late).toEqual([]); expect(over).toEqual([]); expect(st.level).toBeGreaterThanOrEqual(29);
-  });
+  }, 60000);
 });

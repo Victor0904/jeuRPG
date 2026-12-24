@@ -137,7 +137,7 @@
 
 /* ───────────── Touches et boutons de manette */
 .cmd { display: inline-flex; align-items: center; gap: .1em; vertical-align: middle; font-size: 1rem; }
-.cmd .icone.glyphe { height: 1.75em; } .cmd .touche { height: 1.75em; min-width: 1.75em; }
+.cmd .icone.glyphe { height: 1.75em; } .cmd .touche { height: 1.75em; min-width: 1.75em; font-size: 1em; }
 .aide { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; align-items: center; color: var(--texte-doux); }
 .aide > span { display: inline-flex; align-items: center; gap: .45rem; }
 

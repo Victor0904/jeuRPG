@@ -8,7 +8,7 @@ import { GLSL_VENT, oeil } from './matieres';
 
 const DENS = 96;                                          // brins par m² aux pieds du joueur
 /** [côté du carré, distance de fin, segments] ; la dernière ligne vaut pour les fleurs */
-const COURONNES = [[4, 12, 3], [4, 27, 2], [8, 54, 1], [16, 1e9, 1]] as const;
+const COURONNES = [[4, 11, 3], [4, 27, 1], [8, 54, 1], [16, 1e9, 1]] as const;
 /** densité relative 0..1 selon la distance ; même formule dans le nuanceur */
 const dens = (d: number) => Math.min(1, 9 / Math.max(d, 1)) ** 1.45;
 
@@ -17,7 +17,7 @@ function touffe(cote: number, n: number, seg: number): THREE.InstancedBufferGeom
   const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
   for (let i = 0; i < n; i++) {
     // les brins poussent par pieds de quelques-uns
-    const pied = i % 5, m = seg === 1 ? 0 : 0.17 / cote; if (!pied || seg === 1) { cx = r(); cz = r(); ca = r(); } const x = cx + (r() - 0.5) * m * 2, z = cz + (r() - 0.5) * m * 2, a = (ca + pied * 0.21 + r() * 0.1) % 1, rang = i / n;
+    const pied = i % 5, seul = cote > 4, m = seul ? 0 : 0.17 / cote; if (!pied || seul) { cx = r(); cz = r(); ca = r(); } const x = cx + (r() - 0.5) * m * 2, z = cz + (r() - 0.5) * m * 2, a = (ca + pied * 0.21 + r() * 0.1) % 1, rang = i / n;
     for (let v = 0; v < nv; v++) { const q = i * nv + v; p[q * 3] = v === nv - 1 ? 0 : v & 1 ? 1 : -1; p[q * 3 + 1] = (v >> 1) / seg; b[q * 4] = x; b[q * 4 + 1] = z; b[q * 4 + 2] = a; b[q * 4 + 3] = rang; }
     const o = i * nv; for (let v = 0; v < seg - 1; v++) { const e = o + v * 2; id[k++] = e; id[k++] = e + 1; id[k++] = e + 2; id[k++] = e + 1; id[k++] = e + 3; id[k++] = e + 2; } const e = o + (seg - 1) * 2; id[k++] = e; id[k++] = e + 1; id[k++] = e + 2;
   }
@@ -94,7 +94,7 @@ vec3 objectNormal = vec3(0., 1., 0.), transformed = vec3(0., -1e5, 0.); h_couleu
 #else
     // [part de brins gardée, hauteur] par biome ; dans la neige, seules quelques touffes percent
     float vie = A.x + A.y * .85 + A.z * .8 + A.w * .55 * smoothstep(.57, .68, touffu) + B.x * .55 * smoothstep(.56, .68, touffu) + B.y * .06; vie *= sec_ * mix(.70, 1., smoothstep(.30, .50, touffu)) * mix(1., .5, h_neige);
-    float h = (A.x * .44 + A.y * .40 + A.z * .72 + A.w * .36 + B.x * .34 + B.y * .24) / S * (.50 + .95 * m2) * (.62 + .76 * h_hash(b * 91.7 + a_brin.z)); h *= mix(.55, 1., smoothstep(.15, .7, vie)) * (1. - .45 * h_neige);
+    float h = (A.x * .44 + A.y * .40 + A.z * .72 + A.w * .36 + B.x * .34 + B.y * .24) / S * (.50 + .95 * m2) * (.62 + .76 * h_hash(b * 91.7 + a_brin.z)); h *= mix(.55, 1., smoothstep(.15, .7, vie)) * (1. - .45 * h_neige) * .88 * mix(.35, 1., smoothstep(1., 5., distance(vec3(p.x, y, p.y), d_oeil)));      // couchée devant l'œil : en contrebas elle boucherait la vue
     float seuil = h_hash(b * 57.3 + a_brin.z * 3.1), bord = 1. - smoothstep(h_dens.y * .72, h_dens.y, d); h *= bord * smoothstep(garde, garde * .75, a_brin.w);
     if (seuil < vie && h > .03) {
       float large = .0140 * pow(1. / dn, .76) / sqrt(max(h_dens.x, .25)) * (.7 + .7 * h_hash(b * 13.1)); vec2 cote = vec2(-dir.y, dir.x);
@@ -108,7 +108,7 @@ vec3 objectNormal = vec3(0., 1., 0.), transformed = vec3(0., -1e5, 0.); h_couleu
       float sec = clamp((m3 - .5) * 1.1 + (m1 - .5) * .7 + (N.w - .5) * 1.6 + .5, 0., 1.), teinte = h_hash(b * 71.3 + 2.);
       vec3 sa = A.x * vec3(.137, .205, .035) * mix(vec3(.72, .95, .95), vec3(1.42, 1.1, .82), sec) + A.y * vec3(.199, .100, .020) * mix(vec3(.82, .95, 1.1), vec3(1.2, 1.08, .85), sec) + A.z * vec3(.075, .080, .02) + A.w * vec3(.55, .33, .12) + B.x * vec3(.60, .66, .70) + B.y * vec3(.08, .05, .035);
       vec3 po = A.x * mix(vec3(.20, .38, .06), vec3(.47, .50, .11), sec * .75 + teinte * .25) + A.y * mix(vec3(.60, .33, .06), vec3(.78, .54, .15), teinte) + A.z * mix(vec3(.19, .25, .06), vec3(.34, .32, .10), teinte) + A.w * vec3(.70, .52, .23) + B.x * vec3(.62, .58, .44) + B.y * vec3(.20, .13, .08);
-      sa /= S; po /= S; h_couleur = mix(sa, po, pow(t, .9) * (.45 + .55 * bord)) * (.8 + .4 * mix(m1, m2, .45)) * mix(.80, 1.05, smoothstep(0., .5, t)) * (.86 + .28 * teinte); h_couleur = mix(h_couleur, vec3(.8, .85, .92), h_neige * t * .75);
+      sa *= 1.3 / S; po /= S; h_couleur = mix(sa, po, pow(t, .9) * (.45 + .55 * bord)) * (.8 + .4 * mix(m1, m2, .45)) * mix(.92, 1.05, smoothstep(0., .5, t)) * (.86 + .28 * teinte); h_couleur = mix(h_couleur, vec3(.8, .85, .92), h_neige * t * .75);
     }
 #endif
   }

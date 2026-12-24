@@ -7,7 +7,7 @@ import { declencher } from '../src/sim/ai/evenements';
 import { memoire } from '../src/sim/ai/memoire';
 import { AFFIXES } from '../src/data/affixes';
 import { CHAMPIONS } from '../src/data/monsters';
-import { foudroyer, imposer, poids } from '../src/sim/weather';
+import { CALME, foudroyer, imposer, poids } from '../src/sim/weather';
 import { joueur, mondePlat } from '../src/labs/ia-monde';
 import type { Intent, SimEvent, ZoneId } from '../src/sim/types';
 import type { Poi, SpawnArea } from '../src/world/types';
@@ -117,8 +117,12 @@ describe('donjons', () => {
 });
 
 describe('météo', () => {
+  it('une nouvelle partie s\'ouvre sous dix minutes de ciel clair, une partie reprise non', () => {
+    for (const zone of ['hautebrise', 'fangebrume'] as const) for (const graine of [1, 2, 3]) { neuf({ zone, graine }); avance(CALME - 1, () => expect(sim.weather.kind).toBe('clair')); }
+    const vus = new Set<string>(); for (let graine = 1; graine < 9; graine++) { neuf({ zone: 'fangebrume', graine }); sim.state.playtime = CALME; avance(0.1); vus.add(sim.weather.kind); } expect(vus.size).toBeGreaterThan(1);
+  }, 60000);
   it('se fond d\'un temps à l\'autre, sans saut, et respecte la zone et l\'heure', () => {
-    neuf({ zone: 'givrefer' }); let k = sim.weather.k, kind = sim.weather.kind, saut = 0, change = 0; avance(0.1); k = sim.weather.k; kind = sim.weather.kind;
+    neuf({ zone: 'givrefer' }); sim.state.playtime = CALME; let k = sim.weather.k, kind = sim.weather.kind, saut = 0, change = 0; avance(0.1); k = sim.weather.k; kind = sim.weather.kind;
     avance(900, () => { if (sim.weather.kind !== kind) { expect(sim.weather.k).toBeLessThan(0.02); kind = sim.weather.kind; change++; } saut = Math.max(saut, Math.abs(sim.weather.k - k)); k = sim.weather.k; expect(poids('givrefer', sim.weather.kind, 0)).toBeGreaterThan(0); });
     expect(saut).toBeLessThan(0.01); expect(change).toBeGreaterThan(2); expect(poids('givrefer', 'aurore', 12)).toBe(0); expect(poids('valdore', 'neige', 12)).toBe(0);
   }, 30000);

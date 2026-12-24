@@ -6,6 +6,7 @@ import { CAPE, JUPE, N_CAPE, N_CAPE_SEG, N_JUPE, N_JUPE_SEG, N_OS, type Habit } 
 
 const Y = new THREE.Vector3(0, 1, 0), A = new THREE.Quaternion(), B = new THREE.Quaternion(), RP = new THREE.Quaternion(), RB = new THREE.Quaternion(), R = new THREE.Quaternion();
 const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), d = new THREE.Vector3(), e = new THREE.Vector3(), u = new THREE.Vector3(), w = new THREE.Vector3();
+const ROT = new THREE.Matrix4();
 const clamp = (x: number, lo: number, hi: number) => (x < lo ? lo : x > hi ? hi : x);
 
 function ecrit(out: Float32Array, i: number, q: THREE.Quaternion, p: THREE.Vector3, rx: number, ry: number, rz: number) {
@@ -31,7 +32,7 @@ export class Etoffe {
     const { an, os } = this, r = an.rig, wp = an.wp; this.t += dt;
     // épaulières : 42 % de la rotation du bras
     for (let s = 0; s < 2; s++) { const cl = s ? os.cr : os.cl, ub = s ? os.ur : os.ul; this.delta(cl, A); R.copy(A); this.delta(ub, A); R.slerp(A, 0.42); a.fromArray(wp, ub * 3); ecrit(out, N_OS + s, R, a, r.wp[ub * 3], r.wp[ub * 3 + 1], r.wp[ub * 3 + 2]); }
-    if (h.jupe) this.jupe(dt, out, vent, vx, vz, yaw);
+    if (h.jupe) this.jupe(dt, out, vent, vx, vz, yaw, siege);
     if (h.cape) this.cape(dt, h, out, pos, yaw, vent, siege);
     this.anc.copy(pos); this.ancYaw = yaw;
   }
@@ -45,14 +46,15 @@ export class Etoffe {
     }
     return m - (q.x - c.x) * d.x - (q.z - c.z) * d.z;
   }
-  private jupe(dt: number, out: Float32Array, vent: THREE.Vector3, vx: number, vz: number, yaw: number) {
+  private jupe(dt: number, out: Float32Array, vent: THREE.Vector3, vx: number, vz: number, yaw: number, siege: boolean) {
+    const f = Math.min(1, (siege ? 3.5 : 7) / (Math.hypot(vx, vz) || 1)); vx *= f; vz *= f;       // au galop, la robe ne se met pas à l'horizontale
     const { an, os } = this, r = an.rig, wp = an.wp, cz = r.wp[os.pel * 3 + 2];
     this.delta(os.pel, RP); b.set(0, 1, 0).applyQuaternion(RP); const droit = b.y; e.set(0, 0, 1).applyQuaternion(RP); const lacet = Math.atan2(e.x, e.z); RB.setFromAxisAngle(Y, droit > 0 ? lacet : 0).slerp(RP, droit > 0.75 ? 0.35 : 1);
     c.fromArray(wp, os.pel * 3); const sy = Math.sin(yaw), cy = Math.cos(yaw), lx = vx * cy - vz * sy, lz = vx * sy + vz * cy, wx = vent.x * cy - vent.y * sy, wz = vent.x * sy + vent.y * cy, py = r.wp[os.pel * 3 + 1];
     for (let k = 0; k < N_JUPE; k++) {
       const az = (k * Math.PI) / 4, sx = Math.sin(az), cx = Math.cos(az); d.set(sx, 0, cx).applyQuaternion(RB); const dl = Math.hypot(d.x, d.z) || 1; d.set(d.x / dl, 0, d.z / dl);
       a.set(sx * JUPE.r[0], JUPE.y[0] - py, cx * JUPE.r[0]).applyQuaternion(RP).add(c);
-      const pousse = -(lx * d.x + lz * d.z) * 0.016 + (wx * d.x + wz * d.z) * vent.z * 0.05;
+      const pousse = -(lx * d.x + lz * d.z) * 0.007 + (wx * d.x + wz * d.z) * vent.z * 0.05;
       for (let j = 0; j < N_JUPE_SEG; j++) {
         const i = k * N_JUPE_SEG + j; u.set(sx * (JUPE.r[j + 1] - JUPE.r[j]), JUPE.y[j + 1] - JUPE.y[j], cx * (JUPE.r[j + 1] - JUPE.r[j])); const L = u.length(); u.applyQuaternion(RB); w.copy(a).add(u);
         // la jupe reste une cloche convexe autour des deux jambes : distance d'appui de chaque jambe dans la direction de la chaîne
@@ -61,7 +63,7 @@ export class Etoffe {
         if (this.x[i] < besoin) { this.v[i] = Math.max(this.v[i], (besoin - this.x[i]) * 9); this.x[i] += (besoin - this.x[i]) * Math.min(1, dt * 40); }
         this.v[i] += ((cible - this.x[i]) * 70 - this.v[i] * 9) * dt; this.x[i] = clamp(this.x[i] + this.v[i] * dt, -0.08, 0.55);
         // segment : du haut (a) vers le bas repoussé, longueur gardée
-        const ud = u.dot(d), ed = clamp(ud + this.x[i], -0.9 * L, 0.96 * L); e.copy(u).addScaledVector(d, -ud).setLength(Math.sqrt(L * L - ed * ed)).addScaledVector(d, ed); A.setFromUnitVectors(b.copy(u).multiplyScalar(1 / L), w.copy(e).multiplyScalar(1 / L)); R.copy(A).multiply(RB);
+        const ud = u.dot(d), ed = clamp(ud + this.x[i], -0.9 * L, (siege && j ? 0.8 - j * 0.25 : 0.96) * L); e.copy(u).addScaledVector(d, -ud).setLength(Math.sqrt(L * L - ed * ed)).addScaledVector(d, ed); A.setFromUnitVectors(b.copy(u).multiplyScalar(1 / L), w.copy(e).multiplyScalar(1 / L)); R.copy(A).multiply(RB);
         ecrit(out, N_OS + 2 + i, R, a, sx * JUPE.r[j], JUPE.y[j], cx * JUPE.r[j] + cz); a.toArray(this.J, (k * 4 + j) * 3); a.add(e); if (j === N_JUPE_SEG - 1) a.toArray(this.J, (k * 4 + 3) * 3);
       }
     }
@@ -74,16 +76,16 @@ export class Etoffe {
     if (!this.pret || dep > 3) { for (let k = 0; k < N_CAPE; k++) for (let j = 0; j < S; j++) { repos(k, j, a); a.toArray(p, (k * S + j) * 3); a.toArray(o, (k * S + j) * 3); } this.pret = true; }
     else {
       // le monde reste fixe : les points reculent quand le corps avance ou tourne
-      const dy = yaw - this.ancYaw, cs = Math.cos(-dy), sn = Math.sin(-dy), cy = Math.cos(-yaw), sy = Math.sin(-yaw), X = this.anc.x - pos.x, Z = this.anc.z - pos.z, tx = X * cy + Z * sy, tz = -X * sy + Z * cy, ty = this.anc.y - pos.y;
+      const dy = yaw - this.ancYaw, cs = Math.cos(-dy), sn = Math.sin(-dy), cy = Math.cos(-yaw), sy = Math.sin(-yaw), f = Math.min(1, (14 * dt) / (dep || 1)), X = (this.anc.x - pos.x) * f, Z = (this.anc.z - pos.z) * f, tx = X * cy + Z * sy, tz = -X * sy + Z * cy, ty = (this.anc.y - pos.y) * f;       // au-delà de 14 m/s, la cape claque au lieu de se raidir
       for (const l of [p, o]) for (let i = 0; i < l.length; i += 3) { const x = l[i], z = l[i + 2]; l[i] = x * cs + z * sn + tx; l[i + 1] += ty; l[i + 2] = -x * sn + z * cs + tz; }
     }
     const n = Math.max(1, Math.min(3, Math.round(dt * 60))), h = Math.min(dt, 0.05) / n, cw = Math.cos(yaw), sw = Math.sin(yaw), g = 0.55 + 0.45 * Math.sin(this.t * 1.7) * Math.sin(this.t * 0.9 + 1), wx = (vent.x * cw - vent.y * sw) * vent.z * 7 * g, wz = (vent.x * sw + vent.y * cw) * vent.z * 7 * g;
     for (let s = 0; s < n; s++) {
       for (let k = 0; k < N_CAPE; k++) for (let j = 0; j < S; j++) {
         const i = (k * S + j) * 3; if (j === 0) { repos(k, 0, a); a.toArray(p, i); a.toArray(o, i); continue; }
-        const fx = wx + Math.sin(this.t * 3.1 + j * 1.3 + k * 2) * 0.7 * (0.3 + vent.z), am = 0.978;
+        const bat = Math.min(1.6, dep / (dt || 1) * 0.1), fx = wx + Math.sin(this.t * 3.1 + j * 1.3 + k * 2) * 0.7 * (0.3 + vent.z) + Math.sin(this.t * 13 - j * 1.4 + k * 0.5) * 5 * bat, am = 0.978;
         const vx = (p[i] - o[i]) * am, vy = (p[i + 1] - o[i + 1]) * (p[i + 1] > o[i + 1] ? 0.86 : am), vz = (p[i + 2] - o[i + 2]) * am; o[i] = p[i]; o[i + 1] = p[i + 1]; o[i + 2] = p[i + 2];
-        p[i] += clamp(vx, -0.2, 0.2) + fx * h * h; p[i + 1] += clamp(vy, -0.2, 0.2) - 11 * h * h; p[i + 2] += clamp(vz, -0.2, 0.2) + (wz - 0.6) * h * h;
+        p[i] += clamp(vx, -0.2, 0.2) + fx * h * h; p[i + 1] += clamp(vy, -0.2, 0.2) + (Math.sin(this.t * 17 - j * 1.7 + k * 0.7) * 9 * bat - 11) * h * h; p[i + 2] += clamp(vz, -0.2, 0.2) + (wz - 0.6) * h * h;
       }
       for (let it = 0; it < 3; it++) {
         for (let k = 0; k < N_CAPE; k++) for (let j = 1; j < S; j++) {
@@ -104,12 +106,25 @@ export class Etoffe {
       ecrit(out, N_OS + 2 + N_JUPE * N_JUPE_SEG + k * N_CAPE_SEG + j, R, a, ox, CAPE.y[j], CAPE.z[j] - h_.dos);
     }
   }
-  /** la cape glisse par-dessus la jupe : rayon de la jupe dans la direction du point, à sa hauteur */
+  /** la cape glisse par-dessus la jupe */
   private surJupe(i: number, plus: number[], pel: number) {
-    const { p, J, an } = this, X = p[i] - an.wp[pel * 3], Z = p[i + 2] - an.wp[pel * 3 + 2], y = p[i + 1], r = Math.hypot(X, Z); if (r < 1e-3 || Z > 0.05) return;
+    const { p, an } = this, X = p[i] - an.wp[pel * 3], Z = p[i + 2] - an.wp[pel * 3 + 2], r = Math.hypot(X, Z); if (r < 1e-3 || Z > 0.05) return;
+    const R = this.rayon(X, Z, p[i + 1], plus) + 0.055; if (r < R) { p[i] += X * (R / r - 1); p[i + 2] += Z * (R / r - 1); }
+  }
+  /** arme portée au côté : la lame se couche sur l'étoffe au lieu de la traverser. m : arme dans le repère du corps, lame vers +y, longue de `long` */
+  ecarte(m: THREE.Matrix4, long: number, plus: number[]) {
+    const e = m.elements, o = this.os.pel * 3, wp = this.an.wp; u.set(e[4], e[5], e[6]); let th = 0; w.set(0, 0, 0);
+    for (let s = 0.15; s <= 1.01; s += 0.17) { const l = s * long, X = e[12] + u.x * l - wp[o], Z = e[14] + u.z * l - wp[o + 2], r = Math.hypot(X, Z) || 1, t = (this.rayon(X, Z, e[13] + u.y * l, plus) + 0.025 - r) / (l + 0.12); if (t > th) { th = t; w.set(X / r, 0, Z / r); } }
+    this.penche += (Math.min(0.9, th) - this.penche) * 0.4; if (th > 0) this.dehors.copy(w); if (this.penche < 0.005) return;
+    const k = this.penche * 0.12; A.setFromUnitVectors(u, w.copy(u).addScaledVector(this.dehors, this.penche).normalize()); a.set(e[12] + this.dehors.x * k, e[13], e[14] + this.dehors.z * k); m.setPosition(0, 0, 0).premultiply(ROT.makeRotationFromQuaternion(A)).setPosition(a);
+  }
+  private penche = 0; private dehors = new THREE.Vector3();
+  /** distance de l'axe du bassin à l'étoffe de la jupe, dans la direction et à la hauteur données ; 0 sous l'ourlet */
+  rayon(X: number, Z: number, y: number, plus: number[]) {
+    const { J, an } = this, pel = this.os.pel;
     const az = ((Math.atan2(X, Z) / (Math.PI / 4)) + 8) % 8, k0 = az | 0, f = az - k0; let R = 0;
-    for (const [k, w] of [[k0 % 8, 1 - f], [(k0 + 1) % 8, f]]) { let q = 0; const o = k * 12; while (q < 2 && y < J[o + q * 3 + 4]) q++; const g = o + q * 3, t = clamp((J[g + 1] - y) / (J[g + 1] - J[g + 4] || 1), 0, 1), jx = J[g] + (J[g + 3] - J[g]) * t - an.wp[pel * 3], jz = J[g + 2] + (J[g + 5] - J[g + 2]) * t - an.wp[pel * 3 + 2]; if (y < J[o + 10] - 0.05) return; R += (Math.hypot(jx, jz) + plus[q] * (1 - t) + plus[q + 1] * t) * w; }
-    R += 0.03; if (r < R) { p[i] += X * (R / r - 1); p[i + 2] += Z * (R / r - 1); }
+    for (const [k, w] of [[k0 % 8, 1 - f], [(k0 + 1) % 8, f]]) { let q = 0; const o = k * 12; while (q < 2 && y < J[o + q * 3 + 4]) q++; const g = o + q * 3, t = clamp((J[g + 1] - y) / (J[g + 1] - J[g + 4] || 1), 0, 1), jx = J[g] + (J[g + 3] - J[g]) * t - an.wp[pel * 3], jz = J[g + 2] + (J[g + 5] - J[g + 2]) * t - an.wp[pel * 3 + 2]; if (y < J[o + 10] - 0.05) return 0; R += (Math.hypot(jx, jz) + Math.max(plus[q], plus[q + 1])) * w; }
+    return R;
   }
   /** pousse un point de cape hors d'une capsule, vers l'arrière si besoin */
   private hors(i: number, m: number, n: number, ray: number) {

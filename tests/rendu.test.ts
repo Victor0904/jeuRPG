@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { ChronoGpu, niveauPour, NIVEAUX, PLANCHER, QUALITES, Resolution } from '../src/view/quality';
 import { directionLune, directionSoleil, phases } from '../src/view/sky';
 import { Cascades, Lumieres, MAX_LUMIERES } from '../src/view/lights';
+import { Intemperies } from '../src/view/weather';
 import { DONJONS, METEO, ZONES } from '../src/view/palette';
 
 describe('cycle du jour', () => {
@@ -83,6 +84,15 @@ describe('réserve de lumières', () => {
   it('une lumière à durée de vie disparaît seule', () => {
     const l = new Lumieres(), cam = new THREE.PerspectiveCamera(), av = new THREE.Vector3(0, 0, -1); l.regler(QUALITES.haute); l.ajoute({ pos: { x: 0, y: 0, z: -3 }, color: '#fff', intensity: 5, r: 8, ttl: 0.3 });
     for (let i = 0; i < 30; i++) l.maj(1 / 60, cam, av, 0); expect(l.total).toBe(0);
+  });
+});
+
+describe('foudre', () => {
+  it('éclaire sans rien tracer dans le ciel, et reste une lueur faible quand les éclairs sont adoucis', () => {
+    const ciel = { uniforms: {}, bruit: null, temps: {}, particules: {}, eclair: 0, eclairDir: new THREE.Vector3() }, sc = new THREE.Scene(), m = new Intemperies({ capabilities: { reversedDepthBuffer: true } } as any, sc, ciel as any, { uTime: { value: 0 } } as any, () => {});
+    expect(m.groupe.children.every((x) => x.name.startsWith('meteo.'))).toBe(true); const n = m.groupe.children.length, oeil = new THREE.Vector3(0, 2, 0), ici = { x: 5, y: 0, z: 5 };
+    m.foudre(ici, oeil); expect(ciel.eclair).toBe(1); expect(m.groupe.children).toHaveLength(n);
+    ciel.eclair = 0; m.doux = true; m.foudre(ici, oeil); expect(ciel.eclair).toBeGreaterThan(0.05); expect(ciel.eclair).toBeLessThan(0.2);
   });
 });
 

@@ -26,7 +26,7 @@ const lames: Meca = function* (b) {
       const yk = y + k * TAU / bras;
       if (t >= n) { const f = b.sol(b.a.pos.x + Math.sin(yk) * len, b.a.pos.z + Math.cos(yk) * len); b.sim.emit({ t: 'eclair', from: { ...b.a.pos, y: b.a.pos.y + 1 }, to: { ...f, y: f.y + 1 }, school: 'feu', vfx: 'lame_forge' }); }
       const d = dist(b.a.pos, b.p.pos), a = cap(b.a.pos, b.p.pos) - yk;
-      if (pause <= 0 && d < len && Math.cos(a) > 0 && Math.abs(Math.sin(a)) * d < 0.95) { pause = 0.7; b.sim.apply(b.a, b.p, [{ t: 'degats', coef: 2.6, school: 'feu' }], { dodgeable: true }); }
+      if (pause <= 0 && d < len && Math.cos(a) > 0 && Math.abs(Math.sin(a)) * d < 0.95) { pause = 0.7; b.blesse(2.6, 'feu'); }
     }
     if (t >= n) n += 0.1;
     if (b.heroique && Math.floor(t / 1.1) !== Math.floor((t - b.dt) / 1.1)) b.zone({ f: cercle(2.2), p: { ...b.p.pos }, d: 1.1, c: 2.4, e: 'feu', vfx: 'etincelles' });       // héroïque : pluie d'étincelles
@@ -76,21 +76,21 @@ const pacte: Meca = function* (b) {
     b.dit('Bouclier de braise : brisez-le avant l’embrasement !'); b.a.shield = b.a.maxHp * 0.035; b.anim('canalise', 7);
     b.zone({ f: cercle(b.R + 6), p: b.centre, d: 7, e: 'feu', vfx: 'embrasement' });
     for (let t = 0; t < 7; t += b.dt) { if (b.a.shield <= 0) { b.annule(); b.dit('Le pacte est rompu !', 'succes'); yield* b.sonne(3.5, 26); return; } yield 0; }
-    b.a.shield = 0; b.sim.apply(b.a, b.p, [{ t: 'degats', coef: 5, school: 'feu' }], { dodgeable: false }); yield 1.5;
+    b.a.shield = 0; b.blesse(5, 'feu', [], false); yield 1.5;
   }, 24);
 };
 const champion: Meca = function* (b) { b.anim('cri', 1.2); yield 0.6; if (!b.compte('chevalier_demon')) b.appelle('chevalier_demon', b.point(b.a.yaw + 1.57, 0.85), { name: 'Champion forgé' }); yield 0.5; };
 const etau: Meca = function* (b) {
-  yield* b.approche(6); b.anim('frappe_sol', 1.2); const p = { ...b.a.pos };
-  for (let i = 0; i < 3; i++) { b.zone({ f: i % 2 ? cercle(6) : anneau(6, b.R * 2), p, d: i ? 1.15 : 1.5, c: 3.4, e: 'feu', vfx: 'onde_feu', gain: 4 }); yield i ? 1.2 : 1.55; }
+  yield* b.approche(6); const p = { ...b.a.pos };
+  for (let i = 0; i < 3; i++) { b.anim('frappe_sol', i ? 1.2 : 1.55); b.zone({ f: i % 2 ? cercle(6) : anneau(6, b.R * 2), p, d: i ? 1.15 : 1.5, c: 3.4, e: 'feu', vfx: 'onde_feu', gain: 4 }); yield i ? 1.2 : 1.55; }
   yield 1.5;
 };
 
 export const vulkhar: Fiche = {
   portee: 3.8,
   phases: [
-    { at: 1, pause: 1, suite: [enclume, coulee, trempe, marteau, enclume, chaines] },
-    { at: 0.68, texte: '« Le feu te connaît, maintenant. »', entree: pacte, pause: 0.85, suite: [lames, enclume, champion, trempe, etau, marteau, chaines, pacte] },
-    { at: 0.34, texte: '« JE SUIS L’ENCLUME ET LE MARTEAU ! »', entree: lames, pause: 0.6, suite: [enclume, trempe, coulee, etau, marteau, pacte, enclume, chaines, lames] },
+    { at: 1, pause: 0.85, suite: [enclume, coulee, trempe, marteau, enclume, chaines] },
+    { at: 0.68, texte: '« Le feu te connaît, maintenant. »', entree: pacte, pause: 0.7, suite: [lames, enclume, champion, trempe, etau, marteau, chaines, pacte] },
+    { at: 0.34, texte: '« JE SUIS L’ENCLUME ET LE MARTEAU ! »', entree: lames, pause: 0.4, suite: [enclume, trempe, coulee, etau, marteau, pacte, enclume, chaines, lames] },
   ],
 };

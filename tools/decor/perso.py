@@ -2,6 +2,7 @@
 import os, sys, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from forme import *
+from humain import *
 
 PIECES = {}
 def piece(f): PIECES[f.__name__] = f; return f
@@ -99,19 +100,15 @@ def portail_failles(b):
         brasero(b, sx * 3.6, -2.0, 0.6, 0.9)
     gemme(b, T(0, 0, z0 + R + 0.75), 0.42, 0.9, 'uni|4', AMBRE)
 
-def tunnel(b, w, h, y0, y1, rond=0.35, col=NOIR):
-    """boyau noir : fond de l'entrée"""
-    n = 9; pr = [(-w / 2, 0)] + [(-w / 2 * math.cos(a), h * (1 - rond) + h * rond * math.sin(a)) for a in [i / (n - 1) * PI for i in range(n)]] + [(w / 2, 0)]; P, F = [], []; k = len(pr); m = 5
-    for j in range(m): [P.append((x * (1 - 0.05 * j), lerp(y0, y1, j / (m - 1)), z * (1 - 0.04 * j))) for x, z in pr]
-    for j in range(m - 1):
-        g = [0.10, 0.045, 0.015, 0.004][j]
-        b.ajoute(P, [[j * k + i, j * k + i + 1, (j + 1) * k + i + 1, (j + 1) * k + i] for i in range(k - 1)], 'roche|0', (g, g * 0.9, g * 0.8), None, 0.4)
-    b.ajoute(P[-k:], [list(range(k))], 'uni|0', (0, 0, 0))
+def tunnel(b, w, h, y, rond=0.35, sorte=0, mat='roche|14', z0=0.0):
+    """ouverture sur un couloir peint par le nuanceur (genre 14) : une seule face, au seuil. Le relief du monde remplit l'entrée juste derrière : un vrai boyau ne se verrait pas. sorte : 0 porte au fond, 1 noir, 2 glace, 3 lave"""
+    n = 13; h -= z0; P = [(-w / 2, 0)] + [(-w / 2 * math.cos(a), h * (1 - rond) + h * rond * math.sin(a)) for a in [i / (n - 1) * PI for i in range(n)]] + [(w / 2, 0)]; P = P[::-1]
+    b.ajoute([(x, y, z + z0) for x, z in P], [list(range(len(P)))], mat, (w / 8, h / 8, sorte / 3, 1.0), [[(x, 1 - z) for x, z in P]])
 @piece
 def entree_mine(b):
     for i, (x, y, X, Y, Z) in enumerate(((-4.6, 1.2, 6.4, 7.6, 6.4), (4.7, 1.0, 6.0, 7.2, 5.6), (0, 3.2, 10, 6.4, 8.6), (-6, -1.6, 2.6, 2.6, 2.2), (5.9, -2.1, 2.2, 2.4, 1.7), (-2.2, 4.4, 6, 3, 6.4))): b.roc(T(x, y, 0, rz=i), X, Y, Z, 'roche|7', GRIS, i + 3, 3 if i < 3 else 2, 13)
     b.roc(T(0, 0.9, 4.0), 7.4, 4.6, 3.4, 'roche|7', GRIS, 9, 3, 10, sol=False)
-    tunnel(b, 3.3, 3.5, -2.0, 2.6)
+    tunnel(b, 3.3, 3.5, -2.0, sorte=1)
     for k, y in enumerate((-2.25, -1.0, 0.4)):
         for sx in (-1, 1): rondin(b, (sx * 1.75, y, -0.2), (sx * 1.5, y, 3.35), 0.22, r2=0.2, rug=0.1); b.boite(T(sx * 1.75, y, 0.1), 0.6, 0.6, 0.24, 'roche|0', PIERRE, 0.04, 0.03)
         rondin(b, (-2.25, y, 3.5), (2.25, y, 3.5), 0.23, r2=0.22, rug=0.1)
@@ -137,7 +134,7 @@ def crane(b, m, s, col=CREME, cornes=0):
 @piece
 def porte_crypte(b):
     marches(b, -3.7, 6.4, 3, 0.2, 0.42, FROID); b.boite(T(0, 0.8, 0.3), 8.4, 6.2, 0.6, 'roche|0', FROID, 0.06, 0.03)
-    b.boite(T(0, 1.2, 2.7), 6.6, 4.6, 4.2, 'brique|0', hexa('#b7bcc0'), 0.03); tunnel(b, 2.0, 2.9, -1.14, 1.0, 0.4)
+    b.boite(T(0, 1.2, 2.7), 6.6, 4.6, 4.2, 'brique|0', hexa('#b7bcc0'), 0.03); tunnel(b, 2.1, 3.45, -1.12, 0.3, 0, 'brique|14', 0.6)
     for sx in (-1, 1):
         for x in (1.7, 3.4):
             b.pousse(T(sx * x, -1.9, 0.6)); b.boite(T(0, 0, 0.16), 0.95, 0.95, 0.32, 'roche|0', FROID, 0.05); b.revol(T(0, 0, 0.3), [(0.40, 0), (0.42, 0.08), (0.34, 0.2), (0.30, 3.2), (0.40, 3.35), (0.44, 3.5)], 12, 'uni|0', hexa('#a9afb4'), 0.5, lambda a, z: 1 - 0.05 * abs(math.sin(a * 6))); b.boite(T(0, 0, 3.92), 1.0, 1.0, 0.26, 'roche|0', FROID, 0.05); b.tire()
@@ -154,7 +151,7 @@ def racine(b, pts, r0, r1, col=BLANC, n=8, k=14, mat='ecorce_torse|0', vr=1.6): 
 @piece
 def entree_racines(b):
     for i, (x, y, X, Y, Z) in enumerate(((-5.6, 1.2, 5.4, 7, 5.6), (5.6, 1.4, 5.6, 7, 6.2), (0, 3.6, 11, 5.6, 8.4))): b.roc(T(x, y, 0, rz=i * 2), X, Y, Z, 'roche|7', MOUSSE, i + 21, 3, 12)
-    tunnel(b, 4.4, 5.0, -1.6, 3.2, 0.6)
+    tunnel(b, 5.0, 5.4, -1.6, 0.6, 1)
     for sx in (-1, 1):
         racine(b, [(sx * 7.4, -3.2, -0.3), (sx * 5.0, -2.6, 1.2), (sx * 3.0, -2.2, 4.4), (sx * 0.8, -2.0, 6.7), (-sx * 1.8, -1.2, 8.4)], 0.55, 0.85, n=10, k=18); racine(b, [(sx * 4.2, -3.6, -0.3), (sx * 3.2, -2.5, 2.2), (sx * 2.9, -1.9, 5.0), (sx * 1.0, -1.4, 7.3), (sx * 0.4, 0, 10)], 0.62, 0.7, n=10, k=18)
         racine(b, [(sx * 2.7, -1.6, -0.2), (sx * 2.5, -2.4, 3.0), (sx * 4.0, -1.4, 6.6), (sx * 6.4, 0, 7.4), (sx * 7.6, 1.0, 5.2), (sx * 7.7, 1.4, 1)], 0.4, 0.45, n=8, k=20); racine(b, [(sx * 1.9, -2.3, 6.0), (sx * 1.3, -2.8, 4.8), (sx * 1.6, -2.9, 3.7)], 0.16, 0.03, n=6, k=8)
@@ -170,7 +167,7 @@ def entree_temple(b):
         y0 = 1.6 + i * 0.7
         for sx in (-1, 1): x0 = 1.9 if i < 2 else 0; L = w / 2 - x0; mur(b, T(sx * (x0 + L / 2), y0 - 1.0, z), L, 1.1, lambda x: h - 0.2, 0.72, 1.35, 'roche|0', C)
         b.boite(T(0, y0 + 2.2, z + h / 2), w - 0.3, 5.4 - i, h, 'roche|0', D, 0.1); b.boite(T(0, y0 - 1.0, z + h - 0.08), w + 0.4, 1.5, 0.34, 'roche|0', PALE if i % 2 else C, 0.06, 0.03)
-    tunnel(b, 3.0, 4.0, -0.1, 3.0, 0.12); marches(b, -3.6, 5.2, 4, 0.16, 0.5, C)
+    tunnel(b, 3.0, 4.0, -0.2, 0.12, z0=0.5); marches(b, -3.6, 5.2, 4, 0.16, 0.5, C)
     for sx in (-1, 1):
         b.boite(T(sx * 1.95, -0.2, 2.1), 0.9, 1.1, 4.2, 'roche|0', PALE, 0.08, 0.04); [glyphe(b, T(sx * 1.95, -0.77, z), 0.62, int(z * 3)) for z in (1.0, 1.9, 2.8)]
         b.pousse(T(sx * 4.6, -2.6, 0)); b.boite(T(0, 0, 0.45), 1.9, 1.9, 0.9, 'roche|0', D, 0.1, 0.04); P = []
@@ -192,7 +189,7 @@ def entree_tombeau(b):
         b.boite(T(0, -2.9, 0.4), 3.4, 1.6, 0.8, 'brique|0', G, 0.08, 0.03)                      # gardien assis à tête de scarabée
         b.boite(T(0, -2.5, 1.5), 1.5, 1.1, 1.5, 'uni|0', SABLE, 0.12); b.boite(T(0, -2.3, 2.9), 1.7, 0.95, 1.6, 'uni|0', SABLE, 0.25); [b.boite(T(q * 0.45, -3.2, 1.55), 0.5, 1.1, 0.5, 'uni|0', SABLE, 0.1) for q in (-1, 1)]; [b.boite(T(q * 0.45, -3.6, 1.0), 0.48, 0.45, 1.3, 'uni|0', SABLE, 0.1) for q in (-1, 1)]
         b.roc(T(0, -2.45, 4.0), 1.15, 1.1, 1.1, 'uni|0', SABLE, 4, 2, 5, 0.05, sol=False); [b.tube([(q * 0.2, -2.9, 4.3), (q * 0.42, -3.2, 4.7), (q * 0.12, -3.35, 5.1)], lambda t: 0.09 * (1 - t) + 0.02, 5, 'metal|0', OR) for q in (-1, 1)]; [b.roc(T(q * 0.26, -2.98, 4.05), 0.18, 0.12, 0.18, 'uni|4', AMBRE, 1, 1, 0, 0, sol=False) for q in (-1, 1)]; b.tire()
-    tunnel(b, 3.6, 5.2, -0.9, 3.4, 0.05); b.boite(T(0, 1.6, 6.9), 6.0, 4.2, 2.2, 'brique|0', G, 0.1); b.boite(T(0, -0.6, 5.65), 5.2, 1.0, 0.9, 'uni|0', SABLE, 0.08); b.boite(T(0, -0.5, 8.1), 6.6, 1.4, 0.5, 'uni|0', SABLE, 0.1)
+    tunnel(b, 3.7, 5.3, -0.6, 0.02, 0, 'brique|14', 0.25); [b.boite(T(sx * 2.35, -0.25, 2.7), 1.12, 1.5, 5.4, 'uni|0', SABLE, 0.06, 0.02) for sx in (-1, 1)]; b.boite(T(0, 1.6, 6.9), 6.0, 4.2, 2.2, 'brique|0', G, 0.1); b.boite(T(0, -0.6, 5.65), 5.2, 1.0, 0.9, 'uni|0', SABLE, 0.08); b.boite(T(0, -0.5, 8.1), 6.6, 1.4, 0.5, 'uni|0', SABLE, 0.1)
     b.revol(T(0, -0.75, 7.1, rx=PI / 2), [(0.95, -0.1), (0.95, 0.18), (0.75, 0.26), (0, 0.32)], 20, 'metal|0', OR); [b.tube(courbe([(q * 0.9, -0.85, 7.0), (q * 2.0, -0.85, 7.7), (q * 2.9, -0.8, 7.2)], 8), lambda t: 0.30 * (1 - t) + 0.05, 6, 'metal|0', OR, aplat=0.4) for q in (-1, 1)]; b.roc(T(0, -1.05, 7.1), 0.7, 0.25, 0.9, 'uni|4', hexa('#e0662a'), 1, 2, 0, 0, sol=False)
     for i in range(4): b.boite(T(0, -3.4 + i * 0.75, 0.05 + i * 0.05), 4.6 - 0.2 * i, 0.8, 0.12 + i * 0.1, 'brique|0', G, 0.03, 0.02)
 @piece
@@ -205,7 +202,7 @@ def entree_glace(b):
         for x in (-2.4, 2.4): cristal(b, T(x, -1.8, -0.2, ry=x * 0.08, rx=0.15), 0.55, b.alea(2, 3.4))
         b.roc(T(0, -2.2, 0), 3.4, 2.4, 1.0, 'uni|0', hexa('#eef4fa'), 5, 2, 2, 0.2); b.boite(T(0, -1.72, 5.2), 1.5, 0.2, 2.0, 'metal|0', hexa('#8fa6b8'), 0.05); crane(b, T(0, -1.95, 4.9), 1.0, hexa('#e2edf5'), 1); b.tire()
         b.tube(courbe([(sx * 2.7, -1.0, 0), (sx * 2.65, -1.0, 4.4), (sx * 1.9, -1.0, 6.9), (0, -1.0, 9.0)], 14), 0.42, 6, 'glace|9', BLANC, 0.5, rug=0.12); b.tube(courbe([(sx * 2.2, -0.6, 0), (sx * 2.2, -0.6, 4.4), (sx * 1.5, -0.6, 6.4), (0, -0.6, 8.2)], 12), 0.24, 6, 'roche|0', PALE, 0.5); lanterne(b, sx * 1.75, -1.2, 3.2, 1.4, hexa('#8fd0ea'))
-    tunnel(b, 4.4, 7.6, -0.4, 3.4, 0.5); b.roc(T(0, 2.6, 6.4), 8, 4.5, 6.6, 'roche|7', F, 41, 3, 14, sol=False); marches(b, -3.4, 5.2, 3, 0.16, 0.6, PALE); cristal(b, T(0, -0.9, 9.0), 0.7, 3.8)
+    tunnel(b, 4.6, 8.0, -0.55, 0.5, 2, z0=0.4); b.roc(T(0, 3.6, 8.7), 8.4, 5.6, 5.2, 'roche|7', F, 41, 3, 14, sol=False); b.roc(T(0, 5.0, 0), 8.6, 4.4, 8, 'roche|7', F, 42, 3, 14); marches(b, -3.4, 5.2, 3, 0.16, 0.6, PALE); cristal(b, T(0, -0.9, 9.0), 0.7, 3.8)
 @piece
 def entree_obsidienne(b):
     N = hexa('#a89c98')
@@ -214,7 +211,7 @@ def entree_obsidienne(b):
         for i in range(5): b.tube(courbe([(sx * (2.9 + i * 0.7), -1.35 - 0.2 * (i % 2), 0.1), (sx * (3.1 + i * 0.62), -1.5, 1.6 + i * 0.4), (sx * (3.0 + i * 0.75), -1.25, 3.4 + (i % 3))], 8), lambda t: 0.13 * (1 - t) + 0.015, 5, 'braise|4', hexa('#ffcf9a'), 0.7)
         b.tube(courbe([(sx * 2.6, -1.0, 7.4), (sx * 4.2, -1.8, 8.6), (sx * 4.6, -2.8, 10.6), (sx * 3.4, -3.3, 12.6)], 14), lambda t: 0.75 * (1 - t) ** 0.8 + 0.03, 8, 'basalte|0', N, 0.5, cote=0, rug=0.08); brasero(b, sx * 3.0, -3.2, 0, 1.4)
         for i in range(9): t = i / 8; b.pousse(T(sx * lerp(2.3, 0.5, t), -1.5, 6.6 - math.sin(t * PI / 2) * 1.6, ry=sx * (0.9 - t), rz=(i % 2) * PI / 2)); torus(b, T(rx=PI / 2, s=(0.75, 1.15, 1)), 0.22, 0.06, 10, 5, 'metal|0', hexa('#6a605c')); b.tire()
-    tunnel(b, 4.4, 5.8, -0.6, 3.2, 0.35); b.boite(T(0, 0, 7.0), 6.6, 2.6, 2.0, 'basalte|0', N, 0.2, 0.12); b.roc(T(0, 2, 6.6), 9, 4.6, 5.0, 'basalte|0', N, 51, 3, 14, sol=False); crane(b, T(0, -1.55, 6.3), 1.7, hexa('#4a403c'), 1); [b.roc(T(q * 0.32, -2.27, 6.98), 0.26, 0.16, 0.26, 'uni|4', hexa('#ff6a1c'), 1, 1, 0, 0, sol=False) for q in (-1, 1)]
+    tunnel(b, 4.8, 6.0, -0.6, 0.3, 3, 'basalte|14'); b.boite(T(0, 0, 7.0), 6.6, 2.6, 2.0, 'basalte|0', N, 0.2, 0.12); b.roc(T(0, 2, 6.6), 9, 4.6, 5.0, 'basalte|0', N, 51, 3, 14, sol=False); crane(b, T(0, -1.55, 6.3), 1.7, hexa('#4a403c'), 1); [b.roc(T(q * 0.32, -2.27, 6.98), 0.26, 0.16, 0.26, 'uni|4', hexa('#ff6a1c'), 1, 1, 0, 0, sol=False) for q in (-1, 1)]
     for i in range(4): b.boite(T(0, -3.4 + i * 0.7, 0.05 + i * 0.07), 5.4 - 0.2 * i, 0.76, 0.14 + i * 0.14, 'basalte|0', N, 0.05, 0.03)
 
 @piece
@@ -487,26 +484,37 @@ def ruine_tour(b):
     [b.boite(T(math.cos(a) * r, math.sin(a) * r, .22, rz=a * 3, rx=.15), 1.1, .8, .6, 'roche|7', PIERRE, .08, .07) for a, r in ((.2, 5.2), (.7, 4.9), (1.4, 5.3), (4.0, 5.0))]; [b.nappe(lambda u, v, a=a, z=z: (math.sin(a + (u - .5) * .5) * 4.62, -math.cos(a + (u - .5) * .5) * 4.62, z - v * 2.6), 2, 2, 'vigne|1', BLANC, (.03, .02, .97, .98)) for a, z in ((1.0, 6.5), (1.35, 8.0), (2.3, 9.5), (3.0, 7.0), (3.4, 5.0), (5.2, 4.5))]
 def socle(b, h=1.0, w=2.2, g=3): b.boite(T(0, 0, .14), w, w, .32, 'roche|0', PIERRE, .06, .03); b.boite(T(0, 0, h * .55 + .1), w * .8, w * .8, h * .9, 'roche|0', PALE, .06, .02); b.boite(T(0, 0, h + .12), w * .92, w * .92, .22, 'roche|0', PIERRE, .06, .02); glyphe(b, T(0, -w * .4 - .012, h * .55 + .08), .5, g)
 S1 = hexa('#cdc5b4')
-def garde(b, haut=True):
-    robe = lambda a, z: 1 + (.10 * math.cos(a * 9) + .05 * math.cos(a * 4 + 1)) * max(0, 1 - z / 2.1); b.revol(T(), [(.80, 0), (.74, .1), (.60, 1.0), (.47, 1.9), (.50, 2.1)], 36, 'uni|0', S1, .5, robe)
-    if not haut: b.roc(T(0, 0, 2.05), .95, .9, .5, 'roche|0', S1, 6, 2, 14, sol=False); return
-    b.revol(T(0, 0, 2.05), [(.50, 0), (.56, .1), (.50, .2)], 20, 'metal|0', LAITON); b.revol(T(0, 0, 2.2, s=(1.18, .82, 1)), [(.42, 0), (.56, .55), (.58, .95), (.40, 1.25), (.18, 1.35)], 20, 'uni|0', S1)
-    for sx in (-1, 1): b.roc(T(sx * .74, 0, 3.25), .62, .66, .5, 'uni|0', S1, 3, 2, 0, 0, sol=False); torus(b, T(sx * .74, 0, 3.10, ry=sx * .3), .30, .05, 12, 5, 'metal|0', LAITON); b.tube(courbe([(sx * .76, 0, 3.1), (sx * .86, -.28, 2.55), (sx * .5, -.62, 2.28), (sx * .08, -.74, 2.32)], 10), lambda t: .19 * (1 - .35 * t), 9, 'uni|0', S1)
-    b.revol(T(0, -.02, 3.5), [(.20, 0), (.30, .12), (.33, .4), (.27, .68), (.12, .82), (0, .86)], 18, 'uni|0', S1); b.boite(T(0, -.30, 3.86), .40, .08, .09, 'uni|0', NOIR, .01); b.boite(T(0, -.31, 3.7), .07, .08, .3, 'uni|0', NOIR, .01); b.tube(courbe([(0, -.2, 4.25), (0, .1, 4.62), (0, .5, 4.4), (0, .62, 3.9)], 9), lambda t: .12 * (1 - .5 * t), 7, 'uni|0', S1, aplat=.45)
-    b.boite(T(0, -.76, 1.18), .24, .07, 2.3, 'uni|0', hexa('#b6b4ae'), .03); b.boite(T(0, -.76, 2.42), .95, .13, .14, 'metal|0', LAITON, .03); b.boite(T(0, -.76, 2.65), .09, .09, .4, 'uni|0', S1, .02); b.roc(T(0, -.76, 2.92), .18, .18, .18, 'metal|0', LAITON, 1, 1, 0, 0, sol=False)
-    b.nappe(lambda u, v: ((u - .5) * (1.25 + .7 * v), .42 + .30 * v + .07 * math.sin(u * 19), 3.35 - v * 3.3), 10, 4, 'uni|0', S1, double=True)
+def drap(b, L, z0, z1, y, large, plis, c=S1, creux=.05, fond=0.):
+    """étoffe de pierre pendue dans le dos (y > 0) ou devant ; large(v) = demi-largeur, plis = nombre"""
+    f = lambda u, v: ((u - .5) * 2 * large(v), y(v) + (creux * v + .012) * math.sin(u * plis * 2 * PI + .6 * math.sin(v * 3)) - fond * (1 - (2 * u - 1) ** 2), lerp(z0, z1, v)); b.nappe(f, plis * 5, L, 'uni|0', c, double=True)
+def garde(b, bas=False):
+    """chevalier encapuchonné, les mains posées sur le pommeau de son épée ; bas : brisé à la taille"""
+    R = [(TENUE % ('Male_Ranger_' + n), None) for n in ('Body', 'Body_Belts', 'Legs', 'Feet_Boots', 'Feet_KneePads', 'Arms', 'Arms_Bracer', 'Acc_Pauldron', 'Head_Hood')] + [(CORPS['m'], '^(neck|Head|hand|index|middle|ring|pinky|thumb)')]
+    mains = {'l': ((.045, -.315, 1.13), (1, .35, -.2), 10, (35, 0, 0)), 'r': ((-.05, -.315, 1.16), (-1, .35, -.2), 10, (35, 0, 0))}; k = 2.3
+    if bas: humain(b, T(s=k), R[:5], {}, col=S1, tris=3000, garder=lambda p: p.z < 1.02 + .10 * math.sin(p.x * 17 + p.y * 9)); b.roc(T(0, .02, 2.20, s=(1, .8, 1)), .80, .84, .5, 'roche|0', S1, 6, 2, 14, sol=False)
+    else:
+        humain(b, T(s=k), R, mains, (14, 0, 0), 38, col=S1, tris=7600); b.pousse(T(0, -.315 * k, 0))
+        b.boite(T(0, 0, 1.05), .22, .06, 2.1, 'metal|0', hexa('#b9b6ae'), .028); b.boite(T(0, 0, 2.1), .92, .12, .12, 'metal|0', LAITON, .03); [b.roc(T(sx * .47, 0, 2.1), .17, .17, .17, 'metal|0', LAITON, 1, 1, 0, 0, sol=False) for sx in (-1, 1)]; b.tube([(0, 0, 2.12), (0, 0, 2.55)], .055, 8, 'uni|0', hexa('#6b5c4c')); b.roc(T(0, 0, 2.6), .2, .2, .2, 'metal|0', LAITON, 1, 1, 0, 0, sol=False); b.tire()
+        drap(b, 9, 3.34, .03, lambda v: .36 + .34 * v + .16 * math.sin(v * PI), lambda v: .64 + .36 * v ** .8, 6, creux=.085, fond=.06); [b.roc(T(sx * .5, .08, 3.36), .2, .2, .16, 'metal|0', LAITON, 1, 1, 0, 0, sol=False) for sx in (-1, 1)]
+    drap(b, 5, 2.32, .92, lambda v: .20 + .05 * v, lambda v: -.47 + .10 * v, 2, creux=.03)
 @piece
 def statue_garde(b): socle(b, 1.05); b.pousse(T(0, 0, 1.27)); garde(b); b.tire()
 @piece
 def statue_dame(b):
-    socle(b, .95, 2.2, 10); b.pousse(T(0, 0, 1.17)); robe = lambda a, z: 1 + (.09 * math.cos(a * 8 + z) + .05 * math.cos(a * 5)) * max(0, 1 - z / 2.0); b.revol(T(), [(.84, 0), (.72, .15), (.52, 1.0), (.33, 1.95), (.31, 2.1), (.44, 2.55), (.42, 2.8), (.14, 3.0)], 36, 'uni|0', S1, .5, robe); b.revol(T(0, 0, 2.03), [(.33, -.05), (.37, 0), (.33, .05)], 18, 'metal|0', LAITON)
-    b.revol(T(0, -.02, 2.95), [(.10, 0), (.21, .16), (.24, .38), (.17, .58), (0, .66)], 16, 'uni|0', S1); b.revol(T(0, .04, 2.98, s=(1, 1.1, 1)), [(.30, -.35), (.27, .1), (.31, .42), (.2, .68), (0, .74)], 14, 'uni|0', S1, tour=1.0, rayon=lambda a, z: 1 if abs(math.atan2(math.sin(a), math.cos(a))) > 1.0 else .55); [b.roc(T(sx * .085, -.225, 3.33), .06, .03, .03, 'uni|0', SOMBRE, 1, 1, 0, 0, sol=False) for sx in (-1, 1)]
-    for sx in (-1, 1): b.tube(courbe([(sx * .42, 0, 2.7), (sx * .66, -.25, 2.35), (sx * .42, -.62, 2.7), (sx * .16, -.72, 3.05)], 10), lambda t: .13 * (1 - .4 * t), 8, 'uni|0', S1); b.nappe(lambda u, v, sx=sx: (sx * (.60 - .12 * u), -.22 - .34 * u, 2.45 + .28 * u - v * (1.1 - .5 * u)), 3, 3, 'uni|0', S1, double=True)
-    b.revol(T(0, -.78, 3.05), [(.06, 0), (.24, .08), (.33, .22), (.28, .22), (0, .12)], 14, 'metal|0', LAITON); gemme(b, T(0, -.78, 3.42), .17, .42, 'uni|4', AMBRE); [b.tube([(.36 * math.cos(a), .05 + .1 * math.sin(a), 3.6), (.5 * math.cos(a), .12, 3.75 + .35 * math.sin(a))], lambda t: .04 * (1 - t) + .008, 4, 'metal|0', LAITON) for a in [PI * k / 6 for k in range(7)]]; b.tire()
+    """dame à la coupe de flamme : robe longue, chevelure, voile dans le dos, couronne de rayons"""
+    socle(b, .95, 2.2, 10); b.pousse(T(0, 0, 1.17)); k = 2.2
+    mains = {'l': ((.135, -.30, 1.17), (.8, .5, -1), 62, (-12, 0, -18)), 'r': ((-.135, -.30, 1.17), (-.8, .5, -1), 62, (-12, 0, -18))}
+    humain(b, T(s=k), [(CORPS['f'], '^(neck|Head|upperarm|lowerarm|hand|index|middle|ring|pinky|thumb)'), (TENUE % 'Female_Peasant_Body', None), (COIFFE % 'Hair_Long', None)], mains, (12, 0, 0), 14, col=S1, tris=8200)
+    pli = lambda a, z: 1 + (.075 * math.cos(a * 11 + .5 * math.sin(z * 2)) + .05 * math.cos(a * 5 + 1.3) + .03 * math.sin(a * 23)) * max(0, 1 - z / 2.25) ** .7
+    b.revol(T(0, .03, 0, s=(1.06, .94, 1)), [(.86, .0), (.84, .05), (.70, .35), (.56, .95), (.46, 1.55), (.40, 1.95), (.33, 2.25)], 66, 'uni|0', S1, .5, pli); b.revol(T(0, .02, 2.30, s=(1.1, .86, 1)), [(.31, -.06), (.345, 0), (.31, .06)], 22, 'metal|0', LAITON)
+    drap(b, 9, 3.12, .02, lambda v: .26 + .62 * v ** 1.3 + .10 * math.sin(v * PI), lambda v: .47 + .46 * v ** .7, 7, creux=.09, fond=.05)
+    b.revol(T(0, -.80, 2.62), [(.05, -.10), (.09, -.04), (.26, .06), (.35, .22), (.37, .26), (.31, .25), (.2, .14), (0, .10)], 20, 'metal|0', LAITON); gemme(b, T(0, -.80, 2.93), .15, .46, 'uni|4', AMBRE); [gemme(b, T(.17 * math.sin(a), -.80 - .17 * math.cos(a), 2.88), .07, .22, 'uni|4', AMBRE, 5) for a in (.5, 2.6, 4.7)]
+    b.pousse(T(0, .0, 3.78, rx=.22)); torus(b, T(0, 0, 0, s=(.86, 1, 1)), .285, .028, 26, 6, 'metal|0', LAITON); [b.tube([(.245 * math.sin(a), -.285 * math.cos(a), 0), (.31 * math.sin(a), -.35 * math.cos(a), .24 + .10 * (i % 2 == 0))], lambda t: .026 * (1 - t) + .005, 5, 'metal|0', LAITON) for i, a in enumerate([(q - 5) * .3 for q in range(11)])]; b.tire(); b.tire()
 @piece
 def statue_brisee(b):
-    b.pousse(T(-.9, .1, 0, ry=.04)); socle(b, .5, 2.1); b.pousse(T(0, 0, .7)); garde(b, False); b.tire(); b.tire(); b.pousse(T(1.15, -.45, .25, ry=1.35, rz=.5)); b.revol(T(0, 0, -.1), [(.20, 0), (.34, .15), (.38, .5), (.31, .82), (.13, 1.0), (0, 1.03)], 18, 'uni|0', S1); b.boite(T(0, -.35, .42), .46, .08, .10, 'uni|0', NOIR, .01); b.boite(T(0, -.36, .24), .08, .08, .34, 'uni|0', NOIR, .01); b.tire()
-    b.roc(T(.7, .9, .0), 1.2, .9, .6, 'roche|7', S1, 3, 2, 14); b.boite(T(1.9, .35, .12, rz=.8), 1.9, .24, .08, 'uni|0', hexa('#b6b4ae'), .03); [b.roc(T(x, y, 0, rz=x), .5, .45, .3, 'roche|7', S1, i, 2) for i, (x, y) in enumerate(((.3, -1.1), (1.8, -1.0), (-2.0, -.9)))]
+    b.pousse(T(-.9, .1, 0, ry=.04)); socle(b, .5, 2.1); b.pousse(T(0, 0, .7)); garde(b, True); b.tire(); b.tire()
+    humain(b, T(1.15, -.35, .42, rx=.35, ry=1.25, rz=.5) @ T(0, 0, -1.62 * 2.5, s=2.5), [(CORPS['m'], '^(neck|Head)'), (TENUE % 'Male_Ranger_Head_Hood', None)], {}, col=S1, tris=2600)
+    b.roc(T(.7, .9, .0), 1.2, .9, .6, 'roche|7', S1, 3, 2, 14); b.boite(T(1.9, .55, .12, rz=.8), 1.9, .24, .08, 'metal|0', hexa('#b6b4ae'), .03); [b.roc(T(x, y, 0, rz=x), .5, .45, .3, 'roche|7', S1, i, 2) for i, (x, y) in enumerate(((.1, -1.2), (2.1, -.9), (-2.0, -.9)))]
 
 # ═════════════ CAMPS
 CUIR = hexa('#ffe9c4')
@@ -566,6 +574,14 @@ def pieux(b):
 # ═════════════ VILLAGES
 @piece
 def banniere(b): b.revol(T(), [(.34, -.1), (.34, .12), (.22, .3), (.10, .42)], 10, 'roche|0', PIERRE); b.tube([(0, 0, .3), (0, 0, 3), (0, 0, 5.75)], .062, 8, 'bois|0', hexa('#a87c50')); b.tube([(-.85, -.04, 5.2), (.85, -.04, 5.2)], .042, 6, 'metal|0', LAITON); [b.roc(T(x, -.04, z), .16, .16, .18, 'metal|0', LAITON, 1, 1, 0, 0, sol=False) for x, z in ((-.88, 5.2), (.88, 5.2))]; gemme(b, T(0, 0, 5.85), .10, .32, 'metal|0', LAITON, 4); etoffe(b, 1.35, 3.3, T(0, -.10, 5.17), BLANC, tours(0, .34, .30, 8, .41) + [[(-.30, .62), (0, .56), (.30, .62), (0, .70)]])
+@piece
+def corde_linge(b):
+    """corde tendue entre deux perches, linge qui sèche"""
+    H, L = 2.05, 2.1; corde_z = lambda x: H - .13 * (1 - (x / L) ** 2)
+    for sx in (-1, 1): rondin(b, (sx * L, 0, -.3), (sx * (L + .10), 0, H + .16), .055, r2=.042); rondin(b, (sx * (L + .06), -.22, H - .02), (sx * (L + .06), .22, H - .02), .03); b.tube([(sx * (L + .08), 0, H), (sx * (L + .85), 0, .02)], .011, 4, 'uni|0', hexa('#b89a62')); rondin(b, (sx * (L + .85), 0, -.12), (sx * (L + .90), 0, .16), .03)
+    b.tube([(x, 0, corde_z(x)) for x in [-L + i * L / 5 for i in range(11)]], .012, 4, 'uni|0', hexa('#b89a62'))
+    def pend(x, l, h, c, n=5, haut=1.0, bas=1.0, y=.0): z = corde_z(x) + .015; b.nappe(lambda u, v: (x + (u - .5) * l * lerp(haut, bas, v), y + (.012 + .035 * v) * math.sin(u * 9 + x * 5) + .02 * v, z - h * v - .03 * v * math.sin(u * PI)), n, 5, 'uni|5', c, (0, 0, l * .6, h * .6), double=True); [b.boite(T(x + q * l * haut * .42, 0, z + .01), .022, .05, .085, 'uni|0', hexa('#c79a63'), .004) for q in (-1, 1)]
+    pend(-1.38, 1.05, 1.18, hexa('#f3ecdc'), 7); pend(-.36, .62, .72, hexa('#8fa9c2')); [pend(-.36 + q * .39, .20, .40, hexa('#8fa9c2'), 2, 1.0, .8) for q in (-1, 1)]; pend(.38, .44, .24, hexa('#a8794f')); [b.nappe(lambda u, v, q=q: (.38 + q * .115 + (u - .5) * .20, .03 * v + .01 * math.sin(u * 5), corde_z(.38) - .22 - .66 * v), 2, 4, 'uni|5', hexa('#a8794f'), (0, 0, .15, .4), double=True) for q in (-1, 1)]; pend(1.30, .95, .86, hexa('#c96f5a'), 6)
 @piece
 def moulin(b):
     b.revol(T(), [(3.85, -.4), (3.75, .4), (3.5, 2.3), (3.62, 2.4), (3.6, 2.6), (3.4, 2.62)], 20, 'moellon|0', BLANC, .3); b.revol(T(), [(3.38, 2.6), (2.75, 7.0), (2.6, 8.6)], 20, 'platre|0', PALE, .3); [b.revol(T(0, 0, z), [(r, -.14), (r + .12, -.1), (r + .12, .1), (r, .14)], 20, 'bois|0', BOIS, .3) for z, r in ((5.0, 3.02), (8.6, 2.6))]

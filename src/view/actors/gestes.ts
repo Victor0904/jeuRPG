@@ -4,6 +4,8 @@ import type { AnimTag, WeaponType } from '../../sim/types';
 export interface Geste { clip: string; a?: number; b?: number; imp?: number; plein?: boolean; boucle?: boolean; suite?: string; haut?: boolean; fondu?: number }
 export type Style = 'nu' | 'une' | 'dague' | 'deux' | 'lance' | 'arc' | 'baton';
 export const STYLE: Record<WeaponType, Style> = { epee: 'une', masse: 'une', baguette: 'une', dague: 'dague', epee2m: 'deux', hache2m: 'deux', marteau2m: 'deux', lance: 'lance', baton: 'baton', arc: 'arc' };
+/** armes tenues à deux mains */
+export const LONGUES = new Set<Style>(['deux', 'lance', 'baton']);
 
 /** garde de combat et port de l'arme en courant */
 export const GARDE: Record<Style, { repos: string; course?: string }> = {

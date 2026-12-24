@@ -5,6 +5,7 @@ import { registry, type SimApi } from './api';
 import { RANKS } from './curves';
 import type { Actor, Rank, Vec3 } from './types';
 import { evenements } from './ai/evenements';
+import { scenes } from './ai/scenes';
 import { enCombat, memoire, scene } from './ai/memoire';
 
 export const MAX_ACTIFS = 40;
@@ -66,7 +67,7 @@ const bande = (E: Etat, S: { bandes: number }, o: Partial<Bande> & { x: number; 
 };
 const membre = (def: string, dx: number, dz: number, level: number, o: Partial<Membre> = {}): Membre => ({ def, dx, dz, level, rank: null, affixes: [], id: 0, mortA: 0, ...o });
 
-const SURS = new Set(['village', 'capitale', 'donjon', 'autel', 'faille', 'champion']), MAILLE = 90;
+export const SURS = new Set(['village', 'capitale', 'donjon', 'autel', 'faille', 'champion']), MAILLE = 90;
 /** Découpe chaque aire en bandes d'une même famille, avec parfois un tireur ou un soigneur à l'arrière. */
 function semerMonde(sim: SimApi, E: Etat): Bande[] {
   const W = sim.world, S = scene(sim), L: Bande[] = [];
@@ -104,6 +105,17 @@ function semerMonde(sim: SimApi, E: Etat): Bande[] {
     const b = bande(E, S, { x: p.x, z: p.z, delai: 420, laisse: 45, route: route.length > 2 ? route : null });
     for (let i = 0; i < n; i++) b.membres.push(membre(def, (i % 2 ? 1.6 : -1.6) * Math.ceil(i / 2), -1.5 * i, Math.round(sim.range(A.level[0], A.level[1]))));
     L.push(b);
+  }
+  // Abords des routes : là où aucune bande n'est en vue, une ou deux bêtes à l'écart du chemin
+  for (const { pts } of W.roads) for (let i = 0; i < pts.length; i += 6) {
+    const [x, z] = pts[i], j = Math.min(i + 1, pts.length - 1), k = Math.max(0, j - 1), cap = Math.atan2(pts[j][0] - pts[k][0], pts[j][1] - pts[k][1]) + (sim.chance(0.5) ? 1.57 : -1.57), d = sim.range(24, 40);
+    if (L.some((b) => Math.hypot(b.x - x, b.z - z) < 78)) continue;
+    const p = placeLibre(sim, x + Math.sin(cap) * d, z + Math.cos(cap) * d, 6);
+    if (!p || W.roadAt(p.x, p.z) > 0.1 || surs.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < q.r + 40)) continue;
+    const A = W.spawns.reduce((m, o) => (Math.hypot(o.x - x, o.z - z) - o.r < Math.hypot(m.x - x, m.z - z) - m.r ? o : m), W.spawns[0]), choix = A?.monsters.filter((m) => MONSTERS[m] && !MONSTERS[m].tp.dormeur) ?? [];
+    if (!choix.length) continue;
+    const def = sim.pick(choix), n = Math.min(2, Math.round(sim.range(1, MONSTERS[def].tp.groupe?.[1] ?? 2)));
+    L.push(bande(E, S, { x: p.x, z: p.z, delai: 420, membres: Array.from({ length: n }, (_, i) => membre(def, i * 1.8, -i, Math.round(sim.range(A.level[0], A.level[1])))) }));
   }
   for (const p of W.pois) if (p.kind === 'champion' && CHAMPIONS[p.zone]) {
     const c = CHAMPIONS[p.zone], R = Math.min(60, Math.max(22, p.r)), route: Vec3[] = [];
@@ -204,6 +216,7 @@ registry.systems.push({
       E.monde ??= semerMonde(sim, E);
       E.bandes = E.monde;
       for (const b of E.bandes) { b.active = false; for (const q of b.membres) q.id = 0; }
+      scenes.enter(sim);
       return;
     }
     for (const [k, b] of E.parId) if (b.pack >= 0) E.parId.delete(k);
@@ -216,7 +229,7 @@ registry.systems.push({
   step(sim) {
     const E = etat(sim);
     if (sim.time >= E.tic) { E.tic = sim.time + 0.25; peupler(sim, E); }
-    if (!sim.dungeon) evenements.step(sim);
+    if (!sim.dungeon) { evenements.step(sim); scenes.step(sim); }
   },
   onEvent(sim, e) {
     if (e.t !== 'mort') return;

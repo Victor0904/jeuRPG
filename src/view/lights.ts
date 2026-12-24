@@ -115,22 +115,24 @@ export class Cascades {
   }
 }
 
-/** Filtre en tente 5×5 (9 lectures) pour les cascades proches, 3×3 (4 lectures) pour les autres : pénombre lisse, sans grain. */
+/** Filtre en tente 5×5 (9 lectures) pour les cascades proches, 3×3 (4 lectures) pour les autres : pénombre lisse, sans grain.
+ *  Gradients nuls explicites : ANGLE traduit textureLod sur une ombre par une lecture à dérivées, indéfinie dans une boucle (X3595). */
 export const GLSL_OMBRES = /* glsl */`
 uniform highp sampler2DShadow r_ombres;
 uniform mat4 r_ombreMat[${MAX}]; uniform vec4 r_ombreInfo[${MAX}]; uniform vec4 r_ombreAtlas; uniform int r_ombreNb; uniform float r_ombreForce;
+#define r_lit(p) textureGrad(r_ombres, p, vec2(0.), vec2(0.))
 float r_pcf3(vec2 uv, float z) {
   vec2 inv = r_ombreAtlas.zw, px = uv / inv, base = floor(px + .5), s = px + .5 - base; base = (base - .5) * inv;
   vec2 w0 = 3. - 2. * s, w1 = 1. + 2. * s, a = ((2. - s) / w0 - 1.) * inv, b = (s / w1 + 1.) * inv;
-  return (w0.x * w0.y * textureLod(r_ombres, vec3(base + a, z), 0.) + w1.x * w0.y * textureLod(r_ombres, vec3(base + vec2(b.x, a.y), z), 0.)
-    + w0.x * w1.y * textureLod(r_ombres, vec3(base + vec2(a.x, b.y), z), 0.) + w1.x * w1.y * textureLod(r_ombres, vec3(base + b, z), 0.)) / 16.;
+  return (w0.x * w0.y * r_lit(vec3(base + a, z)) + w1.x * w0.y * r_lit(vec3(base + vec2(b.x, a.y), z))
+    + w0.x * w1.y * r_lit(vec3(base + vec2(a.x, b.y), z)) + w1.x * w1.y * r_lit(vec3(base + b, z))) / 16.;
 }
 float r_pcf5(vec2 uv, float z) {
   vec2 inv = r_ombreAtlas.zw, px = uv / inv, base = floor(px + .5), s = px + .5 - base; base = (base - .5) * inv;
   vec2 w0 = 4. - 3. * s, w2 = 1. + 3. * s, a = ((3. - 2. * s) / w0 - 2.) * inv, b = ((3. + s) / 7.) * inv, c = (s / w2 + 2.) * inv;
-  return (w0.x * w0.y * textureLod(r_ombres, vec3(base + a, z), 0.) + 7. * w0.y * textureLod(r_ombres, vec3(base + vec2(b.x, a.y), z), 0.) + w2.x * w0.y * textureLod(r_ombres, vec3(base + vec2(c.x, a.y), z), 0.)
-    + 7. * w0.x * textureLod(r_ombres, vec3(base + vec2(a.x, b.y), z), 0.) + 49. * textureLod(r_ombres, vec3(base + b, z), 0.) + 7. * w2.x * textureLod(r_ombres, vec3(base + vec2(c.x, b.y), z), 0.)
-    + w0.x * w2.y * textureLod(r_ombres, vec3(base + vec2(a.x, c.y), z), 0.) + 7. * w2.y * textureLod(r_ombres, vec3(base + vec2(b.x, c.y), z), 0.) + w2.x * w2.y * textureLod(r_ombres, vec3(base + c, z), 0.)) / 144.;
+  return (w0.x * w0.y * r_lit(vec3(base + a, z)) + 7. * w0.y * r_lit(vec3(base + vec2(b.x, a.y), z)) + w2.x * w0.y * r_lit(vec3(base + vec2(c.x, a.y), z))
+    + 7. * w0.x * r_lit(vec3(base + vec2(a.x, b.y), z)) + 49. * r_lit(vec3(base + b, z)) + 7. * w2.x * r_lit(vec3(base + vec2(c.x, b.y), z))
+    + w0.x * w2.y * r_lit(vec3(base + vec2(a.x, c.y), z)) + 7. * w2.y * r_lit(vec3(base + vec2(b.x, c.y), z)) + w2.x * w2.y * r_lit(vec3(base + c, z))) / 144.;
 }
 /** p, n en repère monde ; 1 = éclairé */
 float r_ombreSoleil(vec3 p, vec3 n, float ndl) {

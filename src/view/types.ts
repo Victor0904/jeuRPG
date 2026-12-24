@@ -45,6 +45,10 @@ export interface ViewCtx {
   prechauffe?(o: THREE.Object3D): Promise<void>;
   /** Travail ponctuel de la carte graphique (envoi ou copie de texture, cuisson d'une carte) : la file commune en fait au plus 3 ms et 6 Mo par image. octets : poids envoyé. */
   tache?(f: () => void, octets?: number): Promise<void>;
+  /** Rendus annexes de la même scène (miroir de l'eau), faits juste avant l'image principale. Un renderer.render imbriqué dans un onBeforeRender oblige three à recalculer le programme de chaque matériau deux fois par image. */
+  avantImage?: (() => void)[];
+  /** option d'accessibilité « adoucir les éclairs » (posée par stage.eclairsDoux) : ni clignotement ni lumière brutale plein écran */
+  eclairsDoux?: boolean;
 }
 
 export interface ViewSystem {

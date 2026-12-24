@@ -5,10 +5,10 @@ import { registry, type SimApi } from '../../sim/api';
 import type { SimEvent } from '../../sim/types';
 import type { ViewSystem } from '../../view/types';
 import type { DungeonData } from '../../world/types';
-import { loadIcons } from '../icons';
+import { iconStyle, loadIcons } from '../icons';
 import { h } from '../widgets';
 import './hud.css';
-import { chargeIcones, ecran, mesure, proj, projette, TITRES, visible, vise } from './calque';
+import { chargeIcones, ecran, matiere, mesure, proj, projette, TITRES, visible, vise } from './calque';
 import { creeCible } from './cible';
 import { creeCombat } from './combat';
 import { creeConsole } from './console';
@@ -16,6 +16,9 @@ import { creeDialogue, type Service } from './dialogue';
 import { creeFins } from './fins';
 import { creeReperes } from './reperes';
 import { creeAnnonces, creeEvenement, creeInvite, creeRamasse, creeSuivi } from './textes';
+
+/** Cadres, parchemin, cire… : sans cela, chaque matière arrive après la première fenêtre qui s'en sert, et le texte flotte sur le vide. */
+const MATIERES = Object.values(import.meta.glob<string>('./matieres/*.webp', { eager: true, query: '?url', import: 'default' })).map(matiere);
 
 /** Réglages du joueur, modifiables à tout moment. */
 export interface Reglages {
@@ -61,10 +64,12 @@ export function creeHud(racine: HTMLElement, o: { /** service demandé dans un d
     parle: dial.parle, portrait: cons.portrait,
     async init(ctx) {
       cam = ctx.camera;
-      await Promise.all([loadIcons(), chargeIcones(), document.fonts.load(`700 20px ${TITRES}`), document.fonts.load("700 20px 'Alegreya Sans'")]);
+      await Promise.all([loadIcons(), chargeIcones(), ...MATIERES.map((m) => m.decode().catch(() => {})), document.fonts.load(`700 20px ${TITRES}`), document.fonts.load("700 20px 'Alegreya Sans'")]);
+      iconStyle('item/cape_a|#7a6248,#c9963f');                                    // la première armure teintée décode une planche entière (200 ms) : mieux vaut ici qu'au premier butin
       reperes.prepare(); this.applique!(); mesureTout();
     },
-    enter(space, data, sim) { reperes.lieu(space === 'monde' ? null : data as DungeonData); ann.arrive(sim); },
+    /** tout ce qui parlait du lieu précédent s'efface, même si la simulation n'a pas pu l'annoncer (partie neuve) */
+    enter(space, data, sim) { this.onEvent!({ t: 'espace', space }, sim); reperes.lieu(space === 'monde' ? null : data as DungeonData); ann.arrive(sim); },
     onEvent(e: SimEvent, sim: SimApi) { combat.evenement(e, sim); cons.evenement(e, sim); cible.evenement(e, sim); reperes.evenement(e); ann.evenement(e, sim); pris.evenement(e, sim); fins.evenement(e, sim); if (e.t === 'quete') suivi.vite(); if (e.t === 'espace') dial.quitte(); },
     update(dt, sim, alpha) {
       simu = sim;

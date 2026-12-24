@@ -81,16 +81,16 @@ export class Combat {
     for (const a of s.actors.values()) if (a.faction === 'ennemi' && !a.dead && !a.gone && !a.stealth && !a.invul && a.defId !== 'grolk_baril' && Math.abs(a.pos.x - p.x) < r && Math.abs(a.pos.z - p.z) < r) o.push(a);
     return o;
   }
-  /** Choisit la cible : on finit ce qui est entamé, les renforts passent avant le boss, le plus proche d'abord. */
+  /** Choisit la cible : on finit ce qui est entamé, les soigneurs et les renforts passent avant, puis le plus proche ; un tireur regarde moins la distance. */
   vise(r: number, voulu?: (a: Act) => boolean): Act | null {
     const s = this.sim, p = s.player; let best: Act | null = null, bn = Infinity;
-    const l = this.ennemis(r), boss = l.find((a) => a.kind === 'boss'), station = boss ? [...this.dangers.values()].find((z) => z.kind === 'allie') : undefined;
+    const l = this.ennemis(r), tireur = (s.slot('leger')?.def.range ?? 3) > 8, boss = l.find((a) => a.kind === 'boss'), station = boss ? [...this.dangers.values()].find((z) => z.kind === 'allie') : undefined;
     for (const a of l) {
       if ((this.ignore.get(a.id) ?? 0) > s.time) continue;
       const engage = a.combatUntil > s.time, d = s.dist(p, a);
       if ((!engage || (d > 28 && a.kind !== 'boss')) && !voulu?.(a)) continue;
-      let n = d + (engage ? 0 : 6) - (a === this.cible ? 4 : 0) - (a.hp / a.maxHp < 0.4 ? 2 : 0) + (a.def?.inerte && a.kind !== 'boss' ? 6 : 0) + (s.sees(p, a) ? 0 : 8);
-      if (a.def?.ai === 'soigneur' && d < 14) n -= 5;
+      let n = d * (tireur && d < 20 ? 0.4 : 1) + (engage ? 0 : 6) - (a === this.cible ? 6 : 0) + (a.hp / a.maxHp) * 5 + (a.def?.inerte && a.kind !== 'boss' ? 6 : 0) + (s.sees(p, a) ? 0 : 8);
+      if (a.def?.ai === 'soigneur' && d < (tireur ? 24 : 14)) n -= 7;
       if (boss) n = a === boss ? (boss.rompuUntil > s.time ? -20 : 16) : station && a.defId === 'amenkhar_sarcophage' ? dist(a.pos, station.pos) - 10 : n;
       if (n < bn) { bn = n; best = a; }
     }

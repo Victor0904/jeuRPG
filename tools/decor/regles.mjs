@@ -34,7 +34,7 @@ export const PERSO = {
   // villages
   banniere: [1.9, 6.2, 0.6, 'c 0.2 6'], moulin: [8.5, 13.5, 8.5, 'c 3.9 13'], moulin_ailes: [13, 13, 1.4], puits: [2.6, 3.4, 2.6, 'c 1.2 2.6'], fontaine: [9, 6, 9, 'c 4.2 1.2'],
   lampadaire: [1.1, 4.2, 0.6, 'c 0.18 4'], panneau: [1.6, 2.9, 0.5, 'c 0.15 2.8'], borne: [0.9, 1.3, 0.8, 'c 0.4 1.2'], meule_foin: [2.8, 2.2, 2.8, 'c 1.3 2'], botte_foin: [1.5, 1.4, 1.6, 'c 0.75 1.3'],
-  epouvantail: [1.9, 2.5, 0.6, 'c 0.2 2.4'], ble: [1.6, 1.15, 1.6, '', 'herbe'], tas_buches: [2.6, 1.3, 1.1, 'b 1.2 0.5 1.2'],
+  corde_linge: [6, 2.3, 0.6], epouvantail: [1.9, 2.5, 0.6, 'c 0.2 2.4'], ble: [1.6, 1.15, 1.6, '', 'herbe'], tas_buches: [2.6, 1.3, 1.1, 'b 1.2 0.5 1.2'],
   rempart: [8, 7.5, 2.4, 'b 4 1.1 7'], rempart_porte: [12, 11, 3.4], rempart_tour: [7, 13, 7, 'c 3.2 12.5'],
   // eau
   pont_bois: [4, 2.6, 12], pont_pierre: [6, 5, 22], quai: [4, 2.2, 8], epave: [8, 7.5, 18, 'b 3 7.5 5'], barque: [1.8, 0.9, 4.6, 'b 0.8 2.1 0.8'],

@@ -33,6 +33,6 @@ export const levelFactor = (src: number, dst: number) => { const d = src - dst; 
 export const armorReduction = (armor: number, attackerLevel: number) => Math.min(0.6, armor / (armor + 400 * 1.1 ** (attackerLevel - 1)));
 /** Expérience pour passer de L à L+1, exprimée en monstres normaux du même niveau. */
 export const mobXp = (L: number) => Math.round(20 * 1.12 ** (L - 1));
-export const xpToNext = (L: number) => Math.round(mobXp(L) * (14 + 3.2 * L));
+export const xpToNext = (L: number) => Math.round(mobXp(L) * (20 + 3 * L));
 
 export const ZERO: Stats = { puissance: 0, vie: 0, armure: 0, critique: 5, degatsCrit: 60, hate: 0, vitesse: 0, volDeVie: 0, reduction: 0, soinsRecus: 0, endurance: 100, rupture: 0, chance: 0 };

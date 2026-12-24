@@ -55,9 +55,9 @@ const fil: Meca = function* (b) {
 };
 const venin: Meca = function* (b) {
   for (let v = 0; v < 3; v++) {
-    yield* b.tourne(0.25); b.anim('souffle', 0.8);
-    b.zone({ f: cone(6, 70), d: 0.7, c: 1.6, e: 'nature', vfx: 'venin' }); yield 0.7;
-    for (let i = -3; i <= 3; i++) if ((i + v) % 2) b.tire({ yaw: b.a.yaw + i * 0.2, p: b.devant(4.5, b.a.yaw + i * 0.2), v: 10, r: 0.5, portee: b.R * 1.5, c: 1.5, e: 'nature', vfx: 'venin', plus: [{ t: 'statut', id: 'poison' }] });
+    yield* b.tourne(0.25); b.anim('souffle', 1);
+    b.zone({ f: cone(6, 70), d: 0.9, c: 1.4, e: 'nature', vfx: 'venin' }); yield 0.9;
+    for (let i = -3; i <= 3; i++) if ((i + v) % 2) b.tire({ yaw: b.a.yaw + i * 0.2, p: b.devant(4.5, b.a.yaw + i * 0.2), v: 10, r: 0.5, portee: b.R * 1.5, c: 1.3, e: 'nature', vfx: 'venin', plus: [{ t: 'statut', id: 'poison' }] });
   }
   yield 1.1;
 };
@@ -72,8 +72,8 @@ const rosace: Meca = function* (b) {
 export const tissombre: Fiche = {
   portee: 3,
   phases: [
-    { at: 1, pause: 1.2, suite: [crochets, toiles, chute, crochets, fil, venin] },
-    { at: 0.68, texte: 'Le ventre de Tissombre se fend : la ponte commence.', entree: ponte, pause: 1, suite: [crochets, fil, venin, toiles, chute, ponte], heroique: veuvage },
-    { at: 0.36, texte: 'Toute la salle devient sa toile.', entree: rosace, pause: 0.8, suite: [crochets, toiles, fil, rosace, venin, ponte, chute], heroique: veuvage },
+    { at: 1, pause: 1, suite: [crochets, toiles, chute, crochets, fil, venin] },
+    { at: 0.68, texte: 'Le ventre de Tissombre se fend : la ponte commence.', entree: ponte, pause: 0.85, suite: [crochets, fil, venin, toiles, chute, ponte], heroique: veuvage },
+    { at: 0.36, texte: 'Toute la salle devient sa toile.', entree: rosace, pause: 0.5, suite: [crochets, toiles, fil, rosace, venin, ponte, chute], heroique: veuvage },
   ],
 };
