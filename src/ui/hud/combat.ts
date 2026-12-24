@@ -293,7 +293,7 @@ export function creeCombat(reg: Reglages) {
 
   /** prépare les planches de chiffres pendant les temps morts, pour que le premier coup critique ne coûte rien */
   function prechauffe() {
-    const l = [() => style({ genre: 'subi', ecole: 'physique' }), () => style({ genre: 'soin', ecole: 'nature' }), ...[0, 1, 2, 3].map((i) => () => niv(i)), ...(Object.keys(ECOLE) as School[]).flatMap((ecole) => (['coup', 'crit', 'petit'] as const).map((genre) => () => style({ genre, ecole })).concat(() => { gerbe(ecole); })), () => { fissures(); eclat(); }];
+    const l: (() => unknown)[] = [() => style({ genre: 'subi', ecole: 'physique' }), () => style({ genre: 'soin', ecole: 'nature' }), ...[0, 1, 2, 3].map((i) => () => niv(i)), ...(Object.keys(ECOLE) as School[]).flatMap((ecole) => [...(['coup', 'crit', 'petit'] as const).map((genre) => () => style({ genre, ecole })), () => gerbe(ecole)]), () => { fissures(); eclat(); }];
     const suite = () => { l.shift()?.(); if (l.length) (window.requestIdleCallback ?? setTimeout)(suite); }; suite();
   }
   return { c, taille, evenement, prechauffe,

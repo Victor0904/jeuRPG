@@ -41,7 +41,7 @@ export class Theatre {
     const cle = `${model}|${tint ?? ''}`, n = ++this.tour; let b = this.betes.get(cle);
     if (!b) {
       const m = await this.sys.modeles.charge(model, tint); if (!m) return false;
-      const corps = new MonsterBody(this.ctx, m), g = new THREE.Group(), boite = new THREE.Box3(); for (const x of m.morceaux) { x.geo.computeBoundingBox(); boite.union(x.geo.boundingBox!); }
+      const corps = new MonsterBody(this.ctx, m), g = new THREE.Group(), boite = new THREE.Box3(); for (const { geos: [x] } of m.morceaux) { x.computeBoundingBox(); boite.union(x.boundingBox!); }
       const t = boite.getSize(new THREE.Vector3()); corps.root.scale.setScalar(Math.min(1.92 / m.fiche.height, envergure / Math.max(t.x, t.z))); g.add(corps.root);
       // Vitrine ne connaît que HeroBody : on lui présente la bête avec les seuls membres qu'elle utilise
       b = { root: g, c: corps.c, anim: (dt: number) => corps.anim(dt), setLook: async () => {}, dispose: () => corps.dispose() } as unknown as Corps; this.betes.set(cle, b); await this.prepare(corps);

@@ -35,9 +35,9 @@ export class ActorsSystem implements ViewSystem {
     this.ctx = ctx; const fonds = await chargeFonds(ctx.assets); this.garde = new GardeRobe(ctx); this.modeles = new Modeles(ctx, fonds);
     await Promise.all([this.garde.init(fonds.source), this.modeles.init()]); this.bibs = biblisHeros(fonds, this.garde); this.creeOmbres(); ctx.scene.add(this.ombres);
     const courants = [...ALLURES.map((x) => x.clip), 'Idle_Loop', 'Jump_Start', 'Jump_Loop', 'Jump_Land', 'Death01', 'Swim_Fwd_Loop', 'Swim_Idle_Loop', ...Object.values(GARDE).flatMap((g) => [g.repos, ...(g.course ? [g.course] : [])]), ...Object.values(GESTES).flatMap((t) => Object.values(t).flatMap((g) => [g.clip, ...(g.suite ? [g.suite] : [])]))];
-    this.chauffe = Promise.all([...this.bibs.values()].map((b) => b.chauffe(courants))).then(() => {});
+    this.chauffe = Promise.all([...this.bibs.values()].map((b) => b.chauffe(courants, this.tache))).then(() => {});
   }
-  private chauffe: Promise<void> = Promise.resolve();
+  private chauffe: Promise<void> = Promise.resolve(); private tache = (f: () => void) => this.ctx.tache ? this.ctx.tache(f) : Promise.resolve(f());
   corps(id: number): Body | undefined { return this.e.get(id)?.b ?? undefined; }
   get joueur(): HeroBody | null { return this.sim ? this.e.get(this.sim.player.id)?.h ?? null : null; }
 
@@ -47,7 +47,7 @@ export class ActorsSystem implements ViewSystem {
     if (space === 'monde') { for (const z of sim.world.spawns ?? []) if (Math.hypot(z.x - p.x, z.z - p.z) < 700) z.monsters.forEach((m) => noms.add(m)); } else for (const d of Object.values(MONSTERS)) if (d.dungeons?.includes(space as DungeonId)) noms.add(d.id);
     for (const a of sim.actors.values()) if (a.kind !== 'pnj' && a.kind !== 'joueur') noms.add(a.defId);
     const g = new THREE.Group(), l = await Promise.all([...noms].map(async (n) => { const d = MONSTERS[n]; if (!d || d.decor) return null; return this.modeles.charge(d.model, d.tint); }));
-    for (const m of l) if (m) { const b = new MonsterBody(this.ctx, m); g.add(b.root); (this.reserve.get(cleM(m.fiche.file, b)) ?? this.reserve.set(cleM(m.fiche.file, b), []).get(cleM(m.fiche.file, b))!).push(b); for (const x of m.morceaux) for (const t of [(x.mat as THREE.MeshStandardMaterial).map, (x.mat as THREE.MeshStandardMaterial).normalMap, (x.mat as THREE.MeshStandardMaterial).emissiveMap]) if (t) this.ctx.renderer.initTexture(t); await m.bib.chauffe(Object.values(m.fiche.clips)); }
+    for (const m of l) if (m) { const b = new MonsterBody(this.ctx, m); g.add(b.root); (this.reserve.get(cleM(m.fiche.file, b)) ?? this.reserve.set(cleM(m.fiche.file, b), []).get(cleM(m.fiche.file, b))!).push(b); for (const x of m.morceaux) for (const t of [(x.mat as THREE.MeshStandardMaterial).map, (x.mat as THREE.MeshStandardMaterial).normalMap, (x.mat as THREE.MeshStandardMaterial).emissiveMap]) if (t) this.ctx.renderer.initTexture(t); await m.bib.chauffe(Object.values(m.fiche.clips), this.tache); }
     if (g.children.length) await this.ctx.renderer.compileAsync(g, this.ctx.camera, this.ctx.scene).catch(() => {}); g.clear();
     this.synchro(sim); await Promise.race([Promise.all([...this.e.values()].map((x) => this.attente.get(x.id))), new Promise((ok) => setTimeout(ok, 8000))]);
   }
@@ -111,7 +111,7 @@ export class ActorsSystem implements ViewSystem {
     if (b instanceof ObjetBody) { b.update(dt); r.updateMatrix(); r.updateMatrixWorld(true); this.pose(r.position, a.radius * 1.25, op, sim); return; }
     // cadence : pleine près de la caméra, espacée au loin ou hors champ
     S.center.copy(r.position); S.center.y += a.height * 0.5; S.radius = Math.max(1.5, a.height * 1.4); const vu = this.champ.intersectsSphere(S), gros = a.height > 3 ? 1.8 : 1; const pas = joueur ? 1 : !vu ? (d < 30 ? 3 : 8) : d < 26 * gros ? 1 : d < 48 * gros ? 2 : d < 85 * gros ? 3 : 5; b.anime_ = (this.image + a.id) % pas === 0;
-    if (!joueur) b.detail(d > 30 * gros, d < 60 * gros);
+    if (!joueur) b.detail(d > 60 * gros ? 2 : d > 30 * gros ? 1 : 0, d < 60 * gros);
     const c = b.c; this.regarde(x, dt, sim, r.position, d); c.sol = d < 24 && c.mode === 'pied' && a.onGround ? x.sol : null;
     if (joueur && this.monture?.b) { this.monte(x.h!, a, dt, now, sim); this.pose(this.monture.b.root.position, a.loco === 'cheval' ? 1.15 : 2.4, 1, sim); return; }
     r.rotation.x = r.rotation.z = 0; b.update(dt, a, now, alpha); if (d < 70) this.pose(r.position, Math.max(0.34, a.radius) * 1.3, op * (1 - ef.uDiss.value), sim);
