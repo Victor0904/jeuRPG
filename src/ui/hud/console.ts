@@ -22,7 +22,7 @@ const CASES: { s: ActionSlot; cote: Rang; petit?: boolean }[] = [
   { s: 'potion', cote: 'gauche', petit: true }, { s: 'art', cote: 'gauche' }, { s: 's1', cote: 'gauche' }, { s: 's2', cote: 'gauche' },
   { s: 's3', cote: 'droite' }, { s: 's4', cote: 'droite' }, { s: 'ult', cote: 'droite' }, { s: 'dash', cote: 'droite', petit: true },
 ];
-interface CaseSort { s: ActionSlot; el: HTMLElement; icone: HTMLElement; crans: HTMLElement; niv: HTMLElement; pied: HTMLElement; id: string; etat: string; charges: number; reste: number; pretEl: HTMLElement; x: number; y: number; t: number; pret: number }
+interface CaseSort { s: ActionSlot; el: HTMLElement; icone: HTMLElement; crans: HTMLElement; niv: HTMLElement; manque: string; pied: HTMLElement; id: string; etat: string; charges: number; reste: number; pretEl: HTMLElement; x: number; y: number; t: number; pret: number }
 
 /** Rangée de statuts recyclés, partagée par la console et le cadre de cible. */
 export function rangeeStatuts(n: number, garde: (s: StatusInst) => boolean) {
@@ -55,9 +55,9 @@ export function creeConsole() {
   const incNom = h('span'), inc = barre('#d9b15a', { trace: false, encoches: false, classe: 'hud-inc' }), incante = h('div.hud-incante', null, incNom, inc.el);
   const voile = toile('hud-recharges', 41, 4.4);
   const cases: CaseSort[] = CASES.map(({ s, petit }) => {
-    const icone = h('span.icone'), cr = h('span.hud-charges'), niv = h('span.hud-niv'), pretEl = h('i.hud-pret'), pied = h('span.hud-pied', null, touche(s)), el = h('div.case.hud-case', { 'data-s': s, 'data-r': s === 'ult' ? 'laiton' : '' }, icone, cr, niv, pretEl, pied);
+    const icone = h('span.icone'), cr = h('span.hud-charges'), niv = h('span.hud-niv', null, h('small'), h('b')), pretEl = h('i.hud-pret'), pied = h('span.hud-pied', null, touche(s)), el = h('div.case.hud-case', { 'data-s': s, 'data-r': s === 'ult' ? 'laiton' : '' }, icone, cr, niv, pretEl, pied);
     if (petit) el.classList.add('petite'); if (s === 'ult') el.classList.add('ultime');
-    return { s, el, icone, niv, crans: cr, pied, id: '', etat: '', charges: -1, reste: 0, pretEl, x: 0, y: 0, t: 0, pret: 0 };
+    return { s, el, icone, niv, crans: cr, pied, id: '', etat: '', manque: '', charges: -1, reste: 0, pretEl, x: 0, y: 0, t: 0, pret: 0 };
   });
   const groupe = (r: Rang) => h('div.hud-cases', null, ...cases.filter((_, i) => CASES[i].cote === r).map((c) => c.el));
   const el = h('div.hud-console', null, incante, refus,
@@ -74,25 +74,29 @@ export function creeConsole() {
     const r = voile.c.getBoundingClientRect();
     for (const c of cases) { const b = c.el.getBoundingClientRect(); c.x = (b.left + b.width / 2 - r.left) * ecran.dpr; c.y = (b.top + b.height / 2 - r.top) * ecran.dpr; c.t = b.width * ecran.dpr; }
   }
+  /** niveaux des sorts à venir qui n'ont pas encore de case, du plus proche au plus lointain */
+  const aVenir = (sim: SimApi) => { const st = sim.state; return registry.data.classes[st.cls].abilities.filter((a) => a.level > st.level && !st.bar.includes(a.id)).map((a) => a.level).sort((a, b) => a - b); };
   function sorts(sim: SimApi) {
+    let libres: number[] | null = null;
     for (const c of cases) {
-      let id: string, ico: string, ecole, lvl = 0, etat = '', reste = 0, charges = -1, part = 0, max = 1;
+      let id: string, ico: string, ecole, manque = '', etat = '', reste = 0, charges = -1, part = 0, max = 1;
       if (c.s === 'potion') {
         const d = registry.data.consumables.potion_vie, n = sim.state.consumables.potion_vie ?? 0, pret = sim.player.cds.get('potion_vie')?.ready ?? 0;
         id = 'potion'; ico = d?.icon ?? 'item/potion_vie'; reste = Math.max(0, pret - sim.time); part = d?.cd ? reste / d.cd : 0; charges = n; etat = n ? '' : 'vide';
       } else {
         const o = sim.slot(c.s);
-        if (!o) { id = 'vide'; ico = 'vide/sort'; etat = 'vide'; }
+        if (!o) { id = 'vide'; ico = 'vide/sort'; etat = 'vide'; if (c.id !== 'vide' || !tic) libres ??= aVenir(sim); manque = libres ? String(libres.shift() ?? 'Libre') : c.manque; }
         else {
           id = o.def.id; ico = o.def.icon; ecole = o.def.school; max = o.def.charges ?? 1; charges = max > 1 ? o.charges : -1;
-          if (o.def.level > sim.state.level && /^Niveau/.test(o.why ?? '')) { etat = 'verrou'; lvl = o.def.level; }
+          if (o.def.level > sim.state.level && /^Niveau/.test(o.why ?? '')) { etat = 'verrou'; manque = String(o.def.level); }
           else if (o.cdLeft > 0) { reste = o.cdLeft; part = o.cd ? reste / o.cd : 0; }
           else if (max > 1 && o.charges < max) { reste = -1; part = o.cd ? Math.max(0, o.ready - sim.time) / o.cd : 0; }
           if (!etat && o.why && o.charges > 0) etat = 'manque';
         }
       }
       if (c.id !== id) { c.id = id; setIcon(c.icone, ico, ecole); }
-      if (c.etat !== etat) { c.etat = etat; c.el.dataset.e = etat; c.niv.textContent = lvl ? `Niv. ${lvl}` : ''; }
+      if (c.etat !== etat) { c.etat = etat; c.el.dataset.e = etat; }
+      if (c.manque !== manque) { c.manque = manque; const n = /\d/.test(manque); c.niv.children[0].textContent = n ? 'Niv.' : manque; c.niv.children[1].textContent = n ? manque : ''; }
       if (c.charges !== charges) { c.charges = charges; if (c.s === 'potion') c.crans.textContent = String(charges); else { c.crans.replaceChildren(...(charges < 0 ? [] : Array.from({ length: max }, (_, i) => h(i < charges ? 'i.plein' : 'i')))); } }
       if (c.reste > 0 && reste <= 0 && !etat) joue(c.pretEl, 'pret');
       c.reste = reste; c.pret = part;

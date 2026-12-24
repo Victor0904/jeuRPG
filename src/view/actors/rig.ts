@@ -106,17 +106,18 @@ export function convertir(c: THREE.AnimationClip, rig: Rig, src?: Rig): Clip {
   return new Clip(c.name, c.duration, n, ips, q, Int16Array.from(nt), t, Int16Array.from(ns), s);
 }
 
-/** Tous les clips d'un corps, adaptés à la demande puis gardés. */
+export type Tache = (f: () => void) => Promise<void>;
+/** Tous les clips d'un corps, adaptés à la demande puis gardés. maison : clips livrés dans le modèle, déjà posés sur ce squelette ; ils passent avant les communs. */
 export class Bibliotheque {
   private faits = new Map<string, Clip | null>();
-  constructor(public rig: Rig, private bruts: Map<string, THREE.AnimationClip>, private src?: Rig) {}
+  constructor(public rig: Rig, private bruts: Map<string, THREE.AnimationClip>, private src?: Rig, private maison?: Map<string, THREE.AnimationClip>) {}
   clip(nom: string): Clip | null {
     let c = this.faits.get(nom);
-    if (c === undefined) { const b = this.bruts.get(nom); c = b ? convertir(b, this.rig, this.src) : null; this.faits.set(nom, c); }
+    if (c === undefined) { const m = this.maison?.get(nom), b = m ?? this.bruts.get(nom); c = b ? convertir(b, this.rig, m ? undefined : this.src) : null; this.faits.set(nom, c); }
     return c;
   }
-  /** adapte d'avance les clips courants, par tranches de 5 ms, pour qu'aucun geste n'accroche la première fois */
-  async chauffe(noms: Iterable<string>) { let t = performance.now(); for (const n of new Set(noms)) { this.clip(n); if (performance.now() - t > 5) { await new Promise((ok) => setTimeout(ok, 0)); t = performance.now(); } } }
+  /** adapte d'avance les clips courants, un par travail de la file commune, pour qu'aucun geste n'accroche la première fois */
+  chauffe(noms: Iterable<string>, tache: Tache): Promise<unknown> { return Promise.all([...new Set(noms)].filter((n) => !this.faits.has(n)).map((n) => tache(() => { this.clip(n); }))); }
 }
 
 /** mélange b dans a : a = lerp(a, b, k × masque) sur les quaternions */

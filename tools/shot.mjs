@@ -7,10 +7,12 @@
 //   --timeout 60         secondes max pour que window.__ready passe à true
 //   --steps fichier.mjs  export default async (page, shot) => {...} pour un scénario complet
 //   --port 5190          serveur Vite déjà lancé (npm run dev)
+//   --dist dossier       sert ce dossier compilé au lieu du serveur Vite (ex. dist)
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
+import { servir } from './servir.mjs';
 
 const args = process.argv.slice(2), o = { w: 1600, h: 900, after: 400, timeout: 60, port: 5190, eval: [] }, pos = [];
 for (let i = 0; i < args.length; i++) {
@@ -19,6 +21,7 @@ for (let i = 0; i < args.length; i++) {
   else o[args[i].slice(2)] = args[++i];
 }
 const [url = '/', out] = pos;
+const serveur = o.dist ? await servir(o.dist) : null; if (serveur) o.port = serveur.port;
 const browser = await chromium.launch({
   channel: 'chromium', // « nouveau headless » : vrai GPU
   args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--force_high_performance_gpu',
@@ -55,5 +58,5 @@ try {
   if (out) await shot(out);
   console.log('GPU :', await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'aucun'; }));
   if (errs.size) { console.log('--- messages de la page'); for (const [s, n] of errs) console.log(n > 1 ? `(×${n})` : '', s); }
-} finally { await browser.close(); }
+} finally { await browser.close(); serveur?.ferme(); }
 process.exit(code);

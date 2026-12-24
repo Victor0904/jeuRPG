@@ -87,5 +87,7 @@ if (essai) {
   const zone = q.get('zone') ?? undefined, n = (k: string) => (q.has(k) ? +q.get(k)! : undefined);
   await api.nouvelle(essai as ClassId, { niveau: n('niveau'), zone, heure: n('heure'), meteo: (q.get('meteo') as Temps) ?? undefined, race: (q.get('race') as RaceId) ?? undefined, place: (n('place') as SaveSlot) ?? undefined, sexe: (q.get('sexe') as Sex) ?? undefined });
   if (q.has('donjon')) await api.donjon(q.get('donjon') as DungeonId); if (q.has('boss')) await api.boss(q.get('boss')!); if (q.has('robot')) api.robot(true);
+} else if (Number(sessionStorage.getItem('ambrelune.reprise'))) {                             // la carte graphique avait lâché : retour direct dans la partie
+  const place = Number(sessionStorage.getItem('ambrelune.reprise')) as SaveSlot; sessionStorage.removeItem('ambrelune.reprise'); await api.continuer(place).catch(() => jeu.titre());
 } else { const direct = sessionStorage.getItem('ambrelune.titre') === '1'; sessionStorage.removeItem('ambrelune.titre'); await jeu.titre(direct); }
 W.__ready = true;

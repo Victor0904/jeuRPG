@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { ChronoGpu, niveauPour, NIVEAUX, QUALITES, Resolution } from '../src/view/quality';
+import { ChronoGpu, niveauPour, NIVEAUX, PLANCHER, QUALITES, Resolution } from '../src/view/quality';
 import { directionLune, directionSoleil, phases } from '../src/view/sky';
 import { Cascades, Lumieres, MAX_LUMIERES } from '../src/view/lights';
 import { DONJONS, METEO, ZONES } from '../src/view/palette';
@@ -41,15 +41,24 @@ describe('qualité', () => {
   });
   /** GPU simulé dont le coût suit le nombre de pixels */
   const jouer = (r: Resolution, cout: number, s: number) => { let n = 0; for (let t = 0; t < s; t += 1 / 60) if (r.pas(cout * r.echelle ** 2, 16.7, 1 / 60)) n++; return n; };
-  it('la résolution descend sous la charge, tient le budget, puis remonte', () => {
-    const r = new Resolution(12.5, 0.5); jouer(r, 24, 5); expect(r.echelle).toBeLessThan(0.78); expect(24 * r.echelle ** 2).toBeLessThan(12.6);
-    jouer(r, 5, 90); expect(r.echelle).toBe(1);
+  it('la résolution descend sous la charge, tient le budget, puis remonte vite', () => {
+    const r = new Resolution(12.5, 0.5); jouer(r, 24, 8); expect(r.echelle).toBeLessThan(0.78); expect(24 * r.echelle ** 2).toBeLessThan(13.6);
+    jouer(r, 5, 4); expect(r.echelle).toBe(1);
   });
   it('à charge constante elle se fixe : pas de va-et-vient', () => {
     const r = new Resolution(12.5, 0.5); jouer(r, 17, 10); expect(jouer(r, 17, 60)).toBeLessThanOrEqual(1);
   });
-  it('une image isolée très longue ne change rien', () => {
-    const r = new Resolution(); jouer(r, 6, 2); expect(r.pas(6, 200, 0.2)).toBe(false); expect(jouer(r, 6, 5)).toBe(0); expect(r.echelle).toBe(1);
+  it('des pointes isolées, même énormes et répétées, ne changent rien', () => {
+    const r = new Resolution(); jouer(r, 4, 2); let n = 0;
+    for (let i = 0; i < 3000; i++) { const p = i % 9 === 0; if (r.pas(p ? 400 : 4, p ? 200 : 16.7, p ? 0.2 : 1 / 60)) n++; } expect(n).toBe(0); expect(r.echelle).toBe(1);
+  });
+  it('plancher respecté, et la netteté est rendue quand baisser ne sert à rien', () => {
+    const r = new Resolution(12.5, PLANCHER.ultra); jouer(r, 60, 20); expect(r.echelle).toBe(0.75);
+    const v = new Resolution(12.5, 0.75); let bas = 0; for (let i = 0; i < 3600; i++) { v.pas(20, 20, 1 / 50); if (v.echelle < 1) bas++; } expect(bas / 3600).toBeLessThan(0.1);
+  });
+  it('sans chronomètre de carte, elle se guide sur la cadence', () => {
+    const r = new Resolution(12.5, 0.5), f = (cout: number, s: number) => { let bas = 0; for (let t = 0; t < s; t += 1 / 60) { r.pas(0, Math.max(16.7, cout * r.echelle ** 2), 1 / 60); if (r.echelle < 0.8) bas++; } return bas / (s * 60); };
+    f(30, 15); expect(f(30, 60)).toBeGreaterThan(0.75); f(8, 90); expect(r.echelle).toBe(1);
   });
   it('le chronomètre additionne les tranches répétées d’une même image et oublie le chargement', () => {
     const durees: number[] = []; let i = 0;

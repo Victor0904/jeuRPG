@@ -1,9 +1,8 @@
 // Du Placement du monde à la pose affichée : teinte du feuillage selon le biome, mousse, neige ou sable posés dessus, souplesse au vent.
 import { Color } from 'three';
 import type { Biome, Placement, WorldData } from '../../world/types';
-import type { Piece } from './bibliotheque';
 
-/** 16 nombres par pose, directement envoyés à la carte graphique : lieu (4), sens (4), teinte et souplesse (4), couverture (4). */
+/** 16 nombres par pose : x, y, z, échelle ; cos et sin du lacet, phase 0..1, libre ; teinte et souplesse ; couverture et force. Version serrée pour la carte graphique : semis.ts. */
 export const PAS = 16;
 const lin = (h: string) => { const c = new Color(h); return [c.r, c.g, c.b] as const; }, srgb = (h: string) => { const c = new Color(h).convertLinearToSRGB(); return [c.r, c.g, c.b] as const; };
 type C3 = readonly [number, number, number];
@@ -27,8 +26,8 @@ const onde = (x: number, z: number) => 0.5 + 0.25 * Math.sin(x * 0.021 + 1.3 * M
 export function biomeDominant(w: WorldData, x: number, z: number): Biome { let b: Biome = 'prairie', m = 0; const o = w.biomeAt(x, z); for (const k in o) { const v = o[k as Biome]! * (k === 'montagne' ? 0.7 : k === 'ville' ? 0.2 : 1); if (v > m) { m = v; b = k as Biome; } } return b; }
 
 const T: [number, number, number] = [1, 1, 1], teintes = new Map<string, C3>();
-/** Écrit la pose dans d à partir de o. dIn, dOut sont remplis plus tard, par niveau de détail. */
-export function ecrirePose(d: Float32Array, o: number, w: WorldData, p: Placement, piece: Piece, pose = false) {
+/** Écrit la pose dans d à partir de o. */
+export function ecrirePose(d: Float32Array, o: number, w: WorldData, p: Placement, piece: { e: { sway?: 'herbe' | 'feuilles' }; lierre: boolean }, pose = false) {
   const b = biomeDominant(w, p.x, p.z), pal = PALETTES[b], cle = p.asset, h1 = hasard(p.x, p.z), h2 = hasard(p.z, p.x, 1);
   const arbre = piece.e.sway === 'feuilles', plante = piece.e.sway === 'herbe', torse = /Twisted|grand_arbre/.test(cle), pin = /Pine/.test(cle), nature = arbre || plante;
   T[0] = T[1] = T[2] = 1;
@@ -42,7 +41,7 @@ export function ecrirePose(d: Float32Array, o: number, w: WorldData, p: Placemen
   } else if (/Rock|rocher|falaise|menhir|RockPath|Pebble/.test(cle)) { if (b === 'desert' || b === 'volcan') t = undefined; const k = 0.86 + 0.2 * h2; for (let c = 0; c < 3; c++) T[c] = pal.roc[c] * k; }
   if (t) for (let c = 0; c < 3; c++) T[c] *= t[c];
   const gres = /gres|obelisque|tombeau|os_/.test(cle);
-  d[o] = p.x; d[o + 1] = p.y; d[o + 2] = p.z; d[o + 3] = p.s; d[o + 4] = Math.cos(p.yaw); d[o + 5] = Math.sin(p.yaw); d[o + 6] = -1; d[o + 7] = 1e6;
+  d[o] = p.x; d[o + 1] = p.y; d[o + 2] = p.z; d[o + 3] = p.s; d[o + 4] = Math.cos(p.yaw); d[o + 5] = Math.sin(p.yaw); d[o + 6] = hasard(p.x, p.z, 3); d[o + 7] = 0;
   d[o + 8] = T[0]; d[o + 9] = T[1]; d[o + 10] = T[2]; d[o + 11] = arbre ? (/calcine|Dead/.test(cle) ? 0.35 : 1) : 0;
   const c = gres && b !== 'neige' ? PALETTES.desert : pal; d[o + 12] = c.couvre[0]; d[o + 13] = c.couvre[1]; d[o + 14] = c.couvre[2]; d[o + 15] = c.force * (pose && b !== 'neige' ? 0.35 : 1) * (0.8 + 0.4 * h1);
 }

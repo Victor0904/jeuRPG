@@ -7,7 +7,7 @@ import { STYLE } from './gestes';
 import { Bibliotheque } from './rig';
 import { Etoffe } from './etoffe';
 import { GardeRobe, PALETTE, type HeroLook, type Habit } from './garderobe';
-import { matiereActeur, matiereHeros, nouveauxEffets, type Effets } from './materiau';
+import { eclaire, matiereActeur, matiereHeros, nouveauxEffets, type Effets } from './materiau';
 
 type Point = Parameters<Body['point']>[0];
 const OS_POINT: Record<Point, [string, number, number, number]> = { main_d: ['hand_r', 0, 0.1, 0], main_g: ['hand_l', 0, 0.1, 0], tete: ['Head', 0, 0.12, 0], torse: ['spine_03', 0, 0, 0], sol: ['root', 0, 0, 0], bouche: ['Head', 0, 0.03, 0.12], arme_bout: ['hand_r', 0, 0.1, 0.8], dos: ['spine_03', 0, 0, -0.2] };
@@ -65,7 +65,7 @@ export class HeroBody implements Body {
   }
   /** base de la lame en repère monde, pour les traînées d'arme */
   armeBase(out: THREE.Vector3) { const a = this.armes.arme; return a ? out.copy(a.base).applyMatrix4(a.o.matrix).applyMatrix4(this.root.matrixWorld) : this.point('main_d', out); }
-  flash(color: string, dur: number) { COUL.set(color); this.effets.uFlash.value.set(COUL.r, COUL.g, COUL.b, 1); this.eclat = this.eclatDur = Math.max(0.05, dur); }
+  flash(color: string, dur: number, impact?: THREE.Vector4) { eclaire(this.effets, color, impact); this.eclat = this.eclatDur = Math.max(0.05, dur); }
 
   /** dt = temps réel de l'image ; now = temps de simulation interpolé. La racine (position, lacet) est posée par ActorsSystem ou par l'appelant. */
   update(dt: number, a: Actor, now: number, _alpha = 1) {
@@ -103,8 +103,8 @@ export class HeroBody implements Body {
   private osMat(i: number, m: THREE.Matrix4) { const an = this.anime; return m.compose(P_.fromArray(an.wp, i * 3), Q_.fromArray(an.wq, i * 4), un); }
 
   /** niveau de détail : maillage allégé, ombre coupée au loin */
-  detail(loin: boolean, ombre: boolean) { if (this.habit && loin !== this.loin) { this.loin = loin; this.mesh.geometry = loin ? this.habit.loin : this.habit.geo; } this.mesh.castShadow = ombre; }
-  dissout(k: number) { this.effets.uDiss.value = k; if (k > 0.6) this.mesh.castShadow = false; }
+  detail(niveau: number, ombre: boolean) { const loin = niveau > 1; if (this.habit && loin !== this.loin) { this.loin = loin; this.mesh.geometry = loin ? this.habit.loin : this.habit.geo; } this.mesh.castShadow = ombre; for (const a of Object.values(this.armes)) a?.o.traverse((m) => { m.castShadow = ombre; }); }
+  dissout(k: number) { this.effets.uDiss.value = k; }
   dispose() { this.tour++; if (this.habit) this.garde.libere(this.habit); this.habit = null; this.mat.dispose(); this.sk.dispose(); this.pose(null, 'arme'); this.pose(null, 'gauche'); this.root.removeFromParent(); }
 }
-const RAD = Math.PI / 180, COUL = new THREE.Color(), P_ = new THREE.Vector3(), Q_ = new THREE.Quaternion(), V_ = new THREE.Vector3();
+const RAD = Math.PI / 180, P_ = new THREE.Vector3(), Q_ = new THREE.Quaternion(), V_ = new THREE.Vector3();

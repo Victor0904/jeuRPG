@@ -177,28 +177,38 @@ def basalte():
     return c, h * (1 - lisse(.02, .5, feu)), 60
 
 
+def bord_de(ident):
+    """1 sur les frontières entre blocs visibles, 0 ailleurs."""
+    return ((ident != np.roll(ident, 1, 0)) | (ident != np.roll(ident, 1, 1)) | (ident != np.roll(ident, -1, 0)) | (ident != np.roll(ident, -1, 1))).astype(np.float32)
+
+
 def roche():
-    # falaise taillée : gros blocs étirés en strates, éclats plus petits, fissures seulement entre certains blocs
-    a, ia = taille(3, 6, 81, .95, 6, .5); a, ia = deforme(70, 4, 82, a, ia)
-    b, ib = taille(8, 15, 83, 1., 6, .55); b, ib = deforme(30, 10, 84, b, ib)
-    c1, _ = taille(20, 34, 85, 1., 5, .5); c1 = deforme(14, 24, 86, c1)
-    h = .58 * a + .3 * b + .1 * c1 + .05 * bruit(10, 91, 4)
+    # falaise taillée : de grandes dalles à facettes planes, des éclats plus petits, quelques bancs en surplomb ; arêtes franches, fissures par endroits
+    a, ia = taille(3, 5, 281, 1.25, 5, .9); a, ia = deforme(34, 5, 82, a, ia)
+    b, ib = taille(6, 12, 283, 1.2, 5, .9); b, ib = deforme(20, 9, 84, b, ib)
+    c1, ic = taille(15, 26, 285, 1.1, 5, .8); c1 = deforme(10, 20, 86, c1)
+    y = Y + (bruit(2, 181, 3) - .5) * 420 + (bruit(9, 182, 3) - .5) * 60; ph = (y / N * 5) % 1                      # bancs : la roche avance peu à peu puis rentre d'un coup
+    banc = ph * lisse(1, .955, ph) * lisse(.3, .62, bruit(3, 183, 3)); ligne = lisse(.94, .965, ph) * lisse(1, .985, ph) * lisse(.35, .6, bruit(3, 183, 3))
+    h = .52 * a + .3 * b + .11 * c1 + .15 * (1 - banc) + .02 * bruit(14, 91, 3)
     lo, hi = np.percentile(h, (.3, 99.7)); h = np.clip((h - lo) / (hi - lo), 0, 1)
-    nx, ny = normale(flou(h, 3), 330); l = -nx * .5 - ny * .86
-    cible = melange(coul('#5d5549'), coul('#8d8373'), lisse(.1, .9, h))
-    cible = melange(cible, coul('#86705a'), bruit(3, 92, 4) * .4)
-    cible = cible * (.9 + .2 * par_cellule(ia, 93))[..., None] * (.93 + .14 * par_cellule(ib, 94))[..., None]
-    cible = melange(cible, coul('#37322f'), np.clip(-l * 1.1, 0, 1) * .8)
-    cible = melange(cible, coul('#c9bb9f'), np.clip(l * 1.05, 0, 1) * .62)
-    creux = np.clip((flou(h, 26) - h) * 4.5, 0, 1); cible = melange(cible, coul('#2b2624'), creux * .7)
+    fend = np.clip(flou(bord_de(ia), 3.2) * 7, 0, 1) * lisse(.42, .62, bruit(4, 87, 2)); fin = np.clip(flou(bord_de(ib), 2.) * 5, 0, 1) * lisse(.5, .7, bruit(6, 88, 2)); fend = np.maximum(fend, ligne)
+    h = h * (1 - .3 * fend) * (1 - .12 * fin)
+    nx, ny = normale(flou(h, 2), 420); l = -nx * .5 - ny * .86
+    cible = melange(coul('#625a4e'), coul('#8d8373'), lisse(.05, .85, h))
+    cible = melange(cible, coul('#86705a'), bruit(3, 92, 4) * .45)
+    cible = cible * (.9 + .2 * par_cellule(ia, 93))[..., None] * (.92 + .16 * par_cellule(ib, 94))[..., None]
+    cible = melange(cible, coul('#383330'), np.clip(-l * 1.1, 0, 1) * .78)
+    cible = melange(cible, coul('#c9bb9f'), np.clip(l * 1.05, 0, 1) * .6)
     t = Toile(cible, 0); t.h[:] = h
-    ang = np.arctan2(nx, -ny) + (bruit(4, 95, 2) - .5) * .7                     # le pinceau suit les arêtes
-    coups(t, cible, 6000, 110, 32, ang, 96, .035, 4, .015)
-    coups(t, cible, 16000, 50, 14, ang, 97, .05, 3, .012)
-    c = melange(t.c, kuwahara(t.c, 8), .65)
-    arete = np.clip((flou(h, 2) - flou(h, 10)) * 11, 0, 1)
-    c = melange(c, coul('#ded2b8'), arete * .5)
-    return np.clip(c, 0, 1), h, 95
+    ang = np.arctan2(nx, -ny) + (bruit(4, 95, 2) - .5) * .4                     # le pinceau suit les arêtes
+    coups(t, cible, 5000, 110, 34, ang, 96, .022, 4, 0)
+    coups(t, cible, 13000, 48, 14, ang, 97, .03, 3, 0)
+    c = melange(melange(cible, t.c, .7), kuwahara(t.c, 8), .6)
+    creux = np.clip((flou(h, 24) - h) * 4.5, 0, 1); c = melange(c, coul('#2b2624'), creux * .6)
+    c = melange(c, coul('#26211f'), fend * .72); c = melange(c, coul('#38322e'), fin * .5)
+    arete = np.clip((flou(h, 1.5) - flou(h, 8)) * 16, 0, 1) * lisse(-.1, .3, l)          # filet de lumière sur l'arête haute des dalles
+    c = melange(c, coul('#e2d6ba'), arete * .7)
+    return np.clip(c, 0, 1), h, 110
 
 
 def terre():
@@ -222,30 +232,29 @@ def terre():
 
 
 def pave():
-    bord, ident, mx, my = cellules(9, 11, 111, .5, True); bord, ident, mx, my = deforme(18, 10, 112, bord, ident, mx, my)
-    joint = 13
-    d = np.clip((bord - joint) / 52, 0, 1)
+    bord, ident, mx, my = cellules(14, 17, 111, .5, True); bord, ident, mx, my = deforme(13, 12, 112, bord, ident, mx, my)
+    joint = 7
+    d = np.clip((bord - joint) / 36, 0, 1)
     dome = np.sqrt(np.clip(1 - (1 - d) ** 2, 0, 1))
     a, b, c_ = (par_cellule(ident, s) - .5 for s in (113, 114, 115))
     pierre = lisse(joint - 3, joint + 5, bord)
-    h = pierre * (.42 + .4 * dome + .16 * c_ + (mx * a + my * b) / 90 * .12 + (bruit(9, 116, 4) - .5) * .12) + (1 - pierre) * (.14 + .1 * bruit(12, 117, 3))
-    r1 = par_cellule(ident, 118)
-    col = melange(melange(coul('#7b7367'), coul('#9a8f7d'), r1), coul('#8a7358'), lisse(.72, .95, par_cellule(ident, 119)))
-    col = col * (.86 + .26 * par_cellule(ident, 120))[..., None]
-    nx, ny = normale(flou(h, 3), 120)
+    h = pierre * (.5 + .3 * dome + .12 * c_ + (mx * a + my * b) / 60 * .08 + (bruit(12, 116, 4) - .5) * .1) + (1 - pierre) * (.3 + .1 * bruit(16, 117, 3))
+    col = melange(melange(coul('#7d7467'), coul('#90866f'), par_cellule(ident, 118)), coul('#85725a'), lisse(.75, .98, par_cellule(ident, 119)) * .8)
+    col = col * (.92 + .15 * par_cellule(ident, 120))[..., None] * (.93 + .14 * bruit(3, 127, 3))[..., None]
+    nx, ny = normale(flou(h, 3), 90)
     l = -nx * .7 - ny * .7
-    col = melange(col, coul('#4a453f'), np.clip(-l, 0, 1) * .62); col = melange(col, coul('#d6c9ad'), np.clip(l, 0, 1) * .55)
-    sol = melange(coul('#4b3d2a'), coul('#5e5a2f'), lisse(.45, .7, bruit(6, 121, 3)))
+    col = melange(col, coul('#544d44'), np.clip(-l, 0, 1) * .5); col = melange(col, coul('#c2b598'), np.clip(l, 0, 1) * .4)
+    sol = melange(coul('#5b4d39'), coul('#62603a'), lisse(.5, .8, bruit(6, 121, 3)))
     cible = melange(sol, col, pierre)
     t = Toile(cible, 0); t.h[:] = h
     ang = par_cellule(ident, 122) * np.pi
-    coups(t, cible, 6000, 58, 22, ang, 123, .05, 4, .015)
-    coups(t, cible, 12000, 34, 10, ang + .4, 124, .07, 3, .015)
-    t.c = melange(sol * (.85 + .3 * bruit(16, 125, 3))[..., None], t.c, lisse(joint - 6, joint + 1, bord))
-    tapis(t, 3000, 126, [coul('#3a4522'), coul('#66752f'), coul('#7f883c'), coul('#99984e')], long=(16, 34), larg=(5, 9), h=(.25, .5), champ=(1 - pierre) * lisse(.5, .75, bruit(6, 121, 3)))
-    c = melange(t.c, kuwahara(t.c, 5), .5)
-    h = np.clip(flou(np.where(pierre > .5, h, t.h * .8), 1.6), 0, 1)
-    return modele(c, h, 34, .14, .75, 14), h, 52
+    coups(t, cible, 9000, 42, 17, ang, 123, .03, 4, .01)
+    coups(t, cible, 15000, 26, 8, ang + .4, 124, .04, 3, .01)
+    t.c = melange(sol * (.88 + .24 * bruit(16, 125, 3))[..., None], t.c, lisse(joint - 5, joint + 1, bord))
+    tapis(t, 2200, 126, [coul('#4a5230'), coul('#66703a'), coul('#7a8042'), coul('#8d8a4e')], long=(11, 24), larg=(4, 7), h=(.35, .55), champ=(1 - pierre) * lisse(.55, .8, bruit(6, 121, 3)))
+    c = melange(t.c, kuwahara(t.c, 5), .55)
+    h = np.clip(flou(np.where(pierre > .5, h, t.h * .85), 1.6), 0, 1)
+    return modele(c, h, 26, .12, .45, 11), h, 34
 
 
 COUCHES = [herbe, automne, vase, sable, neige, basalte, roche, terre, pave]

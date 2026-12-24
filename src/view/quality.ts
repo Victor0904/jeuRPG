@@ -49,39 +49,48 @@ export async function detecter(renderer: THREE.WebGLRenderer, pixels: number): P
 }
 
 // ───────────── Résolution dynamique
-const PAS = [1, 0.92, 0.84, 0.77, 0.7, 0.64, 0.58, 0.5];
+const PAS = [1, 0.92, 0.84, 0.75, 0.67, 0.58, 0.5], FENETRE = 45;
+/** en dessous, l'image serait floue sans que le gain le justifie */
+export const PLANCHER: Record<QualityLevel, number> = { basse: 0.5, moyenne: 0.58, haute: 0.75, ultra: 0.75 };
+/** Médiane des dernières mesures : vingt images ratées d'affilée (compilation, envoi de texture, ramasse-miettes) ne la bougent pas. */
+class Mediane {
+  n = 0; private t = new Float32Array(FENETRE); private tri = new Float32Array(FENETRE);
+  ajoute(v: number) { this.t[this.n++ % FENETRE] = v; }
+  get pleine() { return this.n >= FENETRE; }
+  get valeur() { this.tri.set(this.t); return this.tri.sort()[FENETRE >> 1]; }
+}
 /**
- * Choisit l'échelle de rendu pour tenir la cadence. Une image isolée trop longue ne déclenche rien ; on descend vite, on remonte lentement,
- * et chaque remontée ratée double l'attente avant l'essai suivant : l'image ne « respire » pas.
+ * Choisit l'échelle de rendu pour tenir la cadence, d'après la médiane des trois derniers quarts de seconde. Descend d'un ou deux pas ; si la descente n'a presque rien
+ * rapporté (scène dominée par la géométrie, carte prise par un autre programme), rend la netteté et n'essaie plus pendant un moment. Remonte d'un coup à
+ * l'échelle que la carte peut tenir ; une remontée ratée double l'attente avant la suivante : l'image ne « respire » pas.
  */
 export class Resolution {
-  i = 0; private gpu = 0; private cadence = 0; private calme = 0; private repos = 0; private attente = 4; private essai = 0;
-  budget: number; min: number;
+  i = 0; budget: number; min: number;
+  private gpu = new Mediane(); private cadence = new Mediane(); private repos = 0; private calme = 0; private attente = 0.5; private essai = 0; private vaine = 0; private avant: { i: number; ms: number } | null = null;
   /** budget : ms de GPU visées par image ; min : échelle plancher */
-  constructor(budget = 12.5, min = 0.5) { this.budget = budget; this.min = min; }
+  constructor(budget = 13, min = 0.5) { this.budget = budget; this.min = min; }
   get echelle() { return Math.max(this.min, PAS[this.i]); }
-  /** gpuMs = temps GPU mesuré (0 si la mesure est impossible), frameMs = durée de l'image. Renvoie true si l'échelle vient de changer. */
+  /** gpuMs = dernière mesure de la carte (0 : pas de nouvelle mesure, ou mesure impossible), frameMs = durée de l'image. Renvoie true si l'échelle vient de changer. */
   pas(gpuMs: number, frameMs: number, dt: number): boolean {
     if (dt > 0.25) return false;                 // onglet masqué ou chargement : mesure sans valeur
-    const f = Math.min(1, dt * 5);
-    this.gpu += ((gpuMs || 0) - this.gpu) * f; this.cadence += (frameMs - this.cadence) * f;
-    this.repos -= dt; this.essai -= dt;
-    if (this.repos > 0) return false;
-    const avecGpu = this.gpu > 0.01;
-    const trop = avecGpu ? this.gpu > this.budget : this.cadence > 18.2;
-    if (trop && PAS[this.i] > this.min && this.i < PAS.length - 1) {
-      if (this.essai > 0) this.attente = Math.min(60, this.attente * 2);
-      // saute directement au pas voulu : le coût suit le nombre de pixels
-      const vise = avecGpu ? PAS[this.i] * Math.sqrt(this.budget * 0.9 / this.gpu) : 0;
-      do this.i++; while (this.i < PAS.length - 1 && PAS[this.i] > Math.max(vise, this.min));
-      return this.change(0.8);
+    this.repos -= dt; this.essai -= dt; this.vaine -= dt; if (this.repos > 0) return false;      // les images qui suivent un changement ne comptent pas
+    if (gpuMs > 0) this.gpu.ajoute(gpuMs); this.cadence.ajoute(frameMs);
+    const m = this.gpu.n ? this.gpu : this.cadence; if (!m.pleine || m.n % 6) return false;
+    const avecGpu = m === this.gpu, ms = m.valeur, trop = ms > (avecGpu ? this.budget : 18.2), a = this.avant; this.avant = null;
+    if (a && ms > a.ms * (1 - 0.35 * (1 - (PAS[this.i] / PAS[a.i]) ** 2))) { this.vaine = 25; return this.change(a.i); }
+    if (trop && this.echelle > this.min && this.i < PAS.length - 1 && this.vaine <= 0) {
+      if (this.essai > 0) this.attente = Math.min(20, this.attente * 2);
+      const vise = avecGpu ? PAS[this.i] * Math.sqrt(this.budget * 0.92 / ms) : 0; this.avant = { i: this.i, ms };
+      return this.change(this.i + (PAS[this.i + 1] > Math.max(vise, this.min) && avecGpu && this.i + 2 < PAS.length ? 2 : 1));
     }
-    const place = avecGpu ? this.i > 0 && this.gpu * (PAS[this.i - 1] / PAS[this.i]) ** 2 < this.budget * 0.82 : this.cadence < 17.2;
-    this.calme = place && !trop ? this.calme + dt : 0;
-    if (this.i > 0 && this.calme > this.attente) { this.i--; this.essai = 5; return this.change(1.5); }
-    return false;
+    if (!this.i) return false;
+    // la meilleure échelle qui tiendrait dans le budget si le coût suivait les pixels (en vrai, il monte moins vite)
+    let j = this.i; if (avecGpu) while (j > 0 && ms * (PAS[j - 1] / PAS[this.i]) ** 2 < this.budget * 0.88) j--; else if (ms < 17.2) j--;
+    this.calme = j < this.i ? this.calme + 6 * dt : 0;
+    if (j === this.i || this.calme < (avecGpu ? this.attente : this.attente * 6)) return false;
+    if (this.essai < -30) this.attente = 0.5; this.essai = 5; return this.change(j);
   }
-  private change(repos: number) { this.repos = repos; this.calme = 0; return true; }
+  private change(i: number) { this.i = i; this.repos = 0.25; this.calme = 0; this.gpu.n = this.cadence.n = 0; return true; }
 }
 
 // ───────────── Temps GPU
@@ -90,7 +99,8 @@ export class Resolution {
  * ferme la tranche en cours et en ouvre une autre : on obtient le coût de chaque étape.
  */
 export class ChronoGpu {
-  ms = 0; tranches: Record<string, number> = {}; detail = false; pire = 0;
+  /** moyenne glissante, et dernière mesure brute (0 si aucune n'est arrivée depuis la dernière lecture) */
+  ms = 0; private brut = 0; tranches: Record<string, number> = {}; detail = false; pire = 0;
   private gl: WebGL2RenderingContext; private ext: any; private libres: WebGLQuery[] = []; private file: { q: WebGLQuery; nom: string; image: number }[] = [];
   private ouverte = false; private image = 0; private somme = 0; private imageSomme = -1; private partiel: Record<string, number> = {}; private ignore = -1;
   constructor(renderer: THREE.WebGLRenderer) {
@@ -98,6 +108,7 @@ export class ChronoGpu {
     this.ext = this.gl.getExtension('EXT_disjoint_timer_query_webgl2');
   }
   get disponible() { return !!this.ext; }
+  prend() { const b = this.brut; this.brut = 0; return b; }
   private ouvre(nom: string) {
     const q = this.libres.pop() ?? this.gl.createQuery()!;
     this.gl.beginQuery(this.ext.TIME_ELAPSED_EXT, q); this.ouverte = true;
@@ -119,9 +130,9 @@ export class ChronoGpu {
     }
   }
   private note(ms: number) {
-    this.ms = this.ms ? this.ms * 0.9 + ms * 0.1 : ms; this.pire = Math.max(this.pire, ms);
+    this.brut = ms; this.ms = this.ms ? this.ms * 0.9 + ms * 0.1 : ms; this.pire = Math.max(this.pire, ms);
     if (this.detail) for (const n in this.partiel) { this.tranches[n] = (this.tranches[n] ?? this.partiel[n]) * 0.9 + this.partiel[n] * 0.1; this.partiel[n] = 0; }
   }
   /** oublie le passé : à appeler après un chargement, dont les images géantes fausseraient la moyenne et le pire */
-  oublier() { this.ms = this.pire = this.somme = 0; this.imageSomme = -1; this.tranches = {}; this.partiel = {}; this.ignore = this.image; }
+  oublier() { this.ms = this.brut = this.pire = this.somme = 0; this.imageSomme = -1; this.tranches = {}; this.partiel = {}; this.ignore = this.image; }
 }

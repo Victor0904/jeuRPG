@@ -4,10 +4,10 @@ import type { Sim } from '../sim/sim';
 import type { DungeonId, SimEvent, ZoneId } from '../sim/types';
 import type { DungeonData, WorldData } from '../world/types';
 import type { Quality, QualityLevel, SharedUniforms, ViewCtx, ViewSystem } from './types';
-import { creerAssets, type AssetsPlus } from './assets';
+import { creerAssets, Prechauffe, type AssetsPlus } from './assets';
 import { Cascades, GLSL_LUMIERES, GLSL_LUMIERES_PARS, GLSL_OMBRES, Lumieres } from './lights';
 import { Post } from './post';
-import { ChronoGpu, detecter, QUALITES, Resolution } from './quality';
+import { ChronoGpu, detecter, PLANCHER, QUALITES, Resolution } from './quality';
 import { Ciel, GLSL_BRUME } from './sky';
 import { Intemperies } from './weather';
 import { METEO } from './palette';
@@ -129,17 +129,21 @@ function injecter(sh: { vertexShader: string; fragmentShader: string; uniforms: 
 }
 const definesVent = (m: THREE.Material, o: Options) => `#define R_VENT ${VENT[o.wind!]}\n#define R_HAUT ${(o.haut ?? 1.45).toFixed(3)}\n${m.alphaTest > 0 || m.side === THREE.DoubleSide ? '#define R_FEUILLE\n' : ''}`;
 
-// Une ombre portée doit suivre le vent. three lit `customDepthMaterial` sur l'objet ; on le fait suivre depuis le matériau, pour que
-// chaque module n'ait rien à faire de plus que ctx.prepare(). Sans vent, un matériau par genre d'objet : three n'en a qu'un pour tous, et
-// recalculerait son programme à chaque passage d'un maillage simple à un maillage instancié ou animé (10 fois par image dans l'atelier).
-// Les découpes (alphaTest) gardent le mécanisme de three, qui en fait déjà une copie par matériau.
-const PROFONDEURS = Array.from({ length: 5 }, () => new THREE.MeshDepthMaterial());
+// Une ombre portée doit suivre le vent et les découpes. three lit `customDepthMaterial` sur l'objet ; on le fait suivre depuis le matériau, pour que chaque
+// module n'ait rien à faire de plus que ctx.prepare(). Un matériau de profondeur par genre d'objet (et par face) : three n'en a qu'un pour tous, et recalculerait
+// son programme à chaque passage d'un maillage simple à un maillage instancié ou animé, avec parfois une compilation en pleine partie.
+const genre = (o: any) => (o.isBatchedMesh ? 3 : o.isSkinnedMesh ? (o.geometry.morphAttributes.position ? 4 : 2) : o.isInstancedMesh ? 1 : 0);
+const PROFONDEURS = Array.from({ length: 15 }, () => Object.defineProperties(new THREE.MeshDepthMaterial(), { map: { get: () => null, set() {} }, alphaMap: { get: () => null, set() {} } }) as THREE.MeshDepthMaterial);
+/** matériaux de profondeur propres à une matière (vent, découpe), par genre d'objet */
+const PROPRES = new WeakMap<THREE.Material, { vent?: () => THREE.MeshDepthMaterial; l: THREE.MeshDepthMaterial[] }>();
+const propres = (m: THREE.Material, vent?: () => THREE.MeshDepthMaterial) => { const p = { vent, l: [] as THREE.MeshDepthMaterial[] }; PROPRES.set(m, p); m.addEventListener('dispose', () => { p.l.forEach((x) => x.dispose()); p.l.length = 0; }); return p; };
 Object.defineProperty(THREE.Mesh.prototype, 'customDepthMaterial', {
   configurable: true,
   get(this: any) {
     if (this._profondeur) return this._profondeur;
     const m = this.material; if (!m || Array.isArray(m)) return undefined;
-    return m.userData.r_profondeur ?? (m.alphaTest > 0 || m.alphaMap ? undefined : PROFONDEURS[this.isBatchedMesh ? 3 : this.isSkinnedMesh ? (this.geometry.morphAttributes.position ? 4 : 2) : this.isInstancedMesh ? 1 : 0]);
+    const g = genre(this); let p = PROPRES.get(m); if (!p && !(m.alphaTest > 0 || m.alphaMap)) return PROFONDEURS[g * 3 + (m.shadowSide ?? m.side)];
+    p ??= propres(m); return (p.l[g] ??= p.vent?.() ?? new THREE.MeshDepthMaterial());
   },
   set(this: any, v) { this._profondeur = v; },
 });
@@ -190,10 +194,11 @@ export async function createStage(o: StageOptions): Promise<Stage> {
     m.customProgramCacheKey = () => cle;
     m.shadowSide ??= m.side === THREE.DoubleSide ? THREE.DoubleSide : THREE.FrontSide;
     if (op.wind) {
-      const p = new THREE.MeshDepthMaterial();
-      p.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, uniformes); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${definesVent(m, op)}${GLSL_VENT_PARS}`).replace('#include <project_vertex>', GLSL_PROJETTE); };
-      p.customProgramCacheKey = () => 'ombre|' + cle;
-      m.userData.r_profondeur = p; m.addEventListener('dispose', () => p.dispose());
+      propres(m, () => {
+        const p = new THREE.MeshDepthMaterial(); p.customProgramCacheKey = () => 'ombre|' + cle;
+        p.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, uniformes); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${definesVent(m, op)}${GLSL_VENT_PARS}`).replace('#include <project_vertex>', GLSL_PROJETTE); };
+        return p;
+      });
     }
     m.needsUpdate = true;
     return m;
@@ -202,18 +207,25 @@ export async function createStage(o: StageOptions): Promise<Stage> {
   const sm = renderer.shadowMap, dessinerOmbres = sm.render.bind(sm) as (l: any[], s: THREE.Scene, c: THREE.Camera) => void, lampes = [{ shadow: cascades, name: 'cascades' }], avecAbri = [...lampes, { shadow: meteo.abri, name: 'abri' }];
   let ombres = false, abri = false;
   (sm as any).render = (_l: any, s: THREE.Scene, c: THREE.Camera) => {
+    if (c === chauffe.camera) { sm.enabled = true; chauffe.ombres(dessinerOmbres as never); sm.enabled = false; return; }
     if (!ombres || c !== camera) return;
     ombres = false; chrono.marque('ombres'); sm.enabled = true; dessinerOmbres(abri ? avecAbri : lampes, s, c); sm.enabled = false; chrono.marque('scène');
   };
 
-  const assets = creerAssets(renderer, o.assetsBase);
-  const ctx: Stage['ctx'] = { renderer, scene, camera, assets, quality, shared, world: o.world, prepare, light: lumieres.ajoute, shake };
-  let ew = 0, eh = 0, dtVu = 0.016, appels = 0, triangles = 0, solY = 0, dernier = performance.now(), espace: { heightAt(x: number, z: number): number } = o.world;
+  // ── travaux étalés et préchauffe. Pendant une partie, un objet posé dans la scène sans avoir été préparé patiente à côté, quelques images, au lieu de figer le jeu.
+  let enJeu = false; const passes = new WeakSet<THREE.Object3D>();
+  const assets = creerAssets(renderer, o.assetsBase, () => !enJeu), chauffe = new Prechauffe(renderer, scene, assets), antichambre = new THREE.Group();
+  scene.addEventListener('childadded', ({ child }) => {
+    if (!enJeu || passes.has(child) || !chauffe.froid(child)) return;
+    antichambre.add(child); void chauffe.objet(child).catch((e) => console.warn('préchauffe manquée', child.name, e)).then(() => { passes.add(child); if (child.parent === antichambre) scene.add(child); });
+  });
+  const ctx: Stage['ctx'] = { renderer, scene, camera, assets, quality, shared, world: o.world, prepare, light: lumieres.ajoute, shake, prechauffe: (x) => chauffe.objet(x), tache: assets.tache };
+  let ew = 0, eh = 0, echelle = 0, dtVu = 0.016, appels = 0, triangles = 0, solY = 0, dernier = performance.now(), espace: { heightAt(x: number, z: number): number } = o.world;
   const dimensionner = () => {
     ew = W(); eh = H(); renderer.setSize(ew, eh, false); camera.aspect = ew / eh; camera.updateProjectionMatrix();
-    const e = quality.pixelRatio * (resolution.fixe ?? resolution.echelle); post.taille(Math.max(64, Math.round(ew * e / 2) * 2), Math.max(64, Math.round(eh * e / 2) * 2), ew, eh);
+    echelle = resolution.fixe ?? resolution.echelle; const e = quality.pixelRatio * echelle; post.taille(Math.max(64, Math.round(ew * e / 2) * 2), Math.max(64, Math.round(eh * e / 2) * 2), ew, eh);
   };
-  const appliquer = () => { cascades.regler(quality); ciel.regler(quality); meteo.regler(quality); lumieres.regler(quality); post.regler(quality); dimensionner(); };
+  const appliquer = () => { resolution.min = PLANCHER[quality.level]; cascades.regler(quality); ciel.regler(quality); meteo.regler(quality); lumieres.regler(quality); post.regler(quality); dimensionner(); };
   const ro = new ResizeObserver(dimensionner); ro.observe(o.root);
   appliquer(); ciel.maj(0, 12, 'clair', 0, 'valdore', 0);
 
@@ -242,7 +254,7 @@ export async function createStage(o: StageOptions): Promise<Stage> {
       }
     },
     enter(space: 'monde' | DungeonId, data: WorldData | DungeonData, sim: Sim) {
-      const p = sim.player?.pos ?? { x: 0, z: 0 }, zone: ZoneId = space === 'monde' ? o.world.zoneAt(p.x, p.z) : 'valdore'; espace = data; solY = data.heightAt(p.x, p.z);
+      enJeu = false; const p = sim.player?.pos ?? { x: 0, z: 0 }, zone: ZoneId = space === 'monde' ? o.world.zoneAt(p.x, p.z) : 'valdore'; espace = data; solY = data.heightAt(p.x, p.z);
       ciel.lieu(space === 'monde' ? null : (data as DungeonData).theme, zone);
       const m = METEO[sim.weather.kind], dehors = space === 'monde' ? sim.weather.k : 0; meteo.installer(m.mouille * dehors, m.blanc * dehors);
       ciel.maj(0, sim.hour, sim.weather.kind, sim.weather.k, zone, solY); cascades.toutRefaire();
@@ -252,7 +264,7 @@ export async function createStage(o: StageOptions): Promise<Stage> {
     teleported() { cascades.toutRefaire(); },
     render(dt) {
       const t = performance.now(), ms = t - dernier; dernier = t; dt = Math.min(dt, 0.1);
-      if (resolution.fixe === undefined && resolution.pas(chrono.ms, ms, ms / 1000)) dimensionner();
+      if (resolution.fixe === undefined) resolution.pas(chrono.prend(), ms, ms / 1000); if (echelle !== (resolution.fixe ?? resolution.echelle)) dimensionner();
       renderer.info.reset(); renderer.autoClear = false; chrono.debut('ciel'); ciel.dessiner(); chrono.marque('préparation');
       // secousse : posée sur la caméra juste pour ce rendu
       posCam.copy(camera.position); rotCam.copy(camera.quaternion);
@@ -260,6 +272,7 @@ export async function createStage(o: StageOptions): Promise<Stage> {
         secReste -= dt; const k = Math.max(0, secReste / secDuree), f = secForce * k * k, T = shared.uTime.value;
         eS.set(bruitS(T, 1) * f * 0.035, bruitS(T, 2) * f * 0.03, bruitS(T, 3) * f * 0.045); camera.quaternion.multiply(qS.setFromEuler(eS)); camera.position.y += bruitS(T, 4) * f * 0.12;
       }
+      if (antichambre.children.length) antichambre.updateMatrixWorld();
       scene.updateMatrixWorld(); camera.getWorldDirection(avant); scene.matrixWorldAutoUpdate = false;
       lumieres.maj(dt, camera, avant, ciel.jour); cascades.prepare(camera, ciel.dirLumiere); meteo.maj(dt, camera, solY, post.hdr.height);
       uniformes.r_pluie.value = ciel.temps.pluie; abri = meteo.precipite && !ciel.donjon && meteo.abri.prepare(dt, camera.position);
@@ -274,11 +287,11 @@ export async function createStage(o: StageOptions): Promise<Stage> {
       // la météo et la voûte sont compilées même si elles sont invisibles : aucun à-coup à la première averse
       const caches: THREE.Object3D[] = [], hors: THREE.Object3D[] = [];
       scene.traverse((x) => { if (!x.visible) { caches.push(x); x.visible = true; } if (x.frustumCulled) { hors.push(x); x.frustumCulled = false; } });
-      renderer.setRenderTarget(post.hdr);
-      await renderer.compileAsync(scene, camera);
+      const l: THREE.Mesh[] = []; scene.traverse((x) => { if ((x as THREE.Mesh).material) l.push(x as THREE.Mesh); });
+      await chauffe.programmes(l, scene, camera);
       cascades.toutRefaire(); stage.render(dtVu);                    // un vrai rendu, sans tri par le champ : ombres, textures et géométries comprises
       for (const x of caches) x.visible = false; for (const x of hors) x.frustumCulled = true;
-      cascades.toutRefaire(); stage.render(dtVu); dernier = performance.now(); chrono.oublier();
+      cascades.toutRefaire(); stage.render(dtVu); dernier = performance.now(); chrono.oublier(); enJeu = true;
     },
     stats: () => ({ niveau: quality.level, echelle: resolution.fixe ?? resolution.echelle, largeur: post.hdr.width, hauteur: post.hdr.height, gpu: chrono.ms, gpuPire: chrono.pire, tranches: chrono.tranches, appels, triangles, lumieres: lumieres.total }),
     dispose() { ro.disconnect(); assets.dispose(); renderer.dispose(); canvas.remove(); },

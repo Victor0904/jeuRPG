@@ -37,7 +37,7 @@ function cadre(boss: boolean) {
       if (!a) return;
       if (a.id !== id) {
         id = a.id; tic = 1; passees = valeur = -1; vie.met(0); el.dataset.rang = a.faction === 'heros' ? 'allie' : a.rank;
-        nom.textContent = a.name; sous.textContent = titre ?? ([RANG[a.rank], ...(a.affixes.length ? a.affixes.map((x) => AFFIXES[x]?.name ?? x) : [registry.data.monsters[a.defId]?.name])].filter((x) => x && x !== a.name).join(' · ')); niveau.textContent = String(a.level); setIcon(rang, 'rang/' + a.rank);
+        nom.textContent = a.name; sous.textContent = titre ?? ([RANG[a.rank], ...(a.affixes.length ? a.affixes.map((x) => AFFIXES[x]?.name ?? x) : [registry.data.monsters[a.defId]?.name])].filter((x) => x && x !== a.name).join(' · ')); niveau.textContent = String(a.level); rang.hidden = a.rank === 'normal'; if (!rang.hidden) setIcon(rang, 'rang/' + a.rank);   // un simple loup n'a droit qu'à un écu
         const e = a.level - sim.state.level; niveau.dataset.ecart = e > 3 ? 'fort' : e > 0 ? 'dur' : e < -4 ? 'facile' : '';
         affixes.replaceChildren(...a.affixes.map((x) => icon('affixe/' + x)));
         points = boss ? seuils(a.defId) : []; marques.replaceChildren(...points.map((p) => h('i', { style: `left:${p * 100}%` })));
@@ -65,6 +65,7 @@ export function creeCible() {
       if (e.t === 'boss_debut') bossId = e.id;
       else if (e.t === 'boss_fin' && e.id === bossId) garde = 1.6;
       else if (e.t === 'phase' && e.id === bossId) joue(boss.el, 'niveau');
+      else if (e.t === 'rompu') { if (e.id === bossId) joue(boss.el, 'choc'); else if (e.id === vue) joue(cible.el, 'choc'); }
       else if (e.t === 'espace') bossId = 0;
       else if (e.t === 'disparait' && e.id === bossId && !sim.actors.has(e.id)) bossId = 0;
     },

@@ -63,7 +63,9 @@
 .creation > .fond { filter: saturate(.9); transform: scale(1.02); } .creation > .fond + .fond { transition: opacity .55s; }
 .creation-ombre { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(14 9 6 / .88), rgb(14 9 6 / .45) 30%, transparent 46%, transparent 62%, rgb(14 9 6 / .5)), linear-gradient(0deg, rgb(14 9 6 / .85), transparent 22%, transparent 78%, rgb(14 9 6 / .7)); }
 .creation-scene, .vitrine { position: absolute; inset: 0; } .vitrine { cursor: grab; touch-action: none; } .vitrine:active { cursor: grabbing; }
-.vitrine-toile { width: 100%; height: 100%; opacity: 0; transition: opacity .35s; } .vitrine-toile.pret { opacity: 1; }
+.vitrine { animation: e-entre .45s ease-out; } .vitrine-toile { width: 100%; height: 100%; }
+/* avant le héros : la lumière est déjà là, et le rond d'ombre où il va poser les pieds */
+.creation-attente { position: absolute; left: 46%; top: 6%; bottom: 8%; width: 34rem; translate: -50%; transition: opacity .6s; background: radial-gradient(50% 6% at 50% 92%, rgb(255 208 138 / .34), transparent), radial-gradient(38% 62% at 50% 52%, rgb(255 202 128 / .2), transparent); animation: cr-attend 1.6s ease-in-out infinite alternate; } .creation-attente.sort { opacity: 0; animation: none; } @keyframes cr-attend { from { opacity: .45; } }
 .creation-repli { position: absolute; left: 46%; top: 50%; transform: translate(-50%, -50%); width: 22rem; height: 22rem; padding: 2rem; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--classe) 40%, #1b1510), #17110c 70%); background-clip: content-box; }
 .creation-repli::after { content: ''; position: absolute; inset: 0; background: url('../hud/matieres/portrait.webp') center / 100% 100%; } .creation-repli .icone { width: 100%; height: 100%; }
 .creation > header { position: absolute; left: 3rem; right: 3rem; top: 1.75rem; display: flex; align-items: flex-end; gap: 2.5rem; border-bottom: 1px solid rgb(201 150 63 / .5); pointer-events: none; } .creation > header > * { pointer-events: auto; }

@@ -3,18 +3,20 @@
 import type { Entrees } from './input/index';
 import type { Commande } from './input/reglages';
 import { Robot, type OptionsRobot } from './bot/robot';
+import { registry } from './sim/api';
 import { wrap } from './sim/math';
 import type { Creation } from './sim/progress';
 import type { SaveSlot } from './sim/save';
 import type { Sim } from './sim/sim';
-import type { DungeonId, Intent, PlayerState, SimEvent, Vec3 } from './sim/types';
+import type { Actor, DungeonId, Intent, PlayerState, SimEvent, Vec3 } from './sim/types';
+import type { ActorsSystem, Vitrine } from './view/actors/index';
 import type { CameraJeu } from './view/camera';
 import type { Stage } from './view/stage';
 import type { ViewSystem } from './view/types';
 import type { Fenetres, NomFenetre } from './ui/panels/index';
 import type { Hud } from './ui/hud/index';
 import type { Chargement } from './ui/screens/chargement';
-import type { WorldData } from './world/types';
+import type { Npc, WorldData } from './world/types';
 
 const PAS = 1 / 60, MAX_PAS = 5, SAUVEGARDE = 60;
 type Module = Record<string, any>;
@@ -25,6 +27,7 @@ export async function charge<T extends object = Module>(chemin: string): Promise
   try { return (await f()) as T; } catch (e) { console.error(`module en panne : ${chemin}`, e); return null; }
 }
 
+const AUBEPIN: Creation = { name: 'Aubépin', cls: 'guerrier', race: 'humain', sex: 'f', look: { skin: 1, hair: 1, hairColor: '#7a3b1f', eyes: '#4f7a5a' } };
 const ECRANS = { menu: 'creeMenu', carte: 'creeCarte', quetes: 'creeQuetes', codex: 'creeCodex', fin: 'creeFin' };
 type Plein = keyof typeof ECRANS;
 export type Etat = 'titre' | 'creation' | 'chargement' | 'jeu';
@@ -59,10 +62,11 @@ export class Jeu {
   vitesse = 1;
   private monde: Promise<WorldData> | null = null; private pretA: Promise<void> | null = null; private chargement: Chargement | null = null;
   private avant = 0; private reste = 0; private menu: { ferme(): void } | null = null; private sale = 0; private figeA = 0; private lieu: 'monde' | DungeonId = 'monde';
-  private fautes = new Map<string, number>(); private rates = 0; private suivant: 'monde' | DungeonId | null = null; private invincible = false; private vide: Intent = { mx: 0, mz: 0, aimYaw: 0, aimPitch: 0, sprint: false, up: false, down: false, pressed: new Set(), held: new Set(), released: new Set() };
+  private fautes = new Map<string, number>(); private rates = 0; private suivant: 'monde' | DungeonId | null = null; private invincible = false; private acteurs: ActorsSystem | null = null; private vide: Intent = { mx: 0, mz: 0, aimYaw: 0, aimPitch: 0, sprint: false, up: false, down: false, pressed: new Set(), held: new Set(), released: new Set() };
 
   constructor(readonly toile: HTMLElement, readonly racine: HTMLElement, private voile: HTMLElement, private panne: HTMLElement) {
-    addEventListener('pagehide', () => this.sauve()); document.addEventListener('visibilitychange', () => { if (document.hidden) { this.sauve(); if (this.etat === 'jeu' && !this.robot) this.ouvreMenu(); } });
+    addEventListener('pagehide', () => this.sauve()); document.addEventListener('visibilitychange', () => { if (document.hidden) { this.sauve(); if (this.etat === 'jeu' && !this.robot) this.ouvreMenu(); } else this.avant = performance.now(); });
+    registry.systems.push({ name: 'interlocuteur', interact: (s, id, kind) => { if (kind === 'pnj' && s === this.sim) this.parle = id; return false; } });
     requestAnimationFrame(this.image);
   }
 
@@ -71,44 +75,54 @@ export class Jeu {
   private accueil: { ferme(): void } | null = null;
   async titre(direct = false) {
     this.etat = 'titre'; void this.charges(); void charge<typeof import('./audio/index')>('audio/index').then((a) => a?.creeSon().titre()); const m = await charge<typeof import('./ui/screens/titre')>('ui/screens/titre');
-    if (!m) { await this.lance(await this.heros({ name: 'Aubépin', cls: 'guerrier', race: 'humain', sex: 'f', look: { skin: 1, hair: 1, hairColor: '#7a3b1f', eyes: '#4f7a5a' } }), 1); return; }
-    const e = this.accueil = m.creeTitre(this.racine, { direct, version: 'Version 1.0', joue: (n, s) => void this.lance(s, n), cree: (n) => { e.ferme(); void this.creation(n); }, options: () => void this.options() });
-    this.leve();
+    if (!m) { await this.lance(await this.heros(AUBEPIN), 1); return; }
+    const e = this.accueil = m.creeTitre(this.racine, { direct, version: 'Version 1.0', joue: (n, s) => void this.lance(s, n, true), cree: (n) => { e.ferme(); void this.creation(n); }, options: () => void this.options() });
+    this.leve(); void this.anticipe();
   }
   private async creation(place: SaveSlot) {
     this.etat = 'creation'; const m = await charge<typeof import('./ui/screens/creation')>('ui/screens/creation'); if (!m) return this.titre(true);
-    const e = this.accueil = m.creeCreation(this.racine, { fait: (c) => void this.heros(c).then((s) => this.lance(s, place)), retour: () => { e.ferme(); void this.titre(true); } });
+    const e = this.accueil = m.creeCreation(this.racine, { fait: (c) => void this.heros(c).then((s) => this.lance(s, place, true)), retour: () => { e.ferme(); void this.titre(true); } });
   }
   private async heros(c: Creation) { return (await charge<typeof import('./sim/progress')>('sim/progress'))!.newState(c); }
   private leve() { this.voile.classList.add('leve'); }
   private baisse() { this.voile.classList.remove('leve'); return new Promise((ok) => setTimeout(ok, 300)); }
 
   // ───────────── Préparation : une seule fois par page
-  /** va chercher le code et le monde pendant que le joueur lit le titre, sans toucher à la carte graphique */
   private charges() { return (this.monde ??= charge<typeof import('./world/world')>('world/world').then((m) => m!.loadWorld())); }
   private prepare() { return (this.pretA ??= this.prepareTout()); }
   private async prepareTout() {
-    const [world, st, inp] = await Promise.all([this.charges(), charge<typeof import('./view/stage')>('view/stage'), charge<typeof import('./input/index')>('input/index'), charge('sim/index')]);
-    if (!st) throw new Error('Le rendu (src/view/stage.ts) est introuvable.');
-    const stage = (this.stage = await st.createStage({ root: this.toile, world, niveau: 'auto' })), ctx = stage.ctx;
-    if (inp) { const e = (this.entrees = new inp.Entrees(new inp.Profil())); e.branche(ctx.renderer.domElement); e.surCommande = (c) => this.commande(c); }
-    const [ter, eau, dec, don, act, cam, vfx, hud] = await Promise.all([
+    // tout le code part en même temps ; le relief et les lots du décor, longs à décoder, dès que la carte graphique répond
+    const code = Promise.all([
       charge<typeof import('./view/terrain/index')>('view/terrain/index'), charge<typeof import('./view/water')>('view/water'), charge<typeof import('./view/decor/index')>('view/decor/index'), charge<typeof import('./view/dungeon/index')>('view/dungeon/index'),
       charge<typeof import('./view/actors/index')>('view/actors/index'), charge<typeof import('./view/camera')>('view/camera'), charge<typeof import('./view/vfx/index')>('view/vfx/index'), charge<typeof import('./ui/hud/index')>('ui/hud/index'),
+      charge<typeof import('./ui/screens/index')>('ui/screens/index'), charge<typeof import('./audio/index')>('audio/index'), charge('sim/index'), charge('sim/save'), charge('ui/panels/index'), charge('ui/screens/chargement'),
     ]);
+    const [world, st, inp] = await Promise.all([this.charges(), charge<typeof import('./view/stage')>('view/stage'), charge<typeof import('./input/index')>('input/index')]);
+    if (!st) throw new Error('Le rendu (src/view/stage.ts) est introuvable.');
+    const stage = (this.stage = await st.createStage({ root: this.toile, world, niveau: 'auto' })), ctx = stage.ctx, toile = ctx.renderer.domElement;
+    toile.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.eteinte(); });
+    if (inp) { const e = (this.entrees = new inp.Entrees(new inp.Profil())); e.contexte = 'menu'; e.branche(toile); e.surCommande = (c) => this.commande(c); }
+    const [ter, eau, dec, don, act, cam, vfx, hud, ec, au] = await code;
     if (cam && this.entrees) this.camera = new cam.CameraJeu(this.entrees.profil.reglages);
-    const terrain = ter?.creerTerrain(), acteurs = act && new act.ActorsSystem();
-    // la caméra d'abord : tous les autres lisent sa position. Le HUD en dernier : il projette les corps à l'écran.
-    const l: (ViewSystem | null | undefined)[] = [this.camera as ViewSystem | null, stage, terrain, terrain && eau?.creerEau(terrain), dec?.creerDecor(terrain), don?.creerVueDonjon(), acteurs, vfx?.createVfx({ profondeur: stage.meteo.profondeur as never, corps: (id) => acteurs?.corps(id) })];
-    this.hud = hud?.creeHud(this.racine, { ouvre: (role, npc) => this.fenetres?.service(role, npc) }) ?? null; l.push(this.hud);
-    for (const s of l) if (s) try { await s.init?.(ctx); this.systemes.push(s); } catch (e) { console.error(`système « ${s.name} » en panne au démarrage`, e); if (s === stage) throw e; }
-    await this.accessoires(ctx); await this.branche(ctx.renderer.domElement);
+    const terrain = ter?.creerTerrain() ?? null, acteurs = (this.acteurs = act && new act.ActorsSystem());
+    this.hud = hud?.creeHud(this.racine, { ouvre: (role, npc) => this.fenetres?.service(role, npc) }) ?? null;
+    const demarre = async (s: ViewSystem | null | undefined) => { if (s) try { const start = performance.now(); await s.init?.(ctx); performance.measure(`init ${s.name}`, { start }); return s; } catch (e) { console.error(`système « ${s.name} » en panne au démarrage`, e); if (s === stage) throw e; } return null; };
+    const sol = demarre(terrain), surLeSol = (s?: ViewSystem | null) => sol.then(() => demarre(s));      // l'eau et le décor lisent le relief que le terrain calcule
+    void import('./view/decor/bibliotheque').then((m) => m.bibliotheque(ctx)).catch(() => {});             // une panne est signalée par le décor lui-même
+    // la caméra d'abord : tous les autres lisent sa position. Le HUD après la vue : il projette les corps à l'écran. Puis conseils, sous-titres, exploration et son.
+    this.systemes = (await Promise.all([demarre(this.camera as ViewSystem | null), demarre(stage), sol, surLeSol(terrain && eau?.creerEau(terrain)), surLeSol(dec?.creerDecor(terrain ?? undefined)), demarre(don?.creerVueDonjon()), demarre(acteurs),
+      demarre(vfx?.createVfx({ profondeur: stage.meteo.profondeur as never, corps: (id) => acteurs?.corps(id) })), demarre(this.hud), demarre(ec?.creeEcrans(this.racine, { fin: () => void this.ouvreEcran('fin') })), demarre(au?.creeSon())])).filter((s) => s !== null);
+    await this.branche(toile);
   }
-  /** conseils, sous-titres, exploration et son : des systèmes comme les autres */
-  private async accessoires(ctx: Stage['ctx']) {
-    const [ec, au] = await Promise.all([charge<typeof import('./ui/screens/index')>('ui/screens/index'), charge<typeof import('./audio/index')>('audio/index')]);
-    const l: (ViewSystem | undefined)[] = [ec?.creeEcrans(this.racine, { fin: () => void this.ouvreEcran('fin') }), au?.creeSon()];
-    for (const s of l) if (s) try { await s.init?.(ctx); this.systemes.push(s); } catch (e) { console.error(`système « ${s.name} » en panne au démarrage`, e); }
+
+  /** Pendant que le joueur lit le titre : tout se charge, puis le lieu où il entrera sans doute (sa dernière partie, sinon le village de départ) est monté
+   *  en silence derrière l'écran. La vraie entrée retrouve alors textures, modèles et shaders déjà en place. Abrégé dès qu'il choisit. */
+  private avance: Promise<void> | null = null; private presse = false;
+  private anticipe() { return (this.avance ??= this.anticipeTout().catch((e) => console.warn('préparation en avance interrompue', e))); }
+  private async anticipeTout() {
+    await this.prepare(); const garde = (this.garde = await charge<typeof import('./sim/save')>('sim/save')); if (this.presse || !garde) return;
+    const der = garde.listSlots().filter((s) => s.state).sort((a, b) => (b.saved ?? 0) - (a.saved ?? 0))[0]?.state ?? await this.heros(AUBEPIN), [sim, fen] = await this.partie(der); if (this.presse) return fen?.dispose();
+    await this.installe('monde', sim); if (!this.presse) await Promise.all([this.stage!.precompile(), this.portrait(sim), fen?.pret.catch(() => {})]); fen?.dispose();
   }
   /** réglages du joueur (qualité, interface, couleurs) et écrans permanents */
   private async branche(toile: HTMLCanvasElement) {
@@ -122,20 +136,24 @@ export class Jeu {
   }
 
   // ───────────── Partie
-  async lance(state: PlayerState, place: SaveSlot | null) {
+  /** ouverture : la partie commence par un plan sur le paysage */
+  async lance(state: PlayerState, place: SaveSlot | null, ouverture = false) {
     this.accueil?.ferme(); this.accueil = null;
-    if (this.etat === 'chargement') return; this.etat = 'chargement'; this.place = place; this.ferme();
+    if (this.etat === 'chargement') return; this.etat = 'chargement'; this.place = place; this.presse = true; this.ferme();
     try {
       const world = await this.charges(), c = await this.ecranCharge(world.zoneAt(state.pos.x, state.pos.z)); c?.progres(0.04, 'On déplie la carte');
-      const neuf = !this.stage; if (neuf) { c?.progres(0.08, 'On plante les forêts'); void this.suit(c); } await this.prepare(); c?.progres(0.5, 'On réveille les Marches');
-      this.garde = await charge<typeof import('./sim/save')>('sim/save');
-      const { Sim } = (await charge<typeof import('./sim/index')>('sim/index'))!;
-      this.fenetres?.dispose(); this.robot = null; const sim = (this.sim = new Sim({ world, state, seed: Math.floor(Math.random() * 1e9) }));
-      const deja = sim.events.findIndex((e) => e.t === 'espace'); if (deja >= 0) sim.events.splice(deja, 1);      // la simulation annonce son entrée dans le monde : c'est ce qu'on est en train de charger
-      const pan = await charge<typeof import('./ui/panels/index')>('ui/panels/index'), act = this.systemes.find((s) => s.name === 'acteurs');
-      this.fenetres = pan?.creeFenetres({ racine: this.racine, sim, acteurs: act as never }) ?? null; void this.fenetres?.pret.catch((e) => this.faute('fenêtres', e));
+      if (!this.stage) c?.progres(0.08, 'On plante les forêts'); void this.suit(c); await this.prepare(); await this.avance; c?.progres(0.5, 'On réveille les Marches');
+      this.garde ??= await charge<typeof import('./sim/save')>('sim/save');
+      this.fenetres?.dispose(); this.robot = null; const [sim, fen] = await this.partie(state); this.sim = sim; this.fenetres = fen; void fen?.pret.catch((e) => this.faute('fenêtres', e));
+      this.plan = ouverture ? (state.playtime < 60 ? 5.2 : 2.6) : 0;
       await this.entre('monde', c);
     } catch (e) { this.arret('Le jeu n’a pas pu démarrer. Il lui faut une carte graphique compatible WebGL 2, avec l’accélération matérielle activée dans le navigateur.', e); }
+  }
+  private async partie(state: PlayerState): Promise<[Sim, Fenetres | null]> {
+    const [{ Sim }, pan] = await Promise.all([charge<typeof import('./sim/index')>('sim/index').then((m) => m!), charge<typeof import('./ui/panels/index')>('ui/panels/index')]);
+    const sim = new Sim({ world: await this.charges(), state, seed: Math.floor(Math.random() * 1e9) });
+    const deja = sim.events.findIndex((e) => e.t === 'espace'); if (deja >= 0) sim.events.splice(deja, 1);      // la simulation annonce son entrée dans le monde : c'est ce qu'on est en train de charger
+    return [sim, pan?.creeFenetres({ racine: this.racine, sim, acteurs: this.acteurs ?? undefined }) ?? null];
   }
   private async ecranCharge(lieu: Parameters<Chargement['debut']>[0]['lieu']) {
     this.chargement ??= (await charge<typeof import('./ui/screens/chargement')>('ui/screens/chargement'))?.creeChargement(this.racine) ?? null;
@@ -143,15 +161,23 @@ export class Jeu {
   }
   private async suit(c: Chargement | null) { while (!this.stage) await new Promise((ok) => setTimeout(ok, 50)); c?.suit(this.stage.ctx.assets.progress, 0.08, 0.48); }
 
-  /** Construit la vue du lieu où se trouve le héros, derrière l'écran de chargement. */
-  private async entre(space: 'monde' | DungeonId, c: Chargement | null) {
-    const sim = this.sim!, stage = this.stage!; this.lieu = space; let fait = 0; const data = sim.dungeon ?? sim.world;
-    c?.suit(() => ({ loaded: fait, total: this.systemes.length }), 0.5, 0.86);
+  /** Construit la vue du lieu où se trouve le héros, puis la fait vivre trois images : textures, corps et effets sont en place. */
+  private async installe(space: 'monde' | DungeonId, sim: Sim, fait = () => {}) {
+    const data = sim.dungeon ?? sim.world;
     // la caméra se pose avant que le décor ne choisisse ce qu'il montre
-    this.camera?.enter(space, data, sim); this.camera?.update(PAS, sim, 1); stage.ctx.camera.updateMatrixWorld();
-    await Promise.all(this.systemes.map(async (s) => { try { if (s !== (this.camera as ViewSystem | null)) await s.enter?.(space, data, sim); } catch (e) { this.faute(s.name, e); } fait++; }));
+    this.camera?.enter(space, data, sim); this.camera?.update(PAS, sim, 1); this.stage!.ctx.camera.updateMatrixWorld();
+    await Promise.all(this.systemes.map(async (s) => { try { const start = performance.now(); if (s !== (this.camera as ViewSystem | null)) await s.enter?.(space, data, sim); performance.measure(`entrée ${s.name}`, { start }); } catch (e) { this.faute(s.name, e); } fait(); }));
+    try { this.acteurs?.update(1, sim, 1); } catch (e) { this.faute('acteurs', e); }             // les corps du lieu quitté finissent de se dissoudre hors champ
+    for (let i = 0; i < 3; i++) this.vue(PAS, 1, false, sim);
+  }
+  /** Entre dans un lieu, derrière l'écran de chargement. */
+  private plan = 0;
+  private async entre(space: 'monde' | DungeonId, c: Chargement | null) {
+    const sim = this.sim!, stage = this.stage!; this.lieu = space; let fait = 0;
+    c?.suit(() => ({ loaded: fait, total: this.systemes.length }), 0.5, 0.86);
+    await this.installe(space, sim, () => { fait++; }); if (this.plan) { this.camera?.ouverture(sim, this.plan); this.vue(PAS, 1); this.plan = 0; }
     c?.progres(0.88, 'On allume les lanternes');
-    for (let i = 0; i < 3; i++) this.vue(PAS, 1); await stage.precompile(); stage.teleported();
+    await Promise.all([stage.precompile(), this.portrait(sim), Promise.race([this.fenetres?.pret.catch(() => {}), new Promise((ok) => setTimeout(ok, 4000))])]); stage.teleported();
     await c?.fin(); this.leve();
     this.avant = performance.now(); this.reste = 0; this.sale = performance.now(); this.entrees?.relacheTout(); this.etat = 'jeu'; this.mesures.oublie(); this.sauve();
   }
@@ -167,7 +193,7 @@ export class Jeu {
     requestAnimationFrame(this.image);
     const ms = t - this.avant; this.avant = t; if (this.etat !== 'jeu' || !this.sim) return;
     const sim = this.sim, t0 = performance.now(), dt = Math.min(0.1, Math.max(0, ms / 1000)), M = this.mesures, cam = this.camera;
-    const modal = !this.robot && !!this.hud?.modal(), fige = !!this.menu || !!this.fenetres?.ouverte || (modal && t0 > this.figeA); if (!modal) this.figeA = t0 + 350;    // l'élan du héros retombe avant que le dialogue ne fige tout
+    const modal = !this.robot && !!this.hud?.modal(); this.dialogue(modal, sim); const fige = !!this.menu || !!this.fenetres?.ouverte || (modal && t0 > this.figeA); if (!modal) this.figeA = t0 + 350;    // l'élan du héros retombe avant que le dialogue ne fige tout
     let it = this.vide;
     if (this.entrees) { this.entrees.contexte = fige || modal ? 'menu' : 'jeu'; if (cam) it = this.entrees.maj(dt, sim, cam); if (fige || modal || this.robot) it = this.vide; }
     if (it !== this.vide && it.pressed.has('interagir') && this.fenetres?.pour(sim.interaction())) it.pressed.delete('interagir');
@@ -183,7 +209,7 @@ export class Jeu {
       if (n > max) this.reste = 0;                                          // image trop longue : le temps ralentit plutôt que de s'emballer
     }
     const t1 = performance.now(); M.poste('simulation', t1 - t0);
-    if (this.robot) this.accompagne(dt);
+    if (this.robot) this.accompagne(dt); if ((this.veille -= dt) <= 0 && !fige) { this.veille = 1; void this.portrait(sim); this.devance(sim); }
     if (this.suivant) { const s = this.suivant; this.suivant = null; void this.change(s); return; }
     this.vue(dt, fige ? 1 : this.reste / PAS, fige && !modal);
     try { this.fenetres?.image(dt); } catch (e) { this.faute('fenêtres', e); }
@@ -192,8 +218,8 @@ export class Jeu {
     if (t3 - this.sale > SAUVEGARDE * 1000 && sim.player.combatUntil < sim.time && !sim.player.dead) this.sauve();
   };
   /** fige : les corps et les effets s'arrêtent, le vent et l'eau continuent */
-  private vue(dt: number, alpha: number, fige = false) {
-    const sim = this.sim!; for (let i = 0; i < this.systemes.length; i++) {
+  private vue(dt: number, alpha: number, fige = false, sim = this.sim!) {
+    for (let i = 0; i < this.systemes.length; i++) {
       const s = this.systemes[i]; if (!s.update) continue; const t = performance.now();
       try { s.update(fige && (s.name === 'acteurs' || s.name === 'vfx') ? 0 : dt, sim, alpha); } catch (e) { this.faute(s.name, e); }
       this.mesures.poste(s.name, performance.now() - t);
@@ -208,15 +234,51 @@ export class Jeu {
     }
     E.length = 0;
   }
+  /** habitant à qui le joueur parle : la caméra le cadre tant que le dialogue est ouvert */
+  private parle = ''; private face: Actor | null = null;
+  private dialogue(modal: boolean, sim: Sim) {
+    if (!modal) { this.parle = ''; if (this.face) { this.face = null; this.camera?.dialogue(null); } return; }
+    if (this.face || !this.parle) return;
+    for (const a of sim.actors.values()) if ((a.ai.npc as Npc | undefined)?.id === this.parle) { this.face = a; this.camera?.dialogue(a); return; }
+  }
+  /** Visage du héros dans le médaillon du HUD, refait quand son apparence change. */
+  private veille = 0; private visage: { v: Vitrine; toile: HTMLCanvasElement } | null = null; private allure = ''; private pose_ = false;
+  private async portrait(sim: Sim) {
+    const { acteurs, hud } = this; if (!acteurs || !hud || this.pose_) return; const m = await charge<typeof import('./view/actors/index')>('view/actors/index'), look = m!.lookJoueur(sim.state), cle = JSON.stringify(look); if (cle === this.allure) return;
+    this.pose_ = true; this.allure = cle;
+    try {
+      if (!this.visage) { const toile = document.createElement('canvas'); toile.style.cssText = 'position:fixed;left:-999px;width:192px;height:192px'; this.visage = { v: new m!.Vitrine(acteurs, toile), toile }; }
+      const { v, toile } = this.visage; document.body.append(toile); await v.montre(look); v.zoom = 1; v.yaw = 0.42;
+      for (let i = 0; i < 16; i++) { v.rend(0.1); await new Promise((ok) => setTimeout(ok, 16)); }                       // le cadrage glisse jusqu'au visage, la relecture ne bloque pas le jeu
+      toile.remove(); hud.portrait(toile);
+    } catch (e) { this.faute('portrait', e); } finally { this.pose_ = false; }
+  }
+  /** Le héros approche d'un donjon : ses créatures se chargent une par une, l'entrée n'attend plus qu'elles soient lues. */
+  private vus = new Set<string>();
+  private devance(sim: Sim) {
+    if (sim.dungeon || !this.acteurs) return; const p = sim.player.pos;
+    for (const q of sim.world.pois) if (q.dungeon && !this.vus.has(q.dungeon) && Math.hypot(q.x - p.x, q.z - p.z) < 160) {
+      this.vus.add(q.dungeon); const l = Object.values(registry.data.monsters).filter((d) => d.dungeons?.includes(q.dungeon!) && !d.decor), modeles = this.acteurs.modeles;
+      void (async () => { for (const d of l) { await modeles.charge(d.model, d.tint).catch(() => {}); await new Promise((ok) => setTimeout(ok, 250)); } })(); return;
+    }
+  }
   /** Note une erreur. Un système qui échoue trente fois est débranché ; le jeu continue sans lui. */
   private faute(qui: string, e: unknown) {
     const n = (this.fautes.get(qui) ?? 0) + 1; this.fautes.set(qui, n); if (n <= 3) console.error(`« ${qui} » a échoué`, e);
     if (n === 30) { const i = this.systemes.findIndex((s) => s.name === qui); if (i >= 0 && this.systemes[i] !== this.stage) { this.systemes.splice(i, 1); console.error(`« ${qui} » est débranché après trente erreurs.`); } }
     if (qui === 'rendu' && n > 120) this.arret('L’affichage ne répond plus.', e);
   }
-  private arret(texte: string, e: unknown) {
-    console.error(texte, e); this.etat = 'titre'; const P = this.panne; P.querySelector('h1')!.textContent = 'La lanterne s’est éteinte'; P.querySelector('p')!.textContent = texte; P.querySelector('small')!.textContent = String((e as Error)?.message ?? e);
-    const b = P.querySelector('button')!; b.onclick = () => location.reload(); P.hidden = false; b.focus();
+  private arret(texte: string, e?: unknown, bouton = 'Recharger le jeu') {
+    if (e) console.error(texte, e); this.etat = 'titre'; const P = this.panne; P.querySelector('h1')!.textContent = 'La lanterne s’est éteinte'; P.querySelector('p')!.textContent = texte; P.querySelector('small')!.textContent = e ? String((e as Error).message ?? e) : '';
+    const b = P.querySelector('button')!; b.textContent = bouton; b.onclick = () => location.reload(); P.hidden = false; b.focus();
+  }
+  /** Carte graphique perdue (pilote redémarré, veille, trop d'onglets) : la moitié des textures est calculée sur elle, tout reconstruire sur place serait plus long
+   *  que recharger. La partie est sauvée et la page y revient seule ; si cela se répète dans la minute, elle attend le joueur. */
+  private eteinte() {
+    if (this.etat === 'jeu' || this.etat === 'chargement') { this.sauve(); if (this.place) sessionStorage.setItem('ambrelune.reprise', String(this.place)); }
+    const der = Number(sessionStorage.getItem('ambrelune.eteinte')) || 0; sessionStorage.setItem('ambrelune.eteinte', String(Date.now()));
+    this.arret(this.place ? 'Votre ordinateur a repris la carte graphique au jeu. Votre partie est sauvegardée : elle reprend où vous étiez.' : 'Votre ordinateur a repris la carte graphique au jeu.', undefined, 'Reprendre');
+    if (Date.now() - der > 60000) { const va = () => { if (!document.hidden) setTimeout(() => location.reload(), 2500); else document.addEventListener('visibilitychange', va, { once: true }); }; va(); }
   }
 
   // ───────────── Menus

@@ -154,6 +154,9 @@ export function duel(boss: string, cls: ClassId, pol: Politique, o: Options = {}
     return l[0] && (b!.statuses.some(s => s.def.invulnerable) || l[0].d < 16) && b!.rompuUntil < sim.time ? l[0].a : b!;
   };
 
+  /** la malédiction de ce sort sans recharge ronge déjà la cible : inutile de le relancer */
+  const couve = (d: AbilityDef, c: Actor) => d.cd < 1 && d.actions.some(a => 'effects' in a && a.effects?.some(e => e.t === 'statut' && c.statuses.some(s => s.def.id === e.id && s.def.dot && s.src === p.id && s.until - sim.time > 2.5)));
+
   const pas = () => {
     it.pressed.clear(); it.released.clear();
     const c = cible(), dx = c.pos.x - p.pos.x, dz = c.pos.z - p.pos.z, loin = Math.max(0, Math.hypot(dx, dz) - c.radius);
@@ -190,7 +193,7 @@ export function duel(boss: string, cls: ClassId, pol: Politique, o: Options = {}
     const vaCouper = pol !== 'debutant' && !!incante && !!b.cast && sim.time > incante;
     if (!vaCouper) it.sprint = voyage > 9 && p.stamina > 50;
     if (!it.pressed.size && voyage < 1.6 && !vaCouper && urgence > 0.55 && !(p.busyUntil > sim.time) && !p.cast) {
-      const a = (['ult', 's1', 's2', 's3', 's4', 'art'] as ActionSlot[]).find(s => { const x = sim.slot(s); return x?.usable && loin <= Math.max(x.def.range, 3) && (x.def.cast ?? 0) < urgence - 0.3 && !(poste && deplace(x.def)) && !(agit(x.def, 'interrompt') && pol !== 'debutant'); });
+      const a = (['ult', 's1', 's2', 's3', 's4', 'art'] as ActionSlot[]).find(s => { const x = sim.slot(s); return x?.usable && !couve(x.def, c) && loin <= Math.max(x.def.range, 3) && (x.def.cast ?? 0) < urgence - 0.3 && !(poste && deplace(x.def)) && !(agit(x.def, 'interrompt') && pol !== 'debutant'); });
       if (a) presse(a);
       else if (loin <= (sim.slot('leger')?.def.range ?? 3) + (poste ? -0.3 : 0.6)) { if (sim.time - lourdA > 6 && pol !== 'debutant' && b.rompuUntil < sim.time && urgence > 1.1) { lourdA = sim.time; presse('lourd'); } else presse('leger'); }
     }
@@ -207,9 +210,8 @@ export function duel(boss: string, cls: ClassId, pol: Politique, o: Options = {}
 }
 export function combat(boss: string, cls: ClassId, pol: Politique, o: Options = {}): Bilan {
   const d = duel(boss, cls, pol, o);
-  for (let n = (o.max ?? 600) * 60; n > 0 && d.pas(); n--);
+  for (let n = (o.max ?? 780) * 60; n > 0 && d.pas(); n--);
   return d.bilan;
 }
 
-/** Mêlée lourde, mêlée rapide, lanceur de sorts, tireur. */
-export const CLASSES_TEST: ClassId[] = ['guerrier', 'voleur', 'magicien', 'sylvarque'];
+export const CLASSES_TEST = Object.keys(CLASSES) as ClassId[];

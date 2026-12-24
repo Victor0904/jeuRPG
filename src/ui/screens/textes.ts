@@ -1,5 +1,9 @@
 // Textes propres aux écrans : présentation des classes et des peuples, noms proposés, astuces de chargement.
+import type { Creation } from '../../sim/progress';
 import type { ClassId, DungeonId, RaceId, Sex, ZoneId } from '../../sim/types';
+
+/** le premier héros montré à la création */
+export const DEPART: Creation = { name: '', cls: 'guerrier', race: 'humain', sex: 'f', look: { skin: 1, hair: 1, hairColor: '#a8632e', eyes: '#3f7a4a', beard: 0 } };
 
 export interface Presentation {
   /** au féminin quand il diffère */ f?: string; lore: string; jeu: [string, string, string];

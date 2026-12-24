@@ -45,7 +45,7 @@ export function creeDialogue(racine: HTMLElement, o: { ouvre?: (quoi: Service, n
   }
   function offre(sim: SimApi, npc: Npc, q: QuestDef) {
     const refus = h('p.non');
-    page(npc, q.offer, [h('div.hud-d-buts', null, h('h3', null, q.name), h('small', null, q.chapter ? `Chapitre ${q.chapter} : ${CHAPTERS[q.chapter - 1].name}` : `Quête secondaire, niveau ${q.level}`), h('ul', null, ...q.objectives.map((x) => h('li', null, h('i.puce'), x.label, 'n' in x && x.n && x.n > 1 ? ` (${nombre(x.n)})` : '')))), gains(sim, q).el, refus],
+    page(npc, q.offer, [h('div.hud-d-buts', null, h('h3', null, q.name), h('small', null, q.chapter ? `Chapitre ${q.chapter} : ${CHAPTERS[q.chapter - 1].name}` : `Quête secondaire, niveau ${q.level}`), h('ul', null, ...q.objectives.map((x) => h('li', null, h('i.hud-puce'), x.label, 'n' in x && x.n && x.n > 1 ? ` (${nombre(x.n)})` : '')))), gains(sim, q).el, refus],
       [bouton('Accepter', () => { const r = sim.cmd({ t: 'quete_accepte', id: q.id }); if (!r.ok) refus.textContent = r.why ?? 'Impossible.'; else suite(sim); }, { genre: 'cire' }), bouton('Plus tard', () => accueil(sim, qui), { genre: 'pierre' })], () => accueil(sim, qui));
   }
   function rendre(sim: SimApi, npc: Npc, q: QuestDef) {

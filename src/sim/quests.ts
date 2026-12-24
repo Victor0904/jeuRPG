@@ -1,7 +1,7 @@
 // Moteur de quêtes : suivi des objectifs, escortes, vagues, livraisons, récompenses, et lecture pour l'interface (dialogues, repères, suivi).
 import { BOSSES } from '../data/bosses';
 import { CLASS_GEAR, goldUnit } from '../data/items';
-import { MONSTERS } from '../data/monsters';
+import { CHAMPIONS, MONSTERS } from '../data/monsters';
 import { MAIN_CHAIN, objectiveCount, QUESTS, type Objective, type QuestDef } from '../data/quests';
 import type { Npc, Poi } from '../world/types';
 import { engager } from './ai/cerveau';
@@ -13,7 +13,7 @@ import { flat, turn, yawTo } from './math';
 import { gainXp, gapFactor } from './progress';
 import { Rng } from './rng';
 import { naitre, placeLibre } from './spawner';
-import type { Actor, AiKind, CmdResult, Item, PlayerState, Vec3, ZoneId } from './types';
+import type { Actor, AiKind, AnimTag, CmdResult, Item, PlayerState, Vec3, ZoneId } from './types';
 
 // ───────────── Mémoire de travail (non sauvegardée : elle se reconstruit)
 interface Escort { quest: string; obj: number; id: number; joined: boolean; ambushes: number; foes: number[] }
@@ -86,14 +86,17 @@ export const nextMain = (st: PlayerState): QuestDef | null => { const id = MAIN_
 
 // ───────────── Récompenses
 const hash = (s: string) => { let h = 7; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193); return h; };
+/** items : un au choix ; power : offert d'office */
 export interface Reward { xp: number; gold: number; items: Item[]; power: Item | null }
 /** Récompense exacte, connue d'avance : le même héros revoit toujours les mêmes objets. */
 export function rewardOf(st: PlayerState, q: QuestDef): Reward {
   const r = q.reward, rng = new Rng(hash(q.id + st.cls + st.name)), rand = () => rng.next(), g = CLASS_GEAR[st.cls], held = st.equip.arme?.weapon;
   const items = (r.choice?.slots ?? []).filter((s) => s !== 'gauche' || g.offhands.length)
     .map((slot) => makeItem(rand, { cls: st.cls, ilvl: q.level + 1, rarity: r.choice!.rarity, slot, kind: slot === 'arme' && held && g.weapons.includes(held) ? { weapon: held } : undefined }));
+  let fixe = r.power ? makeItem(rand, { cls: st.cls, ilvl: q.level + 5, rarity: 'relique', power: r.power }) : null;
+  if (r.don) { const { tint, name, flavor, ...o } = r.don, it = makeItem(rand, { cls: st.cls, ilvl: q.level + 3, ...o }); fixe = { ...it, name, flavor, look: { ...it.look, tint }, verrou: true }; }
   return {
-    xp: st.level >= MAX_LEVEL ? 0 : Math.round(xpToNext(q.level) * r.xp * Math.max(0.25, gapFactor(st.level, q.level))), items, power: r.power ? makeItem(rand, { cls: st.cls, ilvl: q.level + 5, rarity: 'relique', power: r.power }) : null,
+    xp: st.level >= MAX_LEVEL ? 0 : Math.round(xpToNext(q.level) * r.xp * Math.max(0.25, gapFactor(st.level, q.level))), items, power: fixe,
     // au niveau maximum, l'expérience se change en or
     gold: Math.round(goldUnit(q.level) * (r.gold + (st.level >= MAX_LEVEL ? r.xp * 60 : 0))),
   };
@@ -106,6 +109,7 @@ function reward(sim: SimApi, q: QuestDef, choice?: number): CmdResult {
   if (st.tracked === q.id || !st.tracked) st.tracked = nextTracked(st);
   sim.emit({ t: 'quete', id: q.id, state: 'rendue', text: q.name });
   for (const item of won) { give(st, item); sim.emit({ t: 'ramasse', drop: { id: 0, pos: { ...sim.player.pos }, item, at: sim.time } }); }
+  if (q.reward.don && r.power && !st.equip[q.reward.don.slot]) sim.cmd({ t: 'equiper', uid: r.power.uid });
   if (r.gold) { st.gold += r.gold; sim.emit({ t: 'or', amount: r.gold }); }
   for (const [id, n] of q.reward.consumables ?? []) addConsumable(st, id, n);
   const m = q.reward.mount;
@@ -202,6 +206,19 @@ function escorte(sim: SimApi, a: Actor, dt: number) {
   const y = sim.steer(a, p.pos), v = Math.min(8.5, 2.5 + d);
   a.yaw = turn(a.yaw, y, 9 * dt); sim.move(a, Math.sin(y) * v, Math.cos(y) * v, dt);
 }
+// ───────────── Survol : le dragon traverse le ciel au-dessus du héros. Rien à combattre, une promesse.
+registry.data.monsters.survol = { ...BOSSES.ignaroth, id: 'survol', ai: 'survol' as AiKind, abilities: [], radius: 0, height: 8, flying: 21 };
+(registry.ai as Record<string, typeof survol>).survol = survol;
+function survol(sim: SimApi, a: Actor, dt: number) {
+  a.pos.x += Math.sin(a.yaw) * 27 * dt; a.pos.z += Math.cos(a.yaw) * 27 * dt;
+  if (sim.time >= a.anim.at + a.anim.dur) sim.playAnim(a, (a.ai.vu ? 'vol' : 'plane') as AnimTag, a.ai.vu ? 1.13 : 4);
+  if (!a.ai.vu && flat(a.pos, sim.player.pos) < 40) { a.ai.vu = true; a.anim.dur = 0; sim.emit({ t: 'rencontre', id: a.id, rank: 'normal' }); say(sim, 'Des ailes. Immenses. Le temps de lever la tête, il ne reste que le vent.', 'legende'); }
+}
+function passe(sim: SimApi) {
+  const p = sim.player, a = sim.spawn('survol', { x: p.pos.x - Math.sin(p.yaw) * 120, y: 0, z: p.pos.z - Math.cos(p.yaw) * 120 }, { yaw: p.yaw, faction: 'neutre', dur: 12 });
+  a.kind = 'familier'; a.defId = 'ignaroth';                             // familier : il vit même loin du héros ; ignaroth : il en a le cri
+}
+
 /** Fait surgir une troupe autour d'un point et la lance : les pairs sur a, les impairs sur b. */
 function assault(sim: SimApi, defs: string[], c: Vec3, r: number, level: number, a: Actor, b: Actor): number[] {
   const y0 = sim.rand() * 6.283;
@@ -211,6 +228,13 @@ function assault(sim: SimApi, defs: string[], c: Vec3, r: number, level: number,
     sim.after(0.4 + i * 0.2, () => { if (!m.dead) engager(sim, m, i % 2 || a.dead ? b : a); });
     return m.id;
   });
+}
+const prouesse = (nom: string) => `champion_${nom}`;
+/** Le champion d'une quête est mort depuis peu ou manque à l'appel : il revient quand le héros approche de son repaire. */
+function stepChampion(sim: SimApi, q: QuestDef, o: Objective & { k: 'tuer' }) {
+  const l = o.name && o.at ? poi(sim, o.at) : undefined, c = l && CHAMPIONS[l.zone]; if (!c || !near(sim, l, 80)) return;
+  for (const a of sim.actors.values()) if (!a.dead && a.name.includes(o.name!)) return;
+  const p = placeLibre(sim, l.x, l.z, 30, 1); if (p) naitre(sim, c.def, p, { level: l.level ?? q.level, rank: 'rare', affixes: c.affixes, name: c.name, laisse: 60 });
 }
 const alive = (sim: SimApi, l: number[]) => l.some((id) => { const a = sim.actors.get(id); return !!a && !a.dead; });
 const say = (sim: SimApi, text: string, tone: 'info' | 'danger' | 'succes' | 'legende' = 'info') => sim.emit({ t: 'annonce', text, tone });
@@ -241,7 +265,7 @@ function stepEscort(sim: SimApi, q: QuestDef, i: number, o: Objective & { k: 'es
 function stepWaves(sim: SimApi, q: QuestDef, i: number, o: Objective & { k: 'defendre' }, counts: number[]) {
   const r = run(sim), p = poi(sim, o.at); if (!p || sim.dungeon) return;
   const w = r.wave;
-  if (!w) { if (near(sim, p, 30) && !sim.player.dead) { r.wave = { quest: q.id, obj: i, foes: [], next: sim.time + 2.5 }; say(sim, 'Ils arrivent. Tenez la position !', 'danger'); } return; }
+  if (!w) { if (near(sim, p, 30) && !sim.player.dead) { const d = o.delai ?? 2.5; r.wave = { quest: q.id, obj: i, foes: [], next: sim.time + d }; sim.after(d - 2.5, () => say(sim, o.annonce, 'danger')); } return; }
   if (w.quest !== q.id || w.obj !== i) return;
   if (sim.player.dead || !near(sim, p, 75)) { for (const f of w.foes) sim.remove(f); r.wave = null; say(sim, 'Position abandonnée. Revenez pour reprendre la défense.'); return; }
   if (w.foes.length && !alive(sim, w.foes)) { w.foes = []; w.next = sim.time + 3; bump(sim, q, i); if (counts[i] >= need(o)) r.wave = null; return; }
@@ -273,6 +297,7 @@ registry.systems.push({
     for (const [q, i, o, c] of [...live(sim)]) switch (o.k) {
       case 'aller': { const l = poi(sim, o.at); if (l && near(sim, l, Math.max(12, Math.min(45, l.r)))) bump(sim, q, i); break; }
       case 'ramasser': stepPickups(sim, q, i, o, c); break;
+      case 'tuer': stepChampion(sim, q, o); break;
       case 'escorter': stepEscort(sim, q, i, o); break;
       case 'defendre': stepWaves(sim, q, i, o, c); break;
       case 'livrer':
@@ -286,7 +311,7 @@ registry.systems.push({
     switch (e.t) {
       case 'mort': {
         const a = sim.actors.get(e.id); if (!a || e.killer !== me || a.faction !== 'ennemi') return;
-        const zone = zoneNow(sim, e.pos);
+        const zone = zoneNow(sim, e.pos); if (a.rank === 'rare' && Object.values(CHAMPIONS).some((c) => c.name === a.name)) sim.state.stats[prouesse(a.name)] = 1;
         const here = (o: { zone?: ZoneId; at?: string }) => { const l = o.at ? poi(sim, o.at) : undefined; return (!o.zone && !l) || (!!o.zone && zone === o.zone) || (!!l && !sim.dungeon && Math.hypot(l.x - e.pos.x, l.z - e.pos.z) < Math.max(140, l.r * 3)); };
         all((q, i, o, c) => {
           if (o.k === 'defi' && o.ids.includes(a.defId)) bump(sim, q, i);
@@ -330,7 +355,7 @@ registry.systems.push({
     if (kind === 'pnj') { talkTo(sim, id); return false; }                // l'interface ouvre le dialogue
     const [tag, quest, i] = id.split(':'); if (tag !== 'quete' || !QUESTS[quest]) return false;
     const o = QUESTS[quest].objectives[+i];
-    if (o?.k === 'toucher' && o.say) say(sim, o.say, QUESTS[quest].chapter ? 'legende' : 'info');
+    if (o?.k === 'toucher') { if (o.say) say(sim, o.say, QUESTS[quest].chapter ? 'legende' : 'info'); if (o.survol) passe(sim); }
     bump(sim, QUESTS[quest], +i);
     return true;
   },
@@ -347,8 +372,8 @@ registry.systems.push({
         st.quests[q.id] = { state: 'active', counts: q.objectives.map(() => 0) };
         if (!st.tracked || q.chapter) st.tracked = q.id;
         sim.emit({ t: 'quete', id: q.id, state: 'acceptee', text: q.name });
-        // un boss déjà vaincu n'est pas à refaire pour l'histoire
-        q.objectives.forEach((o, i) => { if (o.k === 'boss' && q.chapter && st.bosses[o.id]?.kills) bump(sim, q, i); });
+        // un boss ou un champion déjà vaincu n'est pas à refaire
+        q.objectives.forEach((o, i) => { if (o.k === 'boss' ? q.chapter && st.bosses[o.id]?.kills : o.k === 'tuer' && o.name && Object.values(CHAMPIONS).some((c) => c.name.includes(o.name!) && st.stats[prouesse(c.name)])) bump(sim, q, i); });
         return { ok: true };
       }
       case 'quete_rend': {

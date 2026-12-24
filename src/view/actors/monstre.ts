@@ -1,18 +1,18 @@
 // Monstres, boss, montures et objets d'arène : un modèle chargé une fois (géométries, textures, clips), un corps léger par acteur.
 import * as THREE from 'three';
-import { MeshoptSimplifier } from 'meshoptimizer';
 import type { Actor, MonsterDef } from '../../sim/types';
 import type { Body, ViewCtx } from '../types';
 import { Anime, Gestuelle, Squelette, conduit, conduite, type Conduite } from './anime';
 import { AnimeBete } from './bete';
 import type { Fonds } from './bibliotheques';
-import { matiereActeur, nouveauxEffets, type Effets } from './materiau';
-import { Bibliotheque, Rig } from './rig';
+import { eclaire, matiereActeur, nouveauxEffets, type Effets } from './materiau';
+import { Bibliotheque, Rig, type Tache } from './rig';
+import type { Demande, Reponse } from './allege.worker';
 import type { Style } from './gestes';
 
 type Point = Parameters<Body['point']>[0];
-export interface Fiche { file: string; rig: 'ual' | 'propre'; teinte?: string; tex?: Record<string, string>; emissif?: Record<string, string>; clips: Record<string, string>; height: number; attach?: Partial<Record<string, string>>; allures?: Record<string, number>; selle?: string; dossier: string }
-interface Morceau { geo: THREE.BufferGeometry; loin: THREE.BufferGeometry; mat: THREE.Material }
+export interface Fiche { file: string; rig: 'ual' | 'propre'; teinte?: string; tex?: Record<string, string>; emissif?: Record<string, string>; clips: Record<string, string>; height: number; attach?: Partial<Record<string, string>>; allures?: Record<string, number>; selle?: string; dossier: string; /** boss au squelette commun : gestes et allures livrés dans leur GLB */ maison?: Record<string, string>; /** clip joué quand le combat s'engage */ entree?: string }
+interface Morceau { /** plein, moyen, lointain */ geos: THREE.BufferGeometry[]; mat: THREE.Material }
 export interface Modele { fiche: Fiche; rig: Rig; morceaux: Morceau[]; bib: Bibliotheque; sphere: THREE.Sphere }
 /** surface des objets d'arène tirés du kit de donjon : texture, mètres par tuile, teinte, métal, relief, lueur (couleur, force) */
 type Surface = [string, number, string, number, number, string?, number?];
@@ -36,38 +36,44 @@ export class Modeles {
     // les textures de teinte arrivent retournées (convention three) : on les relit dans le sens du glTF
     const tex = async (u?: string) => { if (!u) return null; const x = (await assets.texture(`${f.dossier}/${u}`, { srgb: true })).clone(); x.repeat.set(1, -1); x.offset.set(0, 1); x.wrapS = x.wrapT = THREE.RepeatWrapping; return x; };
     const [map, emi] = await Promise.all([tex(f.tex?.[t!]), tex(f.emissif?.[t!])]), mats = new Map<THREE.Material, THREE.Material>();
-    let fait = this.bibs.get(model); if (!fait) { const rig = Rig.deScene(g.scene); fait = { rig, bib: f.rig === 'ual' ? new Bibliotheque(rig, this.fonds.clips, this.fonds.source) : new Bibliotheque(rig, new Map(g.animations.map((c) => [c.name, c]))) }; this.bibs.set(model, fait); }
+    let fait = this.bibs.get(model); if (!fait) { const propres = new Map(g.animations.map((c) => [c.name, c])); const rig = Rig.deScene(g.scene); fait = { rig, bib: f.rig === 'ual' ? new Bibliotheque(rig, this.fonds.clips, this.fonds.source, propres) : new Bibliotheque(rig, propres) }; this.bibs.set(model, fait); }
     const morceaux: Morceau[] = [], sphere = new THREE.Sphere(new THREE.Vector3(0, f.height * 0.5, 0), f.height * (f.selle || model === 'boss_ignaroth' ? 2.6 : 1.1));
-    await MeshoptSimplifier.ready;
     const l: THREE.SkinnedMesh[] = []; g.scene.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) l.push(o as THREE.SkinnedMesh); });
-    for (const o of l) {
+    for (const [i, o] of l.entries()) {
       const src = o.material as THREE.MeshStandardMaterial; let m = mats.get(src) as THREE.MeshStandardMaterial | undefined;
       if (!m) { m = src.clone(); if (map) m.map = map; if (emi) m.emissiveMap = emi; if (m.name === 'spectre') { m.transparent = true; m.depthWrite = true; } mats.set(src, m); }
-      o.geometry.boundingSphere = sphere; morceaux.push({ geo: o.geometry, loin: allege(o.geometry), mat: m });
+      o.geometry.boundingSphere = sphere; morceaux.push({ geos: [o.geometry], mat: m });
+      void allege(o.geometry).then((l) => { morceaux[i].geos = l; });                  // le modèle plein sert en attendant
     }
     return { fiche: f, rig: fait.rig, bib: fait.bib, morceaux, sphere };
   }
 }
-/** même géométrie, un quart des triangles : pour les acteurs lointains et leurs ombres */
-function allege(g: THREE.BufferGeometry): THREE.BufferGeometry {
-  if (g.userData.loin) return g.userData.loin; const p = g.getAttribute('position'), ix = g.index!; if (ix.count < 9000) return (g.userData.loin = g);
-  const v = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { v[i * 3] = p.getX(i); v[i * 3 + 1] = p.getY(i); v[i * 3 + 2] = p.getZ(i); }
-  const [r] = MeshoptSimplifier.simplify(Uint32Array.from(ix.array), v, 3, Math.floor((ix.count * 0.28) / 3) * 3, 0.03), o = new THREE.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]);
-  o.setIndex(new THREE.BufferAttribute(p.count < 65536 ? Uint16Array.from(r) : r, 1)); o.boundingSphere = g.boundingSphere; return (g.userData.loin = o);
+/** la même géométrie avec la moitié, puis le quart des triangles : sommets partagés, seul l'index change */
+let ouvrier: Worker | null = null, numero = 0; const attend = new Map<number, (r: Uint32Array[]) => void>();
+function allege(g: THREE.BufferGeometry): Promise<THREE.BufferGeometry[]> {
+  return (g.userData.niveaux ??= (async () => {
+    const p = g.getAttribute('position'), ix = g.index!; if (ix.count < 9000) return [g];
+    const pos = new Float32Array(p.count * 3), id = ++numero; for (let i = 0; i < p.count; i++) { pos[i * 3] = p.getX(i); pos[i * 3 + 1] = p.getY(i); pos[i * 3 + 2] = p.getZ(i); }
+    if (!ouvrier) { ouvrier = new Worker(new URL('./allege.worker.ts', import.meta.url), { type: 'module' }); ouvrier.onmessage = ({ data }: MessageEvent<Reponse>) => { attend.get(data.id)?.(data.r); attend.delete(data.id); }; }
+    const l = await new Promise<Uint32Array[]>((ok) => { attend.set(id, ok); ouvrier!.postMessage({ id, pos, ix: Uint32Array.from(ix.array) } satisfies Demande); });
+    return [g, ...l.map((r) => { const o = new THREE.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); o.setIndex(new THREE.BufferAttribute(p.count < 65536 ? Uint16Array.from(r) : r, 1)); o.boundingSphere = g.boundingSphere; return o; })];
+  })());
 }
 const styleDe = (c: Record<string, string>): Style => { const a = c.attaque1 ?? ''; return a.startsWith('DeuxMains') ? 'deux' : a.startsWith('Lance') ? 'lance' : a.startsWith('Incante') ? 'baton' : a.startsWith('Sword') ? 'une' : a.startsWith('Arc') ? 'arc' : 'nu'; };
+/** membrane transparente (ailes de guêpe, gelée) : ni ombre portée ni ombre reçue, qui la rendaient opaque */
+const vitre = (m: THREE.Material) => m.transparent && m.name === 'voile';
 const DECALE: Partial<Record<Point, [number, number, number]>> = { main_d: [0, 0.1, 0], main_g: [0, 0.1, 0], tete: [0, 0.12, 0], bouche: [0, 0.03, 0.12], dos: [0, 0, -0.2], arme_bout: [0, 0.05, 0.75] };
 
 export class MonsterBody implements Body {
   root = new THREE.Group(); c: Conduite = conduite(); effets: Effets; ual: Anime | null = null; bete: AnimeBete | null = null; meshes: THREE.SkinnedMesh[] = [];
   /** clip d'ambiance imposé (montures en vol) */
   clip: string | undefined;
-  private sk: Squelette; private gestes = new Gestuelle(); private eclat = 0; private eclatDur = 1; private reste = 0; private loin = false;
+  private sk: Squelette; private gestes = new Gestuelle(); private eclat = 0; private eclatDur = 1; private reste = 0;
   constructor(ctx: ViewCtx, public modele: Modele) {
-    const f = modele.fiche; this.effets = nouveauxEffets(ctx.shared.uTime); this.sk = new Squelette(modele.rig.joints.length);
-    if (f.rig === 'ual') { const zombie = f.clips.repos !== 'Idle_Loop'; this.ual = new Anime(modele.rig, modele.bib, zombie || styleDe(f.clips) === 'nu' ? { ...f.clips, garde: f.clips.garde ?? f.clips.repos } : f.clips, f.allures); this.ual.style = styleDe(f.clips); }
+    const f = modele.fiche, clips = { ...f.clips, ...f.maison }; this.effets = nouveauxEffets(ctx.shared.uTime); this.sk = new Squelette(modele.rig.joints.length);
+    if (f.rig === 'ual') { const zombie = clips.repos !== 'Idle_Loop'; this.ual = new Anime(modele.rig, modele.bib, zombie || styleDe(f.clips) === 'nu' ? { ...clips, garde: clips.garde ?? clips.repos } : clips, f.allures); this.ual.style = styleDe(f.clips); }
     else this.bete = new AnimeBete(modele.rig, modele.bib, f.clips, f.allures ?? {});
-    for (const p of modele.morceaux) { const m = new THREE.SkinnedMesh(p.geo, matiereActeur(ctx, p.mat, this.effets)); m.bindMode = THREE.DetachedBindMode; m.bind(this.sk, ID); m.castShadow = m.receiveShadow = true; m.boundingSphere = modele.sphere; m.name = 'monstre'; this.meshes.push(m); this.root.add(m); }
+    for (const p of modele.morceaux) { const m = new THREE.SkinnedMesh(p.geos[0], matiereActeur(ctx, p.mat, this.effets)); m.bindMode = THREE.DetachedBindMode; m.bind(this.sk, ID); m.castShadow = m.receiveShadow = !vitre(p.mat); m.boundingSphere = modele.sphere; m.name = 'monstre'; this.meshes.push(m); this.root.add(m); }
   }
   get anime(): Anime | AnimeBete { return (this.ual ?? this.bete)!; }
   /** échelle qui donne au modèle la hauteur voulue par la simulation */
@@ -81,7 +87,7 @@ export class MonsterBody implements Body {
   }
   /** matrice monde de l'os de selle */
   selle(out: THREE.Matrix4) { return this.bete!.matrice(Math.max(0, this.modele.rig.os(this.modele.fiche.selle ?? 'selle')), out).premultiply(this.root.matrix); }
-  flash(color: string, dur: number) { COUL.set(color); this.effets.uFlash.value.set(COUL.r, COUL.g, COUL.b, 1); this.eclat = this.eclatDur = Math.max(0.05, dur); }
+  flash(color: string, dur: number, impact?: THREE.Vector4) { eclaire(this.effets, color, impact); this.eclat = this.eclatDur = Math.max(0.05, dur); }
   update(dt: number, a: Actor, now: number) { conduit(this.c, a, now, this.root.scale.x); if (this.modele.fiche.rig === 'propre' || a.kind === 'monstre' && a.vel.y === 0) this.c.auSol = true; this.gestes.suit(this.anime, a, now); this.anim(dt); }
   anim(dt: number) {
     if (this.eclat > 0) { this.eclat -= dt; this.effets.uFlash.value.w = Math.max(0, this.eclat / this.eclatDur); }
@@ -91,8 +97,8 @@ export class MonsterBody implements Body {
   }
   /** faux : cette image garde la pose précédente (acteurs lointains) */
   anime_ = true;
-  detail(loin: boolean, ombre: boolean) { if (loin !== this.loin) { this.loin = loin; this.modele.morceaux.forEach((p, i) => { this.meshes[i].geometry = loin ? p.loin : p.geo; }); } for (const m of this.meshes) m.castShadow = ombre; }
-  dissout(k: number) { this.effets.uDiss.value = k; if (k > 0.6) for (const m of this.meshes) m.castShadow = false; }
+  detail(niveau: number, ombre: boolean) { this.modele.morceaux.forEach((p, i) => { const m = this.meshes[i]; m.geometry = p.geos[Math.min(niveau, p.geos.length - 1)]; m.castShadow = ombre && !vitre(p.mat); }); }
+  dissout(k: number) { this.effets.uDiss.value = k; }
   /** remet à neuf un corps rangé, avant de le confier à un autre acteur */
   rajeunit() { this.effets.uDiss.value = 0; this.effets.uOpac.value = 1; this.effets.uFlash.value.w = 0; this.effets.uAura.value.set(0, 0, 0, 0); this.eclat = 0; this.gestes = new Gestuelle(); this.clip = undefined; this.root.rotation.set(0, 0, 0); this.c = conduite(); }
   dispose() { for (const m of this.meshes) (m.material as THREE.Material).dispose(); this.sk.dispose(); this.root.removeFromParent(); }
@@ -122,8 +128,8 @@ export class ObjetBody implements Body {
   }
   point(nom: Point, out: THREE.Vector3) { return out.set(0, nom === 'sol' ? 0 : nom === 'tete' ? this.h : this.h * 0.55, 0).add(this.root.position); }
   update(dt: number) { if (this.eclat > 0) { this.eclat -= dt; this.t += dt; const k = Math.max(0, this.eclat / 0.25); this.effets.uFlash.value.w = k; this.root.rotation.z = Math.sin(this.t * 55) * 0.05 * k; } }
-  flash(color: string) { COUL.set(color); this.effets.uFlash.value.set(COUL.r, COUL.g, COUL.b, 1); this.eclat = 0.25; }
+  flash(color: string) { eclaire(this.effets, color); this.eclat = 0.25; }
   dissout(k: number) { this.effets.uDiss.value = k; }
   dispose() { this.root.traverse((o) => { const m = (o as THREE.Mesh).material; for (const x of Array.isArray(m) ? m : m ? [m] : []) x.dispose(); }); this.root.removeFromParent(); }
 }
-const ID = new THREE.Matrix4(), COUL = new THREE.Color(), v1 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();
+const ID = new THREE.Matrix4(), v1 = new THREE.Vector3(), q1 = new THREE.Quaternion(), q2 = new THREE.Quaternion();

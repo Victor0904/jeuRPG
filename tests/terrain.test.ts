@@ -47,11 +47,12 @@ describe('sol : niveaux de détail', () => {
     });
   }
 
-  it('écarte ce qui est hors champ et respecte le rayon', () => {
+  it('écarte ce qui est hors champ et s’arrête à la maille demandée (ombres)', () => {
     const s = new Selection(bornes); const tout = s.choisir(0, 0, 2, 4, null);
     const devant = s.choisir(0, 0, 2, 4, [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0]);
     expect(devant).toBeLessThan(tout * 0.65);
-    s.choisir(0, 0, 2, 4, null, 300);
-    for (let i = 0; i < s.n; i++) expect(Math.hypot(Math.max(s.data[i * 3], -s.data[i * 3] - s.data[i * 3 + 2] * 16, 0), Math.max(s.data[i * 3 + 1], -s.data[i * 3 + 1] - s.data[i * 3 + 2] * 16, 0))).toBeLessThanOrEqual(300);
+    expect(s.choisir(0, 0, 2, 4, null, 4)).toBeLessThan(tout * 0.7); let aire = 0;
+    for (let i = 0; i < s.n; i++) { expect(s.data[i * 3 + 2]).toBeGreaterThanOrEqual(3); aire += (s.data[i * 3 + 2] * MAILLES) ** 2; }
+    expect(aire).toBeCloseTo(12288 ** 2, -1);
   });
 });

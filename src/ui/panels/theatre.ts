@@ -12,7 +12,7 @@ import { h } from '../widgets';
 type Corps = NonNullable<Vitrine['corps']>;
 export class Theatre {
   canvas = h('canvas.th-toile', { 'aria-label': 'Votre personnage, vu en pied' }); degaine = false;
-  private v: Vitrine; private ctx: ViewCtx; private heros: Corps | null = null; private betes = new Map<string, Corps>(); private tour = 0;
+  private v: Vitrine; private ctx: ViewCtx; private heros: Corps | null = null; private nait: Promise<void> | null = null; private betes = new Map<string, Corps>(); private tour = 0;
   private angle = 0.35; private vit = 0; private libre = 9; private t = 0; private ban: THREE.Mesh; private pret: Promise<unknown>;
 
   constructor(private sys: ActorsSystem, cls: ClassId) {
@@ -32,8 +32,9 @@ export class Theatre {
 
   /** le héros, avec cette apparence ; l'ancienne reste visible jusqu'à ce que la nouvelle soit prête */
   async montreHeros(look: HeroLook) {
-    this.tour++; if (this.heros) { this.expose(this.heros); await this.heros.setLook(look, this.sys.bibs); return; }
-    this.v.corps = null; await this.v.montre(look); this.heros = this.v.corps;
+    const n = ++this.tour;
+    if (!this.heros) { if (!this.nait) { this.v.corps = null; this.nait = this.v.montre(look).then(() => { this.heros = this.v.corps; }).finally(() => { this.nait = null; }); } await this.nait; if (n !== this.tour) return; }   // un seul corps, même si deux fenêtres le demandent ensemble
+    this.expose(this.heros!); if (this.heros!.look !== look) await this.heros!.setLook(look, this.sys.bibs);
   }
   /** monture ou boss, ramené à la taille du socle ; envergure : place en largeur, en mètres ; faux si son modèle n'existe pas */
   async montreBete(model: string, tint?: string, envergure = 3): Promise<boolean> {

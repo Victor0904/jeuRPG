@@ -1,4 +1,4 @@
-// Le sol du monde : trois maillages instanciés (image, ombres portées, reflets) alimentés par le quadtree, un appel de dessin chacun.
+// Le sol du monde : des maillages instanciés (image, reflets, une ombre portée par cascade) alimentés par le quadtree, un appel de dessin chacun.
 import * as THREE from 'three';
 import type { Quality, ViewCtx, ViewSystem } from '../types';
 import { MAX_PAVES, materiauOmbre, materiauSol, type SolUniforms } from './materiau';
@@ -30,7 +30,22 @@ export function champ(cam: THREE.Camera): Float32Array {
   return plans;
 }
 
+/** Les six plans de la colonne éclairée par une cascade, tirés de sa matrice monde → case (0..1 sur les trois axes). */
+function colonne(m: THREE.Matrix4): Float32Array {
+  const e = m.elements;
+  for (let i = 0; i < 6; i++) { const a = i >> 1, s = i & 1 ? -1 : 1, o = i * 4; for (let k = 0; k < 3; k++) plans[o + k] = s * e[a + 4 * k]; plans[o + 3] = s * e[a + 12] + (i & 1); }
+  return plans;
+}
+/** Rang de la cascade dessinée par cette caméra d'ombre, reconnu à sa largeur ; −1 pour les autres cartes (abri de la pluie). */
+function cascadeDe(cam: THREE.OrthographicCamera, u: Record<string, THREE.IUniform>) {
+  const px = 0.5 / u.r_ombreAtlas.value.z;
+  for (let i = 0; i < u.r_ombreNb.value; i++) if (Math.abs(2 * cam.right / px / u.r_ombreInfo.value[i].x - 1) < 1e-3) return i;
+  return -1;
+}
+
 const PORTEE = { basse: 2.8, moyenne: 3.2, haute: 4, ultra: 4.8 } as const;
+/** niveau le plus fin du maillage d'ombre par cascade : maille de 1,5 m près du héros, 3 m (le pas du relief) au-delà */
+const FIN_OMBRE = [3, 3, 4, 4];
 
 export interface Terrain extends ViewSystem {
   relief: Relief; sol: SolUniforms;
@@ -41,7 +56,7 @@ export interface Terrain extends ViewSystem {
 }
 
 export function creerTerrain(): Terrain {
-  let ctx: ViewCtx, bornes: Bornes, vue: Selection, ombre: Selection, reflet: Selection, geoms: THREE.InstancedBufferGeometry[], groupe: THREE.Group, sol: THREE.Mesh, matSol: THREE.MeshStandardMaterial;
+  let ctx: ViewCtx, bornes: Bornes, vue: Selection, reflet: Selection, geoms: THREE.InstancedBufferGeometry[], ombres: { sel: Selection; geo: THREE.InstancedBufferGeometry }[], cascades: Record<string, THREE.IUniform> | null = null, groupe: THREE.Group, sol: THREE.Mesh, matSol: THREE.MeshStandardMaterial;
   const oeil = new THREE.Vector4(0, 2, 0, 4), oeilOmbre = { value: new THREE.Vector4(0, 2, 0, 2.8) }, oeilReflet = { value: new THREE.Vector4(0, 2, 0, 2.8) };
   const uni: SolUniforms = { t_paves: { value: Array.from({ length: MAX_PAVES }, () => new THREE.Vector3()) }, t_nbPaves: { value: 0 }, t_pluie: { value: 0 }, t_plan: { value: -1e4 } };
 
@@ -49,8 +64,7 @@ export function creerTerrain(): Terrain {
     const w = ctx.world, e = cam.matrixWorld.elements, x = e[12], z = e[14], h = Math.max(0, e[13] - (w.terrainAt ?? w.heightAt)(x, z));
     oeil.set(x, h, z, PORTEE[ctx.quality.level]); oeilOmbre.value.set(x, h, z, 2.8); oeilReflet.value.set(x, h, z, 2.8);
     vue.choisir(x, z, h, oeil.w, champ(cam)); envoyer(geoms[0], vue);
-    // les ombres viennent aussi de ce que la caméra ne voit pas
-    ombre.choisir(x, z, h, 2.8, null, ctx.quality.shadowDist * 1.25 + 220); envoyer(geoms[1], ombre);
+    if (cascades) for (let i = 0; i < cascades.r_ombreNb.value; i++) { const { sel, geo } = ombres[i]; sel.choisir(x, z, h, 2.8, colonne(cascades.r_ombreMat.value[i]), FIN_OMBRE[i]); envoyer(geo, sel); }
   };
 
   const t: Terrain = {
@@ -58,27 +72,31 @@ export function creerTerrain(): Terrain {
     async init(c) {
       ctx = c; const w = c.world;
       t.relief = await creerRelief(c.renderer, w); t.relief.uniforms.t_oeil.value = oeil;
-      bornes = new Bornes(w.heights, w.n, [-60, 900]); vue = new Selection(bornes, 4096, 1); ombre = new Selection(bornes, 1024, 1); reflet = new Selection(bornes, 2048, 1);
-      geoms = [vue, ombre, reflet].map(geometrieCarreaux);
+      bornes = new Bornes(w.heights, w.n, [-60, 900]); vue = new Selection(bornes, 4096, 1); reflet = new Selection(bornes, 2048, 1);
+      geoms = [vue, reflet].map(geometrieCarreaux);
       // les routes sont pavées dans la capitale et les villages, en terre ailleurs
       let n = 0; for (const p of w.pois) if ((p.kind === 'capitale' || p.kind === 'village') && n < MAX_PAVES) uni.t_paves.value[n++].set(p.x, p.z, p.r * (p.kind === 'capitale' ? 1.1 : 0.8)); uni.t_nbPaves.value = n;
 
       matSol = c.prepare(materiauSol(t.relief, c.shared, uni)); appliquer(c.quality);
+      const compiler = matSol.onBeforeCompile; matSol.onBeforeCompile = function (sh, r) { compiler.call(this, sh, r); cascades = sh.uniforms; };       // les matrices des ombres, ajoutées par prepare()
       sol = new THREE.Mesh(geoms[0], matSol); sol.name = 'sol'; sol.receiveShadow = true; sol.renderOrder = 800;         // après les objets, avant le ciel : rien n'est peint deux fois
       sol.layers.set(SANS_REFLET);
-      // dessiné dans les ombres seulement : trois lit instanceCount après ces deux appels
-      const mo = new THREE.Mesh(geoms[1], new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: THREE.BackSide })); mo.name = 'sol.ombre'; mo.castShadow = true; mo.layers.set(SANS_REFLET);
-      mo.customDepthMaterial = materiauOmbre(t.relief, oeilOmbre);
-      mo.onBeforeShadow = () => { geoms[1].instanceCount = ombre.n; }; mo.onBeforeRender = () => { geoms[1].instanceCount = 0; };
-      const mr = new THREE.Mesh(geoms[2], c.prepare(materiauSol({ ...t.relief, uniforms: { ...t.relief.uniforms, t_oeil: oeilReflet } }, c.shared, uni, true))); mr.name = 'sol.reflet'; mr.layers.set(REFLET_SEUL);
-      groupe = new THREE.Group(); groupe.name = 'terrain'; groupe.add(sol, mo, mr); for (const m of [sol, mo, mr]) { m.frustumCulled = false; m.matrixAutoUpdate = false; }
+      // un maillage par cascade, dessiné dans sa cascade seulement : trois lit instanceCount après ces deux appels
+      const invisible = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, shadowSide: THREE.BackSide }), profondeur = materiauOmbre(t.relief, oeilOmbre);
+      ombres = FIN_OMBRE.map(() => { const sel = new Selection(bornes, 512, 1); return { sel, geo: geometrieCarreaux(sel) }; });
+      const mo = ombres.map(({ sel, geo }, i) => {
+        const m = new THREE.Mesh(geo, invisible); m.name = 'sol.ombre'; m.castShadow = true; m.layers.set(SANS_REFLET); m.customDepthMaterial = profondeur;
+        m.onBeforeShadow = (_r, _o, _c, cam) => { geo.instanceCount = cascades && cascadeDe(cam as THREE.OrthographicCamera, cascades) === i ? sel.n : 0; }; m.onBeforeRender = () => { geo.instanceCount = 0; }; return m;
+      });
+      const mr = new THREE.Mesh(geoms[1], c.prepare(materiauSol({ ...t.relief, uniforms: { ...t.relief.uniforms, t_oeil: oeilReflet } }, c.shared, uni, true))); mr.name = 'sol.reflet'; mr.layers.set(REFLET_SEUL);
+      groupe = new THREE.Group(); groupe.name = 'terrain'; groupe.add(sol, ...mo, mr); for (const m of [sol, ...mo, mr]) { m.frustumCulled = false; m.matrixAutoUpdate = false; }
       c.scene.add(groupe); c.camera.layers.enable(SANS_REFLET);
 
       // le choix des carreaux se fait au début du rendu, avec la position finale de la caméra : jamais un carreau manquant au bord de l'image
       const avant = c.scene.onBeforeRender;
       c.scene.onBeforeRender = function (r, s, cam, ...reste) { (avant as any).call(this, r, s, cam, ...reste); if (cam === (c.camera as THREE.Camera) && groupe.visible) choisir(cam); };
     },
-    pourReflet(cam, plan) { uni.t_plan.value = plan; reflet.choisir(oeil.x, oeil.z, oeil.y, 2.8, champ(cam)); envoyer(geoms[2], reflet); },
+    pourReflet(cam, plan) { uni.t_plan.value = plan; reflet.choisir(oeil.x, oeil.z, oeil.y, 2.8, champ(cam)); envoyer(geoms[1], reflet); },
     update(_dt, sim) { const k = sim.weather.kind; uni.t_pluie.value += ((k === 'orage' ? sim.weather.k : k === 'pluie' ? sim.weather.k * 0.65 : 0) - uni.t_pluie.value) * 0.03; },
     enter(lieu) { groupe.visible = lieu === 'monde'; },
     setQuality(q) { appliquer(q); },

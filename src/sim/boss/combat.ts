@@ -1,6 +1,7 @@
 // Chef d'orchestre commun aux boss. Une mécanique est une coroutine : `yield 1.2` attend 1,2 s, `yield 0` attend le pas suivant.
 // Le fil principal enchaîne la suite de la phase ; les fils secondaires (b.fil) vivent à côté : mèches, stations, pluies de pierres.
 import { BOSSES, type BossDef } from '../../data/bosses';
+import { chemin } from '../ai/chemin';
 import type { SimApi } from '../api';
 import type { Actor, AnimTag, Effect, School, Shape, SimEvent, TelegraphKind, Vec3 } from '../types';
 
@@ -34,7 +35,7 @@ export const dist = (a: Vec3, b: Vec3) => Math.hypot(a.x - b.x, a.z - b.z);
 export const cap = (de: Vec3, vers: Vec3) => Math.atan2(vers.x - de.x, vers.z - de.z);
 
 /** Dégâts d'un coup de boss. Le court sursis qui suit évite que deux zones ou dix projectiles superposés tuent d'un seul coup. */
-export const coup = (c: number, e: School = 'physique', plus: Effect[] = []): Effect[] => [{ t: 'degats', coef: c, school: e }, ...(c >= 1 ? [{ t: 'statut', id: 'sursis' } as Effect] : []), ...plus];
+export const coup = (c: number, e: School = 'physique', plus: Effect[] = []): Effect[] => [{ t: 'degats', coef: c * (c >= 1 ? +((globalThis as any).process?.env.K ?? 1) : 1), school: e }, ...(c >= 1 ? [{ t: 'statut', id: 'sursis' } as Effect] : []), ...plus];
 
 /** combat en cours, un par simulation : reçoit les événements (voir index.ts) */
 export const enCours = new WeakMap<SimApi, Combat>();
@@ -114,9 +115,9 @@ export class Combat {
     enCours.set(sim, this);
     sim.emit({ t: 'boss_debut', id: a.id, name: a.name, title: this.def.titre });
     this.dit(this.def.entree);
-    this.anim('rugit', 1.6);
-    const e = this.fiche.phases[0].entree;
-    this.principal = { g: e ? e(this) : this.souffle(1.6), t: 0, tenace: false };
+    this.anim('apparait', this.def.arrivee);
+    const e = this.fiche.phases[0].entree, b = this;
+    this.principal = { t: 0, tenace: false, g: (function* () { yield* b.souffle(b.def.arrivee); if (e) yield* e(b); })() };   // aucun coup avant la fin de l'animation d'entrée
     this.surEngage?.();
   }
   surEngage?: () => void;
@@ -197,7 +198,7 @@ export class Combat {
   // ───────────── Déplacements
   private tourneVers(yaw: number, v = 9) { const a = this.a, e = ecart(yaw, a.yaw); a.yaw += Math.sign(e) * Math.min(Math.abs(e), v * this.dt); }
   marche(to: Vec3, v = this.def.speed) {
-    const { sim, a } = this, y = sim.steer(a, to), k = v * a.speedMul;
+    const { sim, a } = this, y = chemin(sim, a, to), k = v * a.speedMul;
     this.tourneVers(y); sim.move(a, Math.sin(y) * k, Math.cos(y) * k, this.dt); a.loco = 'course'; this.bouge = true;
   }
   *souffle(t: number): Suite { for (let s = 0; s < t; s += this.dt) { this.tourneVers(cap(this.a.pos, this.p.pos), 3); yield 0; } }

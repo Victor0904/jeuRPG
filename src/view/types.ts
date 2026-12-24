@@ -35,6 +35,16 @@ export interface ViewCtx {
   /** Réserve limitée de lumières ponctuelles dynamiques : la vue choisit les plus proches. Renvoie une poignée. */
   light(o: { pos: Vec3; color: string; intensity: number; r: number; ttl?: number; flicker?: boolean }): { pos: Vec3; intensity: number; remove(): void };
   shake(amount: number, dur?: number): void;
+  /**
+   * Rend un objet prêt à dessiner AVANT qu'il ne paraisse : programmes de couleur et d'ombre compilés hors du fil principal avec la bonne cible, textures et
+   * géométries envoyées par la file commune, premier dessin hors de l'écran. À utiliser pour tout ce qui naît ou change de matière en pleine partie :
+   *   await ctx.prechauffe?.(corps.root); ctx.scene.add(corps.root);
+   * L'objet n'a pas besoin d'être dans la scène ; les parties cachées sont préparées aussi. Dans un objet déjà affiché (arme changée), préchauffer la pièce
+   * neuve puis l'ajouter. Ne jamais appeler renderer.compileAsync soi-même : hors de la vraie cible, il compile des programmes qui ne serviront pas.
+   */
+  prechauffe?(o: THREE.Object3D): Promise<void>;
+  /** Travail ponctuel de la carte graphique (envoi ou copie de texture, cuisson d'une carte) : la file commune en fait au plus 3 ms et 6 Mo par image. octets : poids envoyé. */
+  tache?(f: () => void, octets?: number): Promise<void>;
 }
 
 export interface ViewSystem {

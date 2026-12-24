@@ -3,11 +3,13 @@
 import * as THREE from 'three';
 import { creerAssets } from '../../view/assets';
 import { biblisHeros, chargeFonds } from '../../view/actors/bibliotheques';
-import { GardeRobe, type HeroLook } from '../../view/actors/garderobe';
+import { GardeRobe, lookJoueur, type HeroLook } from '../../view/actors/garderobe';
 import { HeroBody } from '../../view/actors/hero';
 import type { ViewCtx } from '../../view/types';
+import { newState } from '../../sim/progress';
 import type { AnimTag } from '../../sim/types';
 import { h } from '../widgets';
+import { DEPART } from './textes';
 
 export interface VitrineHeros {
   el: HTMLElement;
@@ -18,6 +20,12 @@ export interface VitrineHeros {
   /** place du personnage dans la largeur, 0.5 = au milieu */ place(x: number): void;
   dispose(): void;
 }
+/** La vitrine se prépare dès l'écran titre ; la création prend celle qui attend, ou en fait une. Partie reprise : on la jette. */
+let prete: Promise<VitrineHeros> | null = null;
+export const prepareVitrine = () => (prete ??= creeVitrine().then(async (v) => { await v.montre(lookJoueur(newState({ ...DEPART, name: 'x' }, 5))); return v; }));
+export const prendVitrine = () => { const v = prepareVitrine(); prete = null; return v; };
+export const jetteVitrine = () => { void prete?.then((v) => v.dispose(), () => {}); prete = null; };
+
 export async function creeVitrine(): Promise<VitrineHeros> {
   const toile = h('canvas.vitrine-toile'), r = new THREE.WebGLRenderer({ canvas: toile, alpha: true, antialias: true, powerPreference: 'high-performance' });
   r.setPixelRatio(Math.min(devicePixelRatio, 1.5)); r.setClearColor(0, 0); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = 1.12;
@@ -38,7 +46,7 @@ export async function creeVitrine(): Promise<VitrineHeros> {
   const o = document.createElement('canvas'); o.width = o.height = 128; const go = o.getContext('2d')!, od = go.createRadialGradient(64, 64, 4, 64, 64, 62); od.addColorStop(0, 'rgba(0,0,0,.8)'); od.addColorStop(0.5, 'rgba(0,0,0,.4)'); od.addColorStop(1, 'transparent'); go.fillStyle = od; go.fillRect(0, 0, 128, 128);
   const contact = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(o), transparent: true, depthWrite: false })); contact.position.y = 0.004; s.add(contact);
 
-  let b: HeroBody | null = null, vif = true, yaw = 0.3, y = 0.3, z = 0, zv = 0, px = 0.5, pv = 0.5, vit = 0, libre = 9, tenu = false, t = 0, arme = false, avant = 0;
+  let b: HeroBody | null = null, voulu: HeroLook, cours: Promise<void> | null = null, vif = true, yaw = 0.3, y = 0.3, z = 0, zv = 0, px = 0.5, pv = 0.5, vit = 0, libre = 9, tenu = false, t = 0, arme = false, avant = 0;
   const el = h('div.vitrine', { 'aria-label': 'Votre personnage, en direct' }, toile);
   el.addEventListener('pointerdown', (e) => { tenu = true; el.setPointerCapture(e.pointerId); });
   el.addEventListener('pointermove', (e) => { if (!tenu) return; yaw += e.movementX * 0.011; vit = e.movementX * 0.3; libre = 0; });
@@ -57,7 +65,14 @@ export async function creeVitrine(): Promise<VitrineHeros> {
   };
   requestAnimationFrame(boucle);
   return { el,
-    async montre(look) { if (b) return b.setLook(look, bibs); const n = await HeroBody.create(ctx, garde, bibs, look); if (!vif) return n.dispose(); b = n; s.add(b.root); toile.classList.add('pret'); },
+    // un seul corps et un seul essayage à la fois : si l'on change de classe plus vite que le tailleur, seule la dernière demande est cousue
+    montre(look) {
+      voulu = look;
+      return (cours ??= (async () => {
+        if (!b) { const n = await HeroBody.create(ctx, garde, bibs, voulu); if (!vif) return n.dispose(); s.add(n.root); await r.compileAsync(s, cam); b = n; }
+        while (vif && b.look !== voulu) await b.setLook(voulu, bibs);
+      })().finally(() => { cours = null; }));
+    },
     degaine(oui) { arme = oui; }, joue(q, dur = 1.1) { b?.anime.joue(q === 'joie' ? { clip: 'Joie_Saut', imp: 0.5 } : q, dur); },
     zoome(v) { zv = v; }, tourne(rad) { yaw += rad; libre = 0; }, place(x) { px = x; },
     dispose() { vif = false; b?.dispose(); s.environment?.dispose(); assets.dispose(); r.dispose(); r.forceContextLoss(); } };

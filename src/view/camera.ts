@@ -33,7 +33,7 @@ const hache = (n: number) => { const s = sin(n * 127.1) * 43758.5453; return (s 
 export const bruit = (t: number, k: number) => { const i = Math.floor(t), f = t - i, u = f * f * f * (f * (f * 6 - 15) + 10); return lerp(hache(i + k * 57), hache(i + 1 + k * 57), u); };
 
 type Mode = 'pied' | 'cheval' | 'dragon' | 'vol' | 'mort';
-interface Plan { genre: 'boss' | 'dialogue'; a: Actor; t: number; dur: number; k: number; cote: number; sort: boolean; cri?: boolean }
+interface Plan { genre: 'boss' | 'dialogue' | 'ouverture'; a: Actor; t: number; dur: number; k: number; cote: number; sort: boolean; cri?: boolean }
 
 export class CameraJeu implements ViewSystem, Oeil {
   readonly name = 'camera';
@@ -96,8 +96,10 @@ export class CameraJeu implements ViewSystem, Oeil {
   }
   /** Présentation d'un boss : la caméra s'avance vers lui, tourne pendant son cri, puis revient derrière le héros, face à lui. 2,6 s en tout. */
   introBoss(a: Actor) { this.plan = { genre: 'boss', a, t: 0, dur: 1.85, k: 0, cote: 0, sort: false }; }
+  /** Début de partie : la caméra découvre le paysage de haut, puis descend se poser derrière le héros. */
+  ouverture(sim: SimApi, dur: number) { this.plan = { genre: 'ouverture', a: sim.player, t: 0, dur: dur * 0.6, k: 1, cote: dur * 0.4, sort: false }; }
   /** une touche abrège la présentation ; vrai si l'appui a servi à cela */
-  passe() { const p = this.plan; if (p?.genre !== 'boss' || p.sort) return false; if (p.t > 0.3) p.sort = true; return true; }
+  passe() { const p = this.plan; if (!p || p.genre === 'dialogue' || p.sort) return false; if (p.t > 0.3) p.sort = true; return true; }
   /** un plan de cinéma est à l'écran : masquer le réticule */
   get cinema() { return !!this.plan; }
 
@@ -315,7 +317,8 @@ export class CameraJeu implements ViewSystem, Oeil {
   private cinematique(dt: number, sim: SimApi, k: number, fov: number): number {
     const p = this.plan!, { a } = p, { h } = this; p.t += dt;
     if (p.t > p.dur || a.dead || (p.genre === 'boss' && !sim.actors.has(a.id))) p.sort = true;
-    p.k = p.sort ? p.k - dt / (p.genre === 'boss' ? 0.75 : 0.55) : min(1, p.k + dt / (p.genre === 'boss' ? 0.85 : 0.7));
+    if (p.genre === 'ouverture' && hypot(sim.player.vel.x, sim.player.vel.z) > 1) p.sort = true;
+    p.k = p.sort ? p.k - dt / (p.genre === 'boss' ? 0.75 : p.genre === 'dialogue' ? 0.55 : p.cote) : min(1, p.k + dt / (p.genre === 'boss' ? 0.85 : 0.7));
     if (p.k <= 0) { this.plan = null; return fov; }
     const ax = lerp(a.prev.x, a.pos.x, k), ay = lerp(a.prev.y, a.pos.y, k), az = lerp(a.prev.z, a.pos.z, k), q = this.pos2; let F: number, vx: number, vy: number, vz: number;
     if (p.genre === 'boss') {
@@ -326,6 +329,11 @@ export class CameraJeu implements ViewSystem, Oeil {
       vx = ax; vy = ay + H * lerp(0.52, 0.66, av); vz = az;
       if (D > 0.5) { this.lacet.x = this.yaw; this.yaw = this.lacet.angle(atan2(ax - h.x, az - h.z), 0.4, dt); this.pitch += (REPOS + 0.03 - this.pitch) * (1 - exp(-dt / 0.3)); }
       if (p.t > 0.55 && !p.cri) { p.cri = true; this.tremble(0.55, 1.4); }
+    } else if (p.genre === 'ouverture') {
+      // de haut et de loin, dans l'axe du regard : la vue descend et s'approche pendant que l'horizon reste à l'image
+      const u = 1 - exp(-p.t * 0.5), S = sin(this.yaw), C = cos(this.yaw), y = h.y + 1.7, r0 = lerp(17, 9, u), h0 = lerp(9.5, 5, u); let ex = -S * r0 - C * 3.2 * this.R.epaule, ey = h0, ez = -C * r0 + S * 3.2 * this.R.epaule; const l = hypot(ex, ey, ez); ex /= l; ey /= l; ez /= l;
+      const d = min(l, max(2, this.rayon(sim, h.x, y, h.z, ex, ey, ez, l + 0.5) - 0.5)); q.set(h.x + ex * d, max(y + ey * d, sim.space.heightAt(h.x + ex * d, h.z + ez * d) + 1.5), h.z + ez * d); F = 50;
+      vx = q.x + S * 40; vy = q.y - 40 * lerp(0.13, 0.2, u); vz = q.z + C * 40;
     } else {
       const D = max(1.6, hypot(ax - h.x, az - h.z)), fx = (ax - h.x) / D, fz = (az - h.z) / D, y = h.y + 1.68, balance = sin(p.t * 0.35) * 0.04;
       const place = (c: number) => { const ex = -fx * 0.8 - fz * 0.78 * c, ez = -fz * 0.8 + fx * 0.78 * c, l = hypot(ex, ez), r = this.rayon(sim, h.x, y, h.z, ex / l, 0, ez / l, l + 0.25); q.set(h.x + (ex / l) * min(l, max(0.35, r - 0.25)), y, h.z + (ez / l) * min(l, max(0.35, r - 0.25))); return r; };

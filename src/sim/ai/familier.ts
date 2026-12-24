@@ -2,6 +2,7 @@
 import type { AiFn } from '../api';
 import type { Actor } from '../types';
 import { flat, turn, yawTo } from '../math';
+import { chemin } from './chemin';
 import { ecart, incapable, memoire, occupe } from './memoire';
 
 export const familier: AiFn = (sim, a, dt) => {
@@ -31,7 +32,7 @@ export const familier: AiFn = (sim, a, dt) => {
       const d = Math.hypot(m.bx - a.pos.x, m.bz - a.pos.z);
       m.va = d > (m.va ? 0.6 : 2); m.allure = d > 5 ? 1.6 : d > 3 ? 1 : 0.6;
     }
-    if (m.va) m.cap = sim.steer(a, { x: m.bx, y: a.pos.y, z: m.bz });
+    if (m.va) m.cap = chemin(sim, a, { x: m.bx, y: a.pos.y, z: m.bz });
   }
   if (occupe(sim, a)) return;
   const v = m.va ? Math.max(m.p.def.speed, 6) * m.allure : 0, k = Math.min(1, 9 * dt);

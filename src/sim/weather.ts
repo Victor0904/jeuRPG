@@ -18,6 +18,8 @@ const FORCE: Record<Temps, [number, number]> = { clair: [0.3, 1], nuages: [0.5, 
 const VENT: Record<Temps, number> = { clair: 0.15, nuages: 0.3, pluie: 0.45, orage: 0.85, brume: 0.08, neige: 0.3, blizzard: 1, sable: 0.95, cendres: 0.35, aurore: 0.15 };
 /** secondes pour passer de rien à plein, ou l'inverse */
 const FONDU = 11;
+/** temps de jeu pendant lequel le ciel reste clair (s) */
+export const CALME = 600;
 
 export const nuit = (h: number) => h < 5.5 || h > 20;
 export function poids(zone: ZoneId, k: Temps, heure: number): number {
@@ -46,7 +48,10 @@ function pas(sim: SimApi, dt: number) {
   const zone = sim.world.zoneAt(sim.player.pos.x, sim.player.pos.z);
   if (zone !== c.zone) {
     const debut = c.zone === null; c.zone = zone;
-    if (debut) { W.kind = tirerTemps(sim, zone); c.cible = sim.range(...FORCE[W.kind]); W.k = c.cible; c.fin = now + sim.range(120, 240); c.vent = sim.rand() * 6.283; }
+    if (debut) {                                                                                             // une nouvelle partie s'ouvre sur dix minutes de ciel clair
+      const calme = CALME - sim.state.playtime;
+      W.kind = calme > 0 ? 'clair' : tirerTemps(sim, zone); W.k = c.cible = sim.range(...FORCE[W.kind]); c.fin = now + Math.max(calme, sim.range(120, 240)); c.vent = sim.rand() * 6.283;
+    }
     else if (!poids(zone, W.kind, sim.hour)) c.suivant = tirerTemps(sim, zone);                             // ce temps n'existe pas ici
   }
   if (!c.suivant && (now >= c.fin || (W.kind === 'aurore' && !nuit(sim.hour)))) c.suivant = tirerTemps(sim, zone, W.kind);

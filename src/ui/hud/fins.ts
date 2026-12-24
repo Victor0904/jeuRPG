@@ -13,12 +13,19 @@ export function conseil(boss: string | undefined, coup: string, n: number): stri
   const m = boss ? BOSSES[boss]?.mecaniques.filter((x) => !x.heroique) : undefined;
   if (m?.length) { const x = m.find((k) => coup && (k.nom.toLowerCase().includes(coup.toLowerCase()) || coup.toLowerCase().includes(k.nom.toLowerCase()))) ?? m[n % m.length]; return `${x.nom} : ${x.desc}`; }
   const g = ['La roulade rend invulnérable un tiers de seconde. Partez au dernier moment : l’esquive parfaite ralentit le temps.', 'Un cercle de braise au sol s’esquive, un cercle de laiton se pare, un cercle de givre protège.', 'Les coups lourds remplissent la Rupture. Une cible rompue encaisse bien plus.', 'Verrouillez une cible pour tourner autour d’elle sans la perdre de vue.', 'Les incantations dorées s’interrompent d’un coup lourd ou d’un sort d’interruption.'];
+  if (coup === 'Chute') return 'Une longue chute blesse. Descendez par la pente, ou visez l’eau profonde : elle amortit tout.';
   return g[n % g.length];
 }
 
+interface Coup { nom: string; def: string; capacite: string; degats: number }
+/** Ce qu'on lira si ce coup est le dernier. Le héros qui se blesse seul sans capacité est tombé ; les dangers sans auteur (« piege ») portent le nom de ce qu'ils sont. */
+export function coupFatal(e: Extract<SimEvent, { t: 'degats' }>, moi: number, s: { name: string; defId: string } | undefined, capacite: string, donjon: boolean): Coup {
+  const nom = e.src === moi ? (e.ability ? capacite : e.school === 'physique' ? 'Chute' : 'Votre propre pouvoir') : s?.defId === 'piege' && !donjon ? (e.school === 'foudre' ? 'Foudre' : e.school === 'feu' ? 'Météore' : s.name) : s?.name ?? '';
+  return { nom, def: s?.defId ?? '', capacite: e.src === moi ? '' : capacite, degats: e.amount };
+}
 export function creeFins(racine: HTMLElement) {
   const el = h('div.hud-fin'); el.hidden = true; racine.append(el);
-  let b = zero(0), bilanDans = 0, mortDans = 0, fini: Extract<SimEvent, { t: 'boss_fin' }> | null = null, nomBoss = '', idBoss = '', ferme: (() => void) | null = null, coup = { nom: '', def: '', capacite: '', degats: 0 };
+  let b = zero(0), bilanDans = 0, mortDans = 0, fini: Extract<SimEvent, { t: 'boss_fin' }> | null = null, nomBoss = '', idBoss = '', ferme: (() => void) | null = null, coup: Coup = { nom: '', def: '', capacite: '', degats: 0 };
   function quitte() { if (!ferme) return; ferme(); ferme = null; el.hidden = true; el.classList.remove('vu'); el.replaceChildren(); }
   function montre(genre: string, contenu: HTMLElement, premier: HTMLElement, retour?: () => void) { ferme?.(); el.dataset.genre = genre; el.replaceChildren(contenu); el.hidden = false; el.classList.add('vu'); ferme = ouvreCouche(el, { retour, premier }); }
 
@@ -36,11 +43,12 @@ export function creeFins(racine: HTMLElement) {
     const s = coup, ok = bouton('Se relever', () => { const r = sim.cmd({ t: 'reapparaitre' }); if (r.ok) quitte(); }, { genre: 'cire', cmd: 'valider' });
     montre('mort', h('div.hud-f-mort', { role: 'dialog', 'aria-label': 'Mort du héros' }, icon('ui/mort'), h('h1', null, 'Vous avez succombé'),
       h('p.hud-f-tueur', null, s.nom ? h('span', null, 'Coup fatal : ', h('b', null, s.nom), s.capacite ? `, ${s.capacite}` : '', s.degats ? `, ${nombre(Math.round(s.degats))} dégâts` : '') : 'Les Marches ne pardonnent pas.'),
-      h('i.filet'), h('p.hud-f-conseil', null, conseil(s.def in BOSSES ? s.def : undefined, s.capacite, b.morts)), ok, h('p.hud-f-ou', null, sim.dungeon ? 'Au dernier autel touché dans ce donjon' : 'Au dernier autel visité')), ok);
+      h('i.filet'), h('p.hud-f-conseil', null, conseil(s.def in BOSSES ? s.def : undefined, s.capacite || s.nom, b.morts)), ok, h('p.hud-f-ou', null, sim.dungeon ? 'Au dernier autel touché dans ce donjon' : 'Au dernier autel visité')), ok);
   }
   /** nom d'une capacité du héros, de son arme ou d'un ennemi ; vide si elle n'en a pas */
   const nomCapacite = (sim: SimApi, src: number, id?: string): string => {
     if (!id) return '';
+    const mal = registry.data.statuses[id] ?? registry.statuses[id]; if (mal) return mal.name;
     if (src === sim.player.id) { const c = registry.data.classes[sim.state.cls], w = registry.data.weapons[sim.state.equip.arme?.weapon ?? c.startWeapon]; return [...c.abilities, c.ult, ...(w ? [w.heavy, w.heavyCharged, w.art, ...w.light] : [])].find((x) => x.id === id)?.name ?? ''; }
     const a = sim.actors.get(src); return (a && (BOSSES[a.defId] ?? registry.data.monsters[a.defId])?.abilities.find((x) => x.id === id)?.name) ?? '';
   };
@@ -53,7 +61,7 @@ export function creeFins(racine: HTMLElement) {
         case 'boss_debut': { b.boss = sim.time; nomBoss = e.name; idBoss = sim.actors.get(e.id)?.defId ?? ''; return; }
         case 'boss_fin': if (e.win && sim.dungeon) { fini = e; b.fin = sim.time; bilanDans = 6; } return;
         case 'degats': { const s = sim.actors.get(e.src);
-          if (e.dst === me) { b.subis += e.amount; coup = { nom: s?.name ?? '', def: s?.defId ?? '', capacite: nomCapacite(sim, e.src, e.ability), degats: e.amount }; }
+          if (e.dst === me) { b.subis += e.amount; coup = coupFatal(e, me, s, nomCapacite(sim, e.src, e.ability), !!sim.dungeon); }
           else if (e.src === me || s?.ownerId === me) { b.degats += e.amount; if (e.amount > b.gros) { b.gros = e.amount; b.grosNom = nomCapacite(sim, e.src, e.ability); } } return; }
         case 'parade': if (e.id === me) b.parades++; return;
         case 'esquive_parfaite': if (e.id === me) b.esquives++; return;

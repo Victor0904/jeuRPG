@@ -40,15 +40,15 @@ export class Bornes {
 export class Selection {
   /** par carreau : x, z du coin, maille */
   readonly data: Float32Array; n = 0;
-  private ox = 0; private oz = 0; private h2 = 0; private k = 4; private rayon = 0; private plans: ArrayLike<number> | null = null;
+  private ox = 0; private oz = 0; private h2 = 0; private k = 4; private fin = 1; private plans: ArrayLike<number> | null = null;
   constructor(private bornes: Bornes, readonly max = 4096, private marge = 0) { this.data = new Float32Array(max * 3); }
 
   /**
    * ox, oz : œil ; haut : hauteur de l'œil au-dessus du sol ; k : portée d'un niveau (≥ PORTEE_MIN) ;
-   * plans : 6 plans [nx, ny, nz, d] normales vers l'intérieur (rien = pas de tri) ; rayon : au-delà, rien n'est dessiné.
+   * plans : 6 plans [nx, ny, nz, d] normales vers l'intérieur (rien = pas de tri) ; fin : niveau le plus fin permis (maille PAS0·2^(fin−1)).
    */
-  choisir(ox: number, oz: number, haut: number, k: number, plans: ArrayLike<number> | null, rayon = 1e9) {
-    this.n = 0; this.ox = ox; this.oz = oz; this.h2 = haut * haut; this.k = Math.max(k, PORTEE_MIN); this.plans = plans; this.rayon = rayon;
+  choisir(ox: number, oz: number, haut: number, k: number, plans: ArrayLike<number> | null, fin = 1) {
+    this.n = 0; this.ox = ox; this.oz = oz; this.h2 = haut * haut; this.k = Math.max(k, PORTEE_MIN); this.plans = plans; this.fin = fin;
     const s = C0 * 2 ** NIVEAUX;                 // racines : nœuds de 3072 m
     for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) this.noeud(NIVEAUX, -DEMI + i * s, -DEMI + j * s);
     return this.n;
@@ -61,10 +61,10 @@ export class Selection {
   private noeud(l: number, x: number, z: number) {
     const s = C0 * 2 ** l;
     if (!this.visible(l, x, z, s)) return;
-    const d = s / 2, r = l > 1 ? this.k * d : 0, a = this.ox > x + d ? 1 : 0, b = this.oz > z + d ? 1 : 0;   // du plus proche au plus lointain
+    const d = s / 2, r = l > this.fin ? this.k * d : 0, a = this.ox > x + d ? 1 : 0, b = this.oz > z + d ? 1 : 0;   // du plus proche au plus lointain
     for (let q = 0; q < 4; q++) {
       const cx = x + (((q & 1) ^ a) ? d : 0), cz = z + (((q >> 1) ^ b) ? d : 0);
-      if (l > 1 && this.distance2(cx, cz, d) < r * r) this.noeud(l - 1, cx, cz);
+      if (r && this.distance2(cx, cz, d) < r * r) this.noeud(l - 1, cx, cz);
       else if (this.n < this.max && this.visible(l - 1, cx, cz, d)) { const o = this.n++ * 3; this.data[o] = cx; this.data[o + 1] = cz; this.data[o + 2] = d / MAILLES; }
     }
   }
@@ -76,7 +76,6 @@ export class Selection {
     } else { if (!this.bornes.dehors) return false; [lo, hi] = this.bornes.dehors; }
     if (lo > hi) return false;
     lo -= this.marge; hi += this.marge;
-    if (this.rayon < 1e8 && this.distance2(x, z, s) - this.h2 > this.rayon * this.rayon) return false;
     const p = this.plans;
     if (p) for (let i = 0; i < 24; i += 4) {
       const X = p[i] > 0 ? x + s : x, Y = p[i + 1] > 0 ? hi : lo, Z = p[i + 2] > 0 ? z + s : z;

@@ -8,6 +8,8 @@ export interface Mecanique { nom: string; desc: string; type: Reponse; phase: nu
 export interface ButinBoss { name: string; slot: Slot; tint: [string, string]; flavor: string; chance: number }
 export interface BossDef extends MonsterDef {
   titre: string; niveau: number; instance: DungeonId;
+  /** durée de l'animation d'entrée du modèle (s) : aucun coup avant sa fin */
+  arrivee: number;
   entree: string; victoire: string; signature: string;
   mecaniques: Mecanique[]; butin: ButinBoss[];
 }
@@ -20,7 +22,7 @@ const m = (nom: string, type: Reponse, phase: number, desc: string, heroique?: b
 type Fiche = Omit<BossDef, 'id' | 'family' | 'scale' | 'ai' | 'aggro' | 'loot' | 'xp' | 'dungeons' | 'model' | 'abilities'> & { abilities?: AbilityDef[] };
 const fiches: Record<string, Fiche> = {
   grolk: {
-    name: 'Grolk', titre: 'Contremaître de Cuivre-Creux', niveau: 3, instance: 'cuivre_creux', radius: 1, height: 3, hp: 0.8, dmg: 0.85, speed: 5, armor: 60, resist: { feu: -10 },
+    name: 'Grolk', titre: 'Contremaître de Cuivre-Creux', niveau: 3, instance: 'cuivre_creux', arrivee: 3.6, radius: 1, height: 3, hp: 0.8, dmg: 0.85, speed: 5, armor: 60, resist: { feu: -10 },
     entree: '« Encore un curieux ? À la mine ! Et sans la paie ! »', victoire: 'La mine de Cuivre-Creux est libre.',
     signature: 'Il charge tout droit. Les murs aussi vont tout droit.',
     codex: 'Trois fois plus gros que ses cousins, deux fois plus fort, et bien décidé à ce que ça se sache. Grolk paie ses mineurs en coups de pied et compte les journées en barils de poudre.',
@@ -40,7 +42,7 @@ const fiches: Record<string, Fiche> = {
     ],
   },
   ossevain: {
-    name: 'Sire Ossevain', titre: 'Chevalier sans repos', niveau: 5, instance: 'crypte', radius: 0.75, height: 2.6, hp: 0.82, dmg: 0.95, speed: 5, armor: 100, resist: { ombre: 40, sacre: -20 },
+    name: 'Sire Ossevain', titre: 'Chevalier sans repos', niveau: 5, instance: 'crypte', arrivee: 3.4, radius: 0.75, height: 2.6, hp: 0.82, dmg: 0.95, speed: 5, armor: 100, resist: { ombre: 40, sacre: -20 },
     entree: '« J’ai juré de garder cette crypte. La mort n’a pas délié mon serment. »', victoire: '« Enfin… relevé de ma garde. »',
     signature: 'Le Jugement du preux : un seul coup, qui se rend coup pour coup.',
     codex: 'Il a gardé la porte vingt ans de son vivant et trois siècles depuis. Il salue avant de frapper. Rendez-lui la politesse, au moment exact où sa lame descend.',
@@ -61,7 +63,7 @@ const fiches: Record<string, Fiche> = {
     ],
   },
   tissombre: {
-    name: 'Tissombre', titre: 'Reine d’Ambre-Noir', niveau: 7, instance: 'ambre_noir', radius: 1.6, height: 2.4, hp: 0.66, dmg: 0.9, speed: 6, armor: 70, resist: { nature: 40, feu: -20 },
+    name: 'Tissombre', titre: 'Reine d’Ambre-Noir', niveau: 7, instance: 'ambre_noir', arrivee: 3.9, radius: 1.6, height: 2.4, hp: 0.66, dmg: 0.9, speed: 6, armor: 70, resist: { nature: 40, feu: -20 },
     entree: 'Quelque chose descend du plafond, sans un bruit.', victoire: 'Les fils d’Ambre-Noir retombent, inertes.',
     signature: 'Le fil d’attache : elle vous ramène à elle, sauf si le fil casse.',
     codex: 'Les mineurs cherchaient de l’ambre. Ils ont trouvé une salle entière de soie, tendue comme un instrument. Quand on touche un fil, quelqu’un écoute.',
@@ -81,7 +83,7 @@ const fiches: Record<string, Fiche> = {
     ],
   },
   sylvain: {
-    name: 'Vieux-Sylvain', titre: 'Gardien du Sanctuaire', niveau: 10, instance: 'racines', radius: 1.7, height: 6, hp: 1, dmg: 1, speed: 3.4, armor: 160, resist: { feu: -25, nature: 50 },
+    name: 'Vieux-Sylvain', titre: 'Gardien du Sanctuaire', niveau: 10, instance: 'racines', arrivee: 4.4, radius: 1.7, height: 6, hp: 1, dmg: 1, speed: 3.4, armor: 160, resist: { feu: -25, nature: 50 },
     entree: '« Mille automnes… et toujours des haches. »', victoire: 'Le sanctuaire soupire. Une feuille verte tombe à vos pieds.',
     signature: 'Ses racines vous suivent. Jusqu’à son propre tronc, s’il le faut.',
     codex: 'On venait se marier sous ses branches. Puis la sève a noirci. Il se souvient encore des prénoms, mais plus de ce qu’on fait des gens.',
@@ -102,7 +104,7 @@ const fiches: Record<string, Fiche> = {
     ],
   },
   goulbrak: {
-    name: 'Goulbrak', titre: 'Le Trop-plein des Galeries', niveau: 12, instance: 'galeries', radius: 1.7, height: 4, hp: 1, dmg: 1, speed: 4.2, armor: 80, resist: { nature: 40, physique: 10, givre: -20 },
+    name: 'Goulbrak', titre: 'Le Trop-plein des Galeries', niveau: 12, instance: 'galeries', arrivee: 3.6, radius: 1.7, height: 4, hp: 1, dmg: 1, speed: 4.2, armor: 80, resist: { nature: 40, physique: 10, givre: -20 },
     entree: 'La vase se dresse. Elle a des yeux, et beaucoup de casques à l’intérieur.', victoire: 'La vase s’écoule. Au fond, les casques cessent enfin de cogner.',
     signature: 'Ouvrez les deux vannes : ce qui sèche casse.',
     codex: 'Quand les pompes ont lâché, l’eau est montée, puis la vase, puis Goulbrak. Il n’est pas méchant. Il est plein.',
@@ -121,7 +123,7 @@ const fiches: Record<string, Fiche> = {
     ],
   },
   nymvara: {
-    name: 'Nymvara', titre: 'Prêtresse des Marées', niveau: 15, instance: 'temple', radius: 0.8, height: 2.9, hp: 0.95, dmg: 1, speed: 5.4, armor: 90, resist: { givre: 40, foudre: -20 },
+    name: 'Nymvara', titre: 'Prêtresse des Marées', niveau: 15, instance: 'temple', arrivee: 4, radius: 0.8, height: 2.9, hp: 0.95, dmg: 1, speed: 5.4, armor: 90, resist: { givre: 40, foudre: -20 },
     entree: '« Le temple a coulé pour vous fuir. Vous l’avez suivi. »', victoire: 'L’eau redevient de l’eau.',
     signature: 'La Grande Marée noie tout. Il reste trois bulles d’air, puis deux, puis une.',
     codex: 'Elle priait pour que la mer monte. Une prière exaucée, c’est une prière qu’on n’a plus à faire : depuis, elle s’ennuie, et elle compte vos respirations.',
@@ -145,7 +147,7 @@ const fiches: Record<string, Fiche> = {
     ],
   },
   kharzul: {
-    name: 'Kharzul', titre: 'Idole de Sang-Soleil', niveau: 17, instance: 'sang_soleil', radius: 1.5, height: 4.6, hp: 1, dmg: 1.04, speed: 4.6, armor: 260, resist: { feu: 50, givre: -20 },
+    name: 'Kharzul', titre: 'Idole de Sang-Soleil', niveau: 17, instance: 'sang_soleil', arrivee: 4, radius: 1.5, height: 4.6, hp: 1, dmg: 1.04, speed: 4.6, armor: 260, resist: { feu: 40, givre: -20 },
     entree: 'Les carriers l’ont taillé pour prier. Il a fini par répondre.', victoire: 'Le cœur solaire s’éteint, encore tiède.',
     signature: 'Quand le soleil juge, il ne reste que l’ombre des obélisques.',
     codex: 'Son torse contient un morceau de midi. Les carriers ont pris leur pause à son ombre pendant des générations, jusqu’au jour où l’ombre a bougé.',
@@ -165,7 +167,7 @@ const fiches: Record<string, Fiche> = {
     ],
   },
   amenkhar: {
-    name: 'Amenkhar', titre: 'Roi-Scarabée', niveau: 20, instance: 'tombeau', radius: 0.8, height: 3, hp: 1, dmg: 1.12, speed: 5, armor: 150, resist: { ombre: 30, feu: -15 },
+    name: 'Amenkhar', titre: 'Roi-Scarabée', niveau: 20, instance: 'tombeau', arrivee: 4, radius: 0.8, height: 3, hp: 1, dmg: 1.12, speed: 5, armor: 150, resist: { ombre: 30, feu: -15 },
     entree: '« Mille ans de silence, et tu entres sans frapper. »', victoire: 'Les bandelettes tombent. Il n’y avait personne dedans.',
     signature: 'Quatre sarcophages. Un seul tremble.',
     codex: 'Il a régné onze ans et préparé sa mort pendant neuf. Tout, dans ce tombeau, est une question qu’il pose. Il déteste qu’on trouve la réponse.',
@@ -186,7 +188,7 @@ const fiches: Record<string, Fiche> = {
     ],
   },
   ymirok: {
-    name: 'Ymirok', titre: 'Le Premier Hiver', niveau: 22, instance: 'givrefer_mine', radius: 1.5, height: 5.2, hp: 1.05, dmg: 1, speed: 4.4, armor: 200, resist: { givre: 60, feu: -20 },
+    name: 'Ymirok', titre: 'Le Premier Hiver', niveau: 22, instance: 'givrefer_mine', arrivee: 4.2, radius: 1.5, height: 5.2, hp: 1.05, dmg: 1, speed: 4.4, armor: 200, resist: { givre: 60, feu: -20 },
     entree: 'Le géant ouvre un œil. La température tombe d’un coup.', victoire: 'La glace pleure. Quelque part, une source recommence à couler.',
     signature: 'Trois feux contre l’hiver. Vous pouvez en sacrifier un pour faire fondre sa cuirasse.',
     codex: 'Les mineurs de Givrefer creusaient pour trouver du fer. Ils ont trouvé un front. Depuis, ils gardent trois braseros allumés, et ils parlent doucement.',
@@ -206,7 +208,7 @@ const fiches: Record<string, Fiche> = {
     ],
   },
   fenrath: {
-    name: 'Fenrath', titre: 'Le Loup Blanc', niveau: 25, instance: 'loup_blanc', radius: 0.95, height: 3, hp: 1.1, dmg: 1.2, speed: 6.8, armor: 120, resist: { givre: 30, sacre: -15 },
+    name: 'Fenrath', titre: 'Le Loup Blanc', niveau: 25, instance: 'loup_blanc', arrivee: 4, radius: 0.95, height: 3, hp: 1.1, dmg: 1.2, speed: 6.8, armor: 120, resist: { givre: 30, sacre: -15 },
     entree: '« Cours. C’est meilleur quand ça court. »', victoire: 'La fourrure tombe. Dessous, un homme, qui dit merci.',
     signature: 'La lune le nourrit. Prenez sa place dans la lumière.',
     codex: 'Capitaine de la citadelle, il a fait poser les chaînes lui-même. Elles tenaient très bien. C’est le mur qui a cédé.',
@@ -227,7 +229,7 @@ const fiches: Record<string, Fiche> = {
     ],
   },
   vulkhar: {
-    name: 'Vulkhar', titre: 'Maître de la Forge d’Obsidienne', niveau: 27, instance: 'forge', radius: 1, height: 3.3, hp: 1.2, dmg: 1.1, speed: 5.6, armor: 260, resist: { feu: 60, givre: -20, sacre: -10 },
+    name: 'Vulkhar', titre: 'Maître de la Forge d’Obsidienne', niveau: 27, instance: 'forge', arrivee: 3.8, radius: 1, height: 3.3, hp: 1.2, dmg: 1.1, speed: 5.6, armor: 260, resist: { feu: 40, givre: -20, sacre: -10 },
     entree: '« Pose tes armes. Non ? Alors je les refondrai avec toi. »', victoire: 'Le marteau tombe. La forge se tait pour la première fois.',
     signature: 'Une lame à blanc plongée dans l’eau froide : tout forgeron connaît la suite.',
     codex: 'Il a forgé l’armure du dragon, puis la sienne, puis il a fermé les rivets de l’intérieur. Depuis, il n’en est pas sorti. Il dit que c’est mieux ajusté comme ça.',
@@ -250,7 +252,7 @@ const fiches: Record<string, Fiche> = {
     ],
   },
   ignaroth: {
-    name: 'Ignaroth', titre: 'Le Dernier Roi du Trône de Braise', niveau: 30, instance: 'trone', radius: 2.6, height: 5, hp: 1.1, dmg: 1, speed: 5.6, armor: 240, resist: { feu: 70, givre: -15 },
+    name: 'Ignaroth', titre: 'Le Dernier Roi du Trône de Braise', niveau: 30, instance: 'trone', arrivee: 3.4, radius: 2.6, height: 5, hp: 1.1, dmg: 1, speed: 5.6, armor: 240, resist: { feu: 40, givre: -15 },
     entree: '« J’ai éteint des étoiles. Que veux-tu que je fasse d’une bougie ? »', victoire: 'La braise du trône devient cendre. Au loin, Hautebrise sonne toutes ses cloches.',
     signature: 'Il vole. Les vieux harpons du trône portent encore jusqu’à lui.',
     codex: 'Les rois se sont succédé sur le Trône de Braise. Ignaroth les a tous connus, un par un, assez brièvement. Il n’a jamais voulu régner : il voulait seulement s’asseoir au chaud.',

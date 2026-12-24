@@ -3,6 +3,7 @@ import type { AiFn, SimApi } from '../api';
 import type { Attaque } from '../../data/monsters';
 import type { Actor } from '../types';
 import { flat, turn, wrap, yawTo } from '../math';
+import { chemin } from './chemin';
 import { familier } from './familier';
 import { annuler, ecart, enCombat, incapable, memoire, occupe, scene, vie, type Memoire } from './memoire';
 
@@ -334,7 +335,7 @@ function sousTerre(sim: SimApi, a: Actor, m: Memoire, dt: number, now: number) {
 function viser(sim: SimApi, a: Actor, m: Memoire) {
   const x = m.bx - a.pos.x, z = m.bz - a.pos.z;
   BUT.x = m.bx; BUT.y = a.pos.y; BUT.z = m.bz;
-  m.cap = x * x + z * z > 4 ? sim.steer(a, BUT) : Math.atan2(x, z);
+  m.cap = x * x + z * z > 1 ? chemin(sim, a, BUT) : Math.atan2(x, z);
 }
 const BUT = { x: 0, y: 0, z: 0 };
 

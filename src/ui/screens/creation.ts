@@ -9,7 +9,7 @@ import { fiche } from '../panels/logique';
 import { aide, bouton, commandes, h, infobulle, onglets, ouvreCouche, panneau } from '../widgets';
 import { emblemeClasse, IMAGES, ouvreEcran, sonorise, type Ecran } from './commun';
 import type { VitrineHeros } from './heros3d';
-import { DIFFICULTE, nomAuHasard, nomClasse, PRESENTATION, RACES, refusNom } from './textes';
+import { DEPART, DIFFICULTE, nomAuHasard, nomClasse, PRESENTATION, RACES, refusNom } from './textes';
 
 const PIECES: Slot[] = ['tete', 'epaules', 'torse', 'poignets', 'mains', 'ceinture', 'jambes', 'pieds'];
 /** le geste qui présente chaque classe */
@@ -19,7 +19,7 @@ const hasard = (n: number) => Math.floor(Math.random() * n);
 
 export interface OptionsCreation { fait(c: Creation): void; retour(): void; /** repli forcé, sans 3D */ sans3d?: boolean }
 export function creeCreation(racine: HTMLElement, o: OptionsCreation): Ecran {
-  const c: Creation = { name: '', cls: 'guerrier', race: 'humain', sex: 'f', look: { skin: 1, hair: 1, hairColor: CHEVEUX[3], eyes: YEUX[1], beard: 0 } };
+  const c = structuredClone(DEPART);
   let maitre = false, etape: 'voie' | 'apparence' = 'voie', v: VitrineHeros | null = null, mort = false, tour = 0;
   const fondA = h('div.fond'), fondB = h('div.fond'), scene = h('div.creation-scene'), corps = h('div.creation-corps'), pied = h('div.creation-pied');
   const etapes = onglets([{ id: 'voie', texte: '1. La voie' }, { id: 'apparence', texte: '2. L’apparence' }], (id) => va(id as typeof etape));
@@ -33,9 +33,9 @@ export function creeCreation(racine: HTMLElement, o: OptionsCreation): Ecran {
     return l;
   }
   const habille = async (geste = false) => { const n = ++tour; if (!v) return; await v.montre(look()); if (geste && n === tour) v.joue(...GESTE[c.cls]); };
-  const repli = () => { if (!scene.firstChild || scene.dataset.repli) { scene.dataset.repli = '1'; scene.replaceChildren(h('div.creation-repli', { style: `--classe:${CLASSES[c.cls].color}` }, icon('classe/' + c.cls))); } };
-  repli();
-  if (!o.sans3d) void import('./heros3d').then((m) => m.creeVitrine()).then(async (x) => { if (mort) return x.dispose(); v = x; v.degaine(true); await habille(); delete scene.dataset.repli; scene.replaceChildren(x.el); if (etape === 'voie') v.joue(...GESTE[c.cls]); cadre(); }, (e) => console.warn('aperçu 3D indisponible', e));
+  /** sans 3D, l'emblème de la classe ; en attendant le héros, seulement la lumière où il va paraître */
+  const repli = () => { scene.dataset.repli = '1'; scene.replaceChildren(h('div.creation-repli', { style: `--classe:${CLASSES[c.cls].color}` }, icon('classe/' + c.cls))); };
+  if (o.sans3d) repli(); else { scene.append(h('div.creation-attente')); void import('./heros3d').then((m) => m.prendVitrine()).then(async (x) => { if (mort) return x.dispose(); v = x; cadre(); await habille(); scene.append(x.el); scene.firstElementChild!.classList.add('sort'); if (etape === 'voie') v.joue(...GESTE[c.cls]); }).catch((e) => { console.warn('aperçu 3D indisponible', e); repli(); }); }
   const cadre = (visage = false) => { v?.place(etape === 'voie' ? 0.46 : 0.5); v?.zoome(visage ? 1 : 0); v?.degaine(etape === 'voie'); };
   function decor() { const k = PRESENTATION[c.cls].decor; if (fondA.dataset.k === k) return; fondB.style.backgroundImage = fondA.style.backgroundImage; fondB.style.transition = 'none'; fondB.style.opacity = '1'; void fondB.offsetWidth; fondB.style.transition = ''; fondB.style.opacity = '0'; fondA.dataset.k = k; fondA.style.backgroundImage = `url("${IMAGES[k]}")`; }
 

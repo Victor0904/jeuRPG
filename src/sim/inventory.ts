@@ -141,8 +141,8 @@ export function upgrade(st: PlayerState, uid: string): CmdResult {
 }
 
 // ───────────── Vente
-/** Rebut : jusqu'à cette rareté, jamais un objet amélioré, d'ensemble ou à pouvoir. */
-export const junk = (st: PlayerState, max: Rarity) => st.bag.filter((it) => rarityRank(it.rarity) <= rarityRank(max) && !it.power && !it.set && !it.upgrade);
+/** Rebut : jusqu'à cette rareté, jamais un objet verrouillé, amélioré, d'ensemble ou à pouvoir. */
+export const junk = (st: PlayerState, max: Rarity) => st.bag.filter((it) => rarityRank(it.rarity) <= rarityRank(max) && !it.verrou && !it.power && !it.set && !it.upgrade);
 /** Retire l'objet du sac et paie. */
 export function sell(st: PlayerState, uid: string): Item | null {
   const i = st.bag.findIndex((x) => x.uid === uid); if (i < 0) return null;

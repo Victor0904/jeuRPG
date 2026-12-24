@@ -450,7 +450,7 @@ const BRUTES: Record<string, Omit<Monstre, 'id'>> = {
 
   // ═════════════ Obsidienne, Forge, Trône
   chevalier_demon: m({
-    name: 'Chevalier de braise', family: 'demon', model: 'chevalier_demon', ai: 'brute', speed: 5.2, hp: 1.8, dmg: 1.45, xp: 2, height: 2.2, radius: 0.7, resist: { physique: 20, feu: 50, sacre: -20 }, zones: ['obsidienne'], dungeons: ['forge', 'trone', 'faille'],
+    name: 'Chevalier de braise', family: 'demon', model: 'chevalier_demon', ai: 'brute', speed: 5.2, hp: 1.8, dmg: 1.45, xp: 2, height: 2.2, radius: 0.7, resist: { physique: 20, feu: 40, sacre: -20 }, zones: ['obsidienne'], dungeons: ['forge', 'trone', 'faille'],
     tp: { groupe: [1, 2], lourd: true, garde: true }, rareNames: ['Sire Malecendre', 'Dame Fournaise', 'L\'Adoubé du Gouffre'],
     abilities: [base('demon_taille', 'Taille ardente', 'attaque1', 3.2, 0.6, [d(1, 'feu')], { ecole: 'feu', ia: { poids: 2, suite: 'demon_fendoir' } }),
       at('demon_fendoir', 'Fendoir', 'feu', 'lourde', 6, 4, 1.7, [annonce(ligne(7, 2), 0.9, [d(1.9, 'feu'), st('brulure')], 'esquive', 'fissure')]),
@@ -459,14 +459,14 @@ const BRUTES: Record<string, Omit<Monstre, 'id'>> = {
     codex: 'Il combat selon des règles oubliées : après la taille vient le fendoir, toujours. Quand il jure, courez vers lui.',
   }),
   imp_braise: m({
-    name: 'Diablotin de braise', family: 'demon', model: 'imp', tint: 'braise', ai: 'distance', speed: 6.8, hp: 0.7, dmg: 1.05, height: 1.2, radius: 0.38, aggro: 18, resist: { feu: 70 }, zones: ['obsidienne'], dungeons: ['forge', 'trone'],
+    name: 'Diablotin de braise', family: 'demon', model: 'imp', tint: 'braise', ai: 'distance', speed: 6.8, hp: 0.7, dmg: 1.05, height: 1.2, radius: 0.38, aggro: 18, resist: { feu: 40 }, zones: ['obsidienne'], dungeons: ['forge', 'trone'],
     tp: { groupe: [3, 4], distance: [7, 12] }, rareNames: ['Crépite', 'Étincelle Troisième'],
     abilities: [tir('impbraise_boule', 'Boule de lave', 'feu', 0.7, 14, [d(0.9, 'feu'), st('brulure')], { arc: true, explode: cercle(1.5), vfx: 'lave' }),
       at('impbraise_saut', 'Pouf brûlant', 'feu', 'dash', 7, 5, 0.3, [annonce(cercle(2.2), 0.7, [d(1.1, 'feu')], 'esquive', 'explosion'), { t: 'teleporte', dist: 9, vfx: 'feu' }], { ia: { role: 'repli' } })],
     codex: 'Comme son cousin des prés, en plus chaud. Il laisse toujours un petit souvenir à l\'endroit qu\'il quitte.',
   }),
   elementaire: m({
-    name: 'Élémentaire de magma', family: 'elementaire', model: 'elementaire', tint: 'braise', ai: 'mage', speed: 4.4, hp: 1.35, dmg: 1.2, xp: 1.3, height: 2.1, radius: 0.65, aggro: 17, resist: { feu: 80, givre: -40 }, zones: ['obsidienne'], dungeons: ['forge', 'trone', 'faille'],
+    name: 'Élémentaire de magma', family: 'elementaire', model: 'elementaire', tint: 'braise', ai: 'mage', speed: 4.4, hp: 1.35, dmg: 1.2, xp: 1.3, height: 2.1, radius: 0.65, aggro: 17, resist: { feu: 40, givre: -40 }, zones: ['obsidienne'], dungeons: ['forge', 'trone', 'faille'],
     tp: { groupe: [1, 2], distance: [7, 13] }, rareNames: ['Cœur-de-Forge', 'La Coulée'],
     abilities: [tir('magma_trait', 'Trait de magma', 'feu', 1.1, 13, [d(0.85, 'feu'), st('brulure')], { explode: cercle(1.8), vfx: 'lave' }),
       at('magma_geyser', 'Geysers', 'feu', 'frappe_sol', 11, 17, 1.3, [sous(2.4, 1.1, [d(1.7, 'feu')], { vfx: 'lave' }), { t: 'special', id: 'ia_pluie', n: 4 }], { target: 'ennemi' }),
@@ -474,7 +474,7 @@ const BRUTES: Record<string, Omit<Monstre, 'id'>> = {
     codex: 'Il pense comme un volcan : longtemps rien, puis beaucoup. Le givre le fendille.',
   }),
   salamandre_lave: m({
-    name: 'Salamandre de lave', family: 'reptile', model: 'salamandre', tint: 'braise', ai: 'melee', speed: 6.2, hp: 1.4, dmg: 1.2, xp: 1.2, scale: 1.2, height: 1.1, radius: 0.8, resist: { feu: 70, givre: -30 }, zones: ['obsidienne'], dungeons: ['forge', 'trone'],
+    name: 'Salamandre de lave', family: 'reptile', model: 'salamandre', tint: 'braise', ai: 'melee', speed: 6.2, hp: 1.4, dmg: 1.2, xp: 1.2, scale: 1.2, height: 1.1, radius: 0.8, resist: { feu: 40, givre: -30 }, zones: ['obsidienne'], dungeons: ['forge', 'trone'],
     tp: { groupe: [1, 3] }, rareNames: ['Langue-de-Feu', 'Dort-sur-Braise'],
     abilities: [base('lave_morsure', 'Morsure ardente', 'morsure', 2.8, 0.5, [d(1, 'feu'), st('brulure')], { angle: 60, ecole: 'feu', vfx: 'morsure' }),
       at('lave_souffle', 'Souffle de fournaise', 'feu', 'souffle', 9, 5.5, 2, [annonce(cone(7.5, 50), 1.1, [d(1.9, 'feu'), st('brulure', undefined, 2)], 'esquive', 'souffle_feu')]),
