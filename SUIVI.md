@@ -9,12 +9,14 @@ RPG d'action 3D en navigateur (three.js), PC uniquement, clavier-souris ou manet
 - 2026-12-24 : phase 1 terminée. 22 modules livrés (rapports dans `docs/modules/`), jeu jouable du titre à la fin de l'histoire.
   Un robot a fini l'histoire avec les 8 classes (3 h 17 à 4 h 52 de jeu simulé). Mesuré en 1440p ultra : 137 à 460 i/s, mais des à-coups de 550 ms.
 
+- 2026-12-24 à midi : vague A des corrections terminée (rendu, acteurs, décor, interface en jeu, progression, boss, assemblage).
+  1062 tests verts sur 1065. Mesuré au calme, 1440p ultra, résolution pleine : ville 105 i/s (pire image 155 ms, dont 140 dus au robot de test),
+  forêt 137 (27 ms), marais 125 (34 ms), Vulkhar 174 (103 ms). Avant : pires images de 550 à 567 ms. Histoire : 3 h 25 en moyenne (simulée).
+
 ## En cours
-- Phase 2 (corrections), sur la branche `travail`. `main` garde la dernière version saine.
-  La première tentative (17 agents) a été coupée par la limite d'utilisation le 2026-12-24 à 6 h 15 ; le travail partiel est repris.
-  État le 2026-12-24 à 9 h 30 : tout compile, 992 tests verts, 12 rouges (quêtes, sauvegarde, boss, météo, statuts).
-  Vague A : rendu, acteurs, decor, hud, progression, boss_ia, assemblage. Vague B : noyau, classes, monde, terrain, donjons, fenetres, vfx_audio.
-  Vague C : croisement, icones, chevaux. Journal de chaque agent : `captures/<module>/journal.md` (hors Git).
+- Phase 2, branche `travail`. Vague B : noyau, classes, monde, terrain, donjons, fenetres, vfx_audio.
+  Ensuite vague C : croisement (demandes restantes), icones, chevaux. Journal de chaque agent : `captures/<module>/journal.md` (hors Git).
+- Tests encore rouges : 3 icônes manquantes, son casse_undefined, automate de cuivre_creux.
 
 ## Prochaines étapes
 - Phase 3 : agent testeur neutre, corrections, jusqu'à une note d'au moins 9/10.
