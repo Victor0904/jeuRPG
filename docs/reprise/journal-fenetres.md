@@ -1,0 +1,5 @@
+# Journal fenêtres et écrans (deuxième vague, reprise du 24/12)
+- Trouvé en arrivant (prédécesseur) : création à un seul corps + vitrine préparée derrière le titre (heros3d, creation, titre), carte sur la touche M (fait par assemblage). À vérifier en jeu.
+- FAIT (vu en jeu, guerrier, magicien, sylvarque, forgerune) : fenêtre du personnage : niche refroidie, liserés chauds, héros plus grand ; il présente la pièce qu'on vient de mettre (Theatre.presente) ; bulle de comparaison en colonne à gauche du sac (pile + rangeBulle dans commun.ts) ; grimoire resserré (la 7e attaque débordait) ; icône glissée du marchand ; rebut sans double filtre ; compileAsync avant le premier rendu du théâtre.
+- FAIT (vu en jeu) : garde-robe : toutes les apparences que la classe peut porter, en gris avec cadenas, niveau et contrée où les trouver, essai sur le héros même sans les avoir, compteur de collection. origineLook (logique.ts) testé.
+- EN COURS : options (Confort + éclairs), puis crédits, fin, chargement, création, tests de navigation.

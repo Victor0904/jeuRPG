@@ -13,14 +13,23 @@ RPG d'action 3D en navigateur (three.js), PC uniquement, clavier-souris ou manet
   1062 tests verts sur 1065. Mesuré au calme, 1440p ultra, résolution pleine : ville 105 i/s (pire image 155 ms, dont 140 dus au robot de test),
   forêt 137 (27 ms), marais 125 (34 ms), Vulkhar 174 (103 ms). Avant : pires images de 550 à 567 ms. Histoire : 3 h 25 en moyenne (simulée).
 
-## En cours
-- Phase 2, branche `travail`. Vague B : noyau, classes, monde, terrain, donjons, fenetres, vfx_audio.
-  Ensuite vague C : croisement (demandes restantes), icones, chevaux. Journal de chaque agent : `captures/<module>/journal.md` (hors Git).
-- Tests encore rouges : 3 icônes manquantes, son casse_undefined, automate de cuivre_creux.
+- 2026-12-24 vers 12 h : travail arrêté à la demande de Victor et version de la vague A mise en ligne : https://marches-ambrelune.netlify.app
+  (projet Netlify `marches-ambrelune`, non relié à GitHub : rien ne se publie tout seul). Licences des sons revérifiées, musiques citées au générique.
 
-## Prochaines étapes
-- Phase 3 : agent testeur neutre, corrections, jusqu'à une note d'au moins 9/10.
-- Avant toute mise en ligne publique : revérifier la licence des sons venus du miroir (voir `CREDITS.md`). Rien n'est publié.
+## En pause
+- `main` = la version en ligne. `travail` = la vague B (noyau, classes, monde, terrain, donjons, fenêtres, effets et sons), arrêtée en route :
+  7 modules sur 7 inachevés, non vérifiés, à ne pas publier avant d'avoir relancé les tests.
+- Tests rouges de la version en ligne : 3 icônes manquantes, son casse_undefined, automate de cuivre_creux (déjà corrigé pour le son dans `travail`).
+- Défauts connus en ligne : démarrage long, petites saccades chez Vulkhar, cavalier peu visible sur le dragon, pilier devant Ossevain, conseils au mauvais moment.
+
+## Pour reprendre
+1. `git switch travail`, fusionner `main`, lire `docs/reprise/` (journaux des agents, demandes entre modules, script des vagues `vague.js`).
+2. Finir la vague B, puis la vague C : croisement, icones, chevaux.
+3. Agent testeur neutre, corrections, jusqu'à une note d'au moins 9/10.
+
+## Mettre en ligne
+- `npx vite build --outDir node_modules/.pub`, contrôle avec `tools/shot.mjs --dist node_modules/.pub`, puis
+  `netlify deploy --prod --no-build --dir node_modules/.pub --site 1827f150-2347-43ba-82c5-30d5668ea0a9`.
 
 ## Outils utiles
 - `npm run dev` puis http://localhost:5190/index.html ; API de test `window.__jeu` (voir `docs/modules/assemblage.md`).
