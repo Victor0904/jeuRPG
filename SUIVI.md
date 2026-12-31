@@ -15,6 +15,7 @@ RPG d'action 3D en navigateur (three.js), PC uniquement, clavier-souris ou manet
 
 - 2026-12-24 vers 12 h : travail arrêté à la demande de Victor et version de la vague A mise en ligne : https://marches-ambrelune.netlify.app
   (projet Netlify `marches-ambrelune`, non relié à GitHub : rien ne se publie tout seul). Licences des sons revérifiées, musiques citées au générique.
+- 2026-12-31 : dépôt GitHub passé en public à la demande de Victor (historique contrôlé avant : aucun secret trouvé).
 
 ## En pause
 - `main` = la version en ligne. `travail` = la vague B (noyau, classes, monde, terrain, donjons, fenêtres, effets et sons), arrêtée en route :
